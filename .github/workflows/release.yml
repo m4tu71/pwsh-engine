@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install wasm workload
+        run: dotnet workload install wasm-tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check tag matches package version
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          test "v$pkg" = "$GITHUB_REF_NAME"
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Pack tarball
+        run: |
+          mkdir -p release/pwsh-engine
+          cp -r dist README.md LICENSE CHANGELOG.md package.json release/pwsh-engine/
+          tar -czf "pwsh-engine-${GITHUB_REF_NAME}.tar.gz" -C release pwsh-engine
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "pwsh-engine-${GITHUB_REF_NAME}.tar.gz" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md for details."
