@@ -2,6 +2,16 @@
 
 English is the canonical text; Japanese follows each entry.
 
+## 0.1.1 (2026-12-16)
+
+- Fix: disable asset fingerprinting so `_framework/dotnet.js` is
+  shipped under its fixed name. 0.1.0 shipped only a fingerprinted
+  loader name, which consumers could not import.
+
+- 修正: 資産フィンガープリントを無効化し、`_framework/dotnet.js` を
+  固定名で出荷する。0.1.0 はフィンガープリント付き名のみで、
+  利用側から読み込めなかった。
+
 ## 0.1.0 (2026-12-16)
 
 - Initial release. Packaged the browser-wasm PowerShell engine proven
