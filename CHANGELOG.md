@@ -2,6 +2,18 @@
 
 English is the canonical text; Japanese follows each entry.
 
+## 0.1.2 (2026-12-17)
+
+- Fix: do not warm up the runspace during startup; executing a
+  pipeline inside Initialize() froze the page in real browsers.
+  createPwshEngine() now waits for Main() startup to complete and
+  the first user execution pays the initialization cost.
+
+- 修正: 起動時の Runspace 先行実行をやめた。Initialize() 内で
+  パイプラインを実行すると実ブラウザでページが固まるため。
+  createPwshEngine() は Main() の起動完了を待ってから返り、
+  初期化コストは初回実行時に払う。
+
 ## 0.1.1 (2026-12-16)
 
 - Fix: disable asset fingerprinting so `_framework/dotnet.js` is
