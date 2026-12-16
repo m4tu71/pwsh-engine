@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pwsh-engine basic example</title>
+</head>
+<body>
+<h1>pwsh-engine basic example</h1>
+<p id="status">loading engine...</p>
+<textarea id="code" rows="4" cols="80">$PSVersionTable</textarea><br>
+<button id="run" disabled>Run</button>
+<button id="reset" disabled>Reset</button>
+<pre id="output"></pre>
+<script type="module">
+import { createPwshEngine } from "../../dist/index.js";
+
+const status = document.getElementById("status");
+const output = document.getElementById("output");
+const code = document.getElementById("code");
+const runButton = document.getElementById("run");
+const resetButton = document.getElementById("reset");
+
+const startedAt = performance.now();
+const engine = await createPwshEngine({
+  frameworkUrl: new URL("../../dist/framework/", import.meta.url),
+});
+status.innerText =
+  `pwsh-engine ${engine.version} ready in ${Math.round(performance.now() - startedAt)} ms`;
+runButton.disabled = false;
+resetButton.disabled = false;
+
+runButton.addEventListener("click", () => {
+  const t0 = performance.now();
+  const result = engine.execute(code.value);
+  output.innerText =
+    result.output +
+    (result.warnings ? `\n[warning]\n${result.warnings}` : "") +
+    (result.errors ? `\n[error]\n${result.errors}` : "") +
+    `\n-- ${Math.round(performance.now() - t0)} ms, hadErrors=${result.hadErrors}`;
+});
+resetButton.addEventListener("click", () => {
+  engine.reset();
+  output.innerText = "(runspace reset)";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.6.11" ExcludeAssets="compile;contentFiles" />
+  </ItemGroup>
+
+  <!-- PowerShell SDK assemblies only ship under runtimes/unix|win, so the
+       browser-wasm publish drops them. Force-include the unix builds. -->
+  <ItemGroup>
+    <Reference Include="System.Management.Automation">
+      <HintPath>$(NuGetPackageRoot)system.management.automation/7.6.11/runtimes/unix/lib/net10.0/System.Management.Automation.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.PowerShell.SDK">
+      <HintPath>$(NuGetPackageRoot)microsoft.powershell.sdk/7.6.11/runtimes/unix/lib/net10.0/Microsoft.PowerShell.SDK.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.PowerShell.Commands.Management">
+      <HintPath>$(NuGetPackageRoot)microsoft.powershell.commands.management/7.6.11/runtimes/unix/lib/net10.0/Microsoft.PowerShell.Commands.Management.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.PowerShell.Commands.Utility">
+      <HintPath>$(NuGetPackageRoot)microsoft.powershell.commands.utility/7.6.11/runtimes/unix/lib/net10.0/Microsoft.PowerShell.Commands.Utility.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.PowerShell.Security">
+      <HintPath>$(NuGetPackageRoot)microsoft.powershell.security/7.6.11/runtimes/unix/lib/net10.0/Microsoft.PowerShell.Security.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.PowerShell.ConsoleHost">
+      <HintPath>$(NuGetPackageRoot)microsoft.powershell.consolehost/7.6.11/runtimes/unix/lib/net10.0/Microsoft.PowerShell.ConsoleHost.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Management.Infrastructure">
+      <HintPath>$(NuGetPackageRoot)microsoft.management.infrastructure.runtime.unix/3.0.0/runtimes/unix/lib/netstandard1.6/Microsoft.Management.Infrastructure.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
