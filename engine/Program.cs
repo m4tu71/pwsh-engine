@@ -256,7 +256,9 @@ public partial class PwshEngine
     [JSExport]
     internal static string Initialize()
     {
-        Execute("$PSVersionTable | Out-Null");
+        // NOTE: warming up the runspace here (executing a pipeline during
+        // startup) freezes the page in real browsers. The first user
+        // execution pays the initialization cost instead.
         return EngineVersion;
     }
 
