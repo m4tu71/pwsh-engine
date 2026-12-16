@@ -252,7 +252,7 @@ public partial class PwshEngine
         return EngineVersion;
     }
 
-    internal const string EngineVersion = "0.1.0";
+    internal const string EngineVersion = "0.1.1";
 
     [JSExport]
     internal static void Reset()
