@@ -35,6 +35,8 @@ Environment.SetEnvironmentVariable("PSHOME", "/");
 Environment.SetEnvironmentVariable("POWERSHELL_TELEMETRY_OPTOUT", "1");
 Environment.SetEnvironmentVariable("POWERSHELL_UPDATECHECK", "Off");
 
+PwshEngine.MarkStarted();
+
 // Keep the runtime alive so JSExport calls can be served.
 while (true)
 {
@@ -44,6 +46,12 @@ while (true)
 public partial class PwshEngine
 {
     private static Runspace? _runspace;
+    private static bool _started;
+
+    internal static void MarkStarted() => _started = true;
+
+    [JSExport]
+    internal static bool IsStarted() => _started;
 
     private static Runspace GetRunspace()
     {
@@ -248,11 +256,13 @@ public partial class PwshEngine
     [JSExport]
     internal static string Initialize()
     {
-        Execute("$PSVersionTable | Out-Null");
+        // NOTE: warming up the runspace here (executing a pipeline during
+        // startup) freezes the page in real browsers. The first user
+        // execution pays the initialization cost instead.
         return EngineVersion;
     }
 
-    internal const string EngineVersion = "0.1.1";
+    internal const string EngineVersion = "0.1.2";
 
     [JSExport]
     internal static void Reset()
