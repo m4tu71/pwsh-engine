@@ -35,6 +35,8 @@ Environment.SetEnvironmentVariable("PSHOME", "/");
 Environment.SetEnvironmentVariable("POWERSHELL_TELEMETRY_OPTOUT", "1");
 Environment.SetEnvironmentVariable("POWERSHELL_UPDATECHECK", "Off");
 
+PwshEngine.MarkStarted();
+
 // Keep the runtime alive so JSExport calls can be served.
 while (true)
 {
@@ -44,6 +46,12 @@ while (true)
 public partial class PwshEngine
 {
     private static Runspace? _runspace;
+    private static bool _started;
+
+    internal static void MarkStarted() => _started = true;
+
+    [JSExport]
+    internal static bool IsStarted() => _started;
 
     private static Runspace GetRunspace()
     {
