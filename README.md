@@ -7,6 +7,8 @@ control layer.
 User code executes in the visitor's own browser. There is no
 server-side execution.
 
+[日本語 README](README.ja.md)
+
 ## Usage
 
 Download the tarball from [GitHub Releases](https://github.com/m4tu71/pwsh-engine/releases),
