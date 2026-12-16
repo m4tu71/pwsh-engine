@@ -40,6 +40,7 @@ export interface CreatePwshEngineOptions {
 
 interface DotnetExports {
   PwshEngine: {
+    IsStarted(): boolean;
     Initialize(): string;
     Execute(code: string): string;
     Reset(): void;
@@ -69,6 +70,12 @@ export async function createPwshEngine(
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
   // Main() keeps the runtime alive with an idle loop; do not await it.
   void runMain();
+
+  // Wait until Main() has finished its setup; calling into the engine
+  // while the runtime is still starting can deadlock the page.
+  while (!exports.PwshEngine.IsStarted()) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
 
   // Create the runspace and warm up formatting so the first user
   // execution does not pay the multi-second initialization cost.
