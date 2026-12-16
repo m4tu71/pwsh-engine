@@ -1,0 +1,6 @@
+node_modules/
+dist/
+engine/bin/
+engine/obj/
+engine/publish/
+.DS_Store
