@@ -68,6 +68,7 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `scripts/` — ビルドスクリプト
 - `examples/basic/` — 最小のブラウザ例
 - `docs/architecture.md` — 回避策の理由と対応範囲
+- `docs/cmdlets.md` — 対応コマンドレット表（実測プローブで生成）
 
 ## ライセンス
 
