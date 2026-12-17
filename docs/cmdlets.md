@@ -6,7 +6,7 @@ the built engine. A cmdlet is **verified** only when its probe runs
 without errors and produces the expected output; registration alone
 does not count.
 
-110 verified by probe, 124 registered without a probe, 0 known broken, 1 not probed, out of 235 registered cmdlets.
+114 verified by probe, 122 registered without a probe, 0 known broken, 1 not probed, out of 237 registered cmdlets.
 
 | Cmdlet | Status | Probe | Notes |
 |---|---|---|---|
@@ -24,6 +24,7 @@ does not count.
 | Clear-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
 | Clear-Variable | verified | `$probeClear = 1; Clear-Variable probeClear; $null -eq $probeClear` |  |
 | Compare-Object | verified | `(Compare-Object @(1,2) @(2,3)).Count` |  |
+| Compress-Archive | verified | `Set-Content /work/arc-probe.txt 'arc-value'; Compress-Archive -Path /work/arc-probe.txt -DestinationPath /work/arc-probe.zip -Force; (Get-Item /work/arc-probe.zip).Length -gt 0` | Engine implementation (Microsoft.PowerShell.Archive is not in the SDK). |
 | Convert-Path | verified | `Convert-Path /work` |  |
 | ConvertFrom-CliXml | verified | `((@{ a = 1 } \| ConvertTo-CliXml) \| ConvertFrom-CliXml).a` |  |
 | ConvertFrom-Csv | verified | `("A`n1" \| ConvertFrom-Csv).A` |  |
@@ -53,6 +54,7 @@ does not count.
 | exec | registered | `—` |  |
 | Exit-PSHostProcess | registered | `—` | Microsoft.PowerShell.Core |
 | Exit-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| Expand-Archive | verified | `Expand-Archive -Path /work/arc-probe.zip -DestinationPath /work/arc-extracted -Force; Get-Content /work/arc-extracted/arc-probe.txt` | Engine implementation (Microsoft.PowerShell.Archive is not in the SDK). |
 | Export-Alias | verified | `Export-Alias /work/aliases.txt; Test-Path /work/aliases.txt` |  |
 | Export-Clixml | verified | `@{ a = 1 } \| Export-Clixml /work/out.xml; Test-Path /work/out.xml` |  |
 | Export-Csv | verified | `[pscustomobject]@{ A = 1 } \| Export-Csv /work/out.csv -NoTypeInformation; Get-Content /work/out.csv` |  |
@@ -127,8 +129,8 @@ does not count.
 | Invoke-Expression | verified | `Invoke-Expression '1 + 1'` |  |
 | Invoke-History | registered | `—` | Microsoft.PowerShell.Core |
 | Invoke-Item | registered | `—` | Microsoft.PowerShell.Management |
-| Invoke-RestMethod | registered | `—` | Microsoft.PowerShell.Utility |
-| Invoke-WebRequest | registered | `—` | Microsoft.PowerShell.Utility |
+| Invoke-RestMethod | verified | `(Invoke-RestMethod https://example.com) -match 'Example Domain'` | Engine replacement via synchronous XMLHttpRequest; subject to CORS in the browser. Probe requires network access. |
+| Invoke-WebRequest | verified | `(Invoke-WebRequest https://example.com).StatusCode` | Engine replacement via synchronous XMLHttpRequest; subject to CORS in the browser. Probe requires network access. |
 | Join-Path | verified | `Join-Path /work 'a.txt'` |  |
 | Join-String | verified | `1..3 \| Join-String -Separator ','` |  |
 | Measure-Command | verified | `(Measure-Command { 1 + 1 }).TotalMilliseconds -ge 0` |  |
@@ -250,8 +252,6 @@ does not count.
 
 These cmdlets are not available (checked with `Get-Command`):
 
-- Compress-Archive
-- Expand-Archive
 - Get-Service
 - Get-CimInstance
 - Get-WinEvent

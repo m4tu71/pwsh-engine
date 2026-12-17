@@ -42,14 +42,19 @@ await engine.reset();
 - 低レベルな `createPwshEngine()` も残してある。呼び出しスレッドや
   独自Worker内で直接実行するためのAPIで、`execute()` は同期処理。
 - 対応: 言語コア、パイプライン、PowerShell SDKアセンブリの
-  コマンドレット一式（225件登録、組み込み関数含め235コマンド。
+  コマンドレット一式（225件登録、組み込み関数含め237コマンド。
   Export/Import-Csv・Clixml含む）、
   組み込みエイリアスとプロバイダー（FileSystem、Alias、Env、
   Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
   実測対応表は [docs/cmdlets.md](docs/cmdlets.md)。
+- `Compress-Archive` / `Expand-Archive` はエンジン実装
+  （ArchiveモジュールはSDKに無い）。`Invoke-RestMethod` /
+  `Invoke-WebRequest` は同期XMLHttpRequestを使うエンジン側の
+  置き換えで、CORSの範囲で動く。SDK版はbrowser-wasmで
+  `PlatformNotSupportedException` になる。
 - 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
-  OS依存・ネットワーク操作（コマンドレットは登録されているが
-  実行時に失敗する）。詳細は
+  OS依存操作（コマンドレットは登録されているが実行時に
+  失敗する）。詳細は
   [docs/architecture.md](docs/architecture.md)。
 
 ## 開発

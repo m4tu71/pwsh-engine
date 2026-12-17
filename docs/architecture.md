@@ -75,13 +75,25 @@ hosting. It blocks whichever thread calls `execute()`.
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
-  the full PowerShell SDK cmdlet set (225 cmdlets, 235 commands with
-  built-in functions; 110 verified by probe, see
+  the full PowerShell SDK cmdlet set (225 cmdlets, 237 commands with
+  built-in functions; 114 verified by probe, see
   [cmdlets.md](cmdlets.md)), built-in aliases and
   providers, in-memory file system, script modules loaded from the
   file system (`Import-Module`).
+- `Compress-Archive` / `Expand-Archive` are implemented in the
+  engine (`engine/ExtraCmdlets.cs`) on `System.IO.Compression`,
+  since Microsoft.PowerShell.Archive is a script module in the pwsh
+  distribution, not part of the SDK.
+- `Invoke-RestMethod` / `Invoke-WebRequest` are engine replacements.
+  The SDK versions configure an `HttpClient` with options that throw
+  `PlatformNotSupportedException` in browser-wasm. The replacements
+  call a synchronous XMLHttpRequest through the JS layer
+  (`globalThis.__pwshHttpSync`, installed by `src/core.ts`), which is
+  allowed in Web Workers and subject to CORS. JSON and XML responses
+  are parsed into objects. Hosts without XMLHttpRequest can install
+  their own bridge before creating the engine.
 - Not supported: external processes, threading/jobs, remoting, and
-  OS-specific or network operations. Those cmdlets are registered but
-  fail at runtime (`Get-Process`, `Invoke-RestMethod`, `Start-Job`,
-  ...). Modules outside the SDK assemblies (Archive, CimCmdlets,
-  NetAdapter, ScheduledTasks, ...) are not included.
+  OS-specific operations. Those cmdlets are registered but fail at
+  runtime (`Get-Process`, `Start-Job`, ...). Modules outside the SDK
+  assemblies (CimCmdlets, NetAdapter, ScheduledTasks, ...) are not
+  included.

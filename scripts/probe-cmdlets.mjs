@@ -8,12 +8,65 @@
 // A cmdlet counts as "verified" only when its probe runs without errors
 // and the output contains the expected text. Registration alone (being
 // listed by Get-Command) is reported separately.
+import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPwshEngine } from "../dist/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Node has no XMLHttpRequest; provide the engine's synchronous HTTP
+// bridge via curl so the web cmdlet probes can run. In the browser
+// the bridge is a synchronous XMLHttpRequest (see src/core.ts).
+if (typeof globalThis.__pwshHttpSync !== "function") {
+  globalThis.__pwshHttpSync = (requestJson) => {
+    const req = JSON.parse(requestJson);
+    const args = ["-sS", "-i", "-L", "-X", req.method];
+    for (const [k, v] of Object.entries(req.headers)) {
+      args.push("-H", `${k}: ${v}`);
+    }
+    if (req.bodyBase64) args.push("--data-binary", "@-");
+    args.push(req.uri);
+    const r = spawnSync("curl", args, {
+      input: req.bodyBase64
+        ? Buffer.from(req.bodyBase64, "base64")
+        : undefined,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (r.error) return JSON.stringify({ error: String(r.error) });
+    let out = r.stdout;
+    let head = "";
+    let body = out;
+    for (;;) {
+      const text = out.toString("latin1");
+      const m = text.match(/\r?\n\r?\n/);
+      if (!m || !text.startsWith("HTTP/")) break;
+      head = text.slice(0, m.index);
+      body = out.subarray(m.index + m[0].length);
+      const code = parseInt(head.split(" ")[1], 10);
+      if (head.includes("Connection Established") || (code >= 300 && code < 400)) {
+        out = body;
+        continue;
+      }
+      break;
+    }
+    const lines = head.split(/\r?\n/);
+    const headers = {};
+    for (const line of lines.slice(1)) {
+      const i = line.indexOf(":");
+      if (i > 0) {
+        headers[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+      }
+    }
+    return JSON.stringify({
+      status: parseInt(lines[0].split(" ")[1], 10),
+      statusText: lines[0].split(" ").slice(2).join(" "),
+      headers,
+      bodyBase64: body.toString("base64"),
+    });
+  };
+}
 
 // name, probe code, expected substring in output (null = no check)
 const PROBES = [
@@ -128,12 +181,14 @@ const PROBES = [
   ["New-TemporaryFile", "(New-TemporaryFile).Name.Length -gt 0", "True"],
   ["Select-Xml", "('<root><a>1</a></root>' | Select-Xml -XPath '/root/a').Node.InnerText", "1"],
   ["Import-LocalizedData", "New-Item -ItemType Directory -Path /work/en-US -Force | Out-Null; Set-Content /work/en-US/probe.psd1 '@{ msg = \"hello\" }'; (Import-LocalizedData -BaseDirectory /work -FileName probe.psd1 -UICulture en-US).msg", "hello"],
+  ["Compress-Archive", "Set-Content /work/arc-probe.txt 'arc-value'; Compress-Archive -Path /work/arc-probe.txt -DestinationPath /work/arc-probe.zip -Force; (Get-Item /work/arc-probe.zip).Length -gt 0", "True", "Engine implementation (Microsoft.PowerShell.Archive is not in the SDK)."],
+  ["Expand-Archive", "Expand-Archive -Path /work/arc-probe.zip -DestinationPath /work/arc-extracted -Force; Get-Content /work/arc-extracted/arc-probe.txt", "arc-value", "Engine implementation (Microsoft.PowerShell.Archive is not in the SDK)."],
+  ["Invoke-RestMethod", "(Invoke-RestMethod https://example.com) -match 'Example Domain'", "True", "Engine replacement via synchronous XMLHttpRequest; subject to CORS in the browser. Probe requires network access."],
+  ["Invoke-WebRequest", "(Invoke-WebRequest https://example.com).StatusCode", "200", "Engine replacement via synchronous XMLHttpRequest; subject to CORS in the browser. Probe requires network access."],
 ];
 
 // Notable cmdlets that are intentionally not registered.
 const UNSUPPORTED = [
-  "Compress-Archive",
-  "Expand-Archive",
   "Get-Service",
   "Get-CimInstance",
   "Get-WinEvent",

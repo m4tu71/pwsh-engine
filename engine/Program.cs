@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Runtime.InteropServices.JavaScript;
@@ -69,6 +70,7 @@ public partial class PwshEngine
             iss.LanguageMode = PSLanguageMode.FullLanguage;
             DisableMshLog();
             ImportSnapIns(iss);
+            RegisterExtraCmdlets(iss);
             _runspace = RunspaceFactory.CreateRunspace(iss);
             // Browser-wasm is single-threaded; pipelines must run on the
             // current thread instead of spawning a worker thread.
@@ -82,6 +84,63 @@ public partial class PwshEngine
             catch { }
         }
         return _runspace;
+    }
+
+    // Cmdlets implemented in ExtraCmdlets.cs: Compress/Expand-Archive
+    // (not in the SDK) and Invoke-RestMethod/Invoke-WebRequest
+    // replacements (the SDK versions throw PlatformNotSupported in
+    // browser-wasm). Registered after the snap-ins so they take
+    // precedence over the SDK web cmdlets.
+    private static void RegisterExtraCmdlets(InitialSessionState iss)
+    {
+        // Remove the SDK web cmdlets so the replacements below are
+        // the ones command discovery finds.
+        foreach (var name in new[] { "Invoke-RestMethod", "Invoke-WebRequest" })
+        {
+            foreach (var entry in iss.Commands[name].ToArray())
+            {
+                if (entry is SessionStateCmdletEntry)
+                {
+                    iss.Commands.Remove(name, entry);
+                }
+            }
+        }
+
+        foreach (var (name, type, module) in new[]
+        {
+            ("Compress-Archive", typeof(ExtraCmdlets.CompressArchiveCommand), "Microsoft.PowerShell.Archive"),
+            ("Expand-Archive", typeof(ExtraCmdlets.ExpandArchiveCommand), "Microsoft.PowerShell.Archive"),
+            ("Invoke-RestMethod", typeof(ExtraCmdlets.InvokeRestMethodCommand), "Microsoft.PowerShell.Utility"),
+            ("Invoke-WebRequest", typeof(ExtraCmdlets.InvokeWebRequestCommand), "Microsoft.PowerShell.Utility"),
+        })
+        {
+            var entry = new SessionStateCmdletEntry(name, type, null);
+            try
+            {
+                var snapInType = typeof(PowerShell).Assembly.GetType(
+                    "System.Management.Automation.PSSnapInInfo");
+                var empty = new System.Collections.ObjectModel.Collection<string>();
+                var snapIn = Activator.CreateInstance(
+                    snapInType,
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
+                    null,
+                    new object[]
+                    {
+                        module, true, "/", "PwshEngine", module,
+                        new Version(7, 6), new Version(7, 6), empty, empty, null, null,
+                    },
+                    null);
+                entry.GetType().GetMethod(
+                    "SetPSSnapIn",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.Invoke(entry, new[] { snapIn });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"extra cmdlet {name} snap-in failed: " + ex.Message);
+            }
+            iss.Commands.Add(entry);
+        }
     }
 
     // Registers the full cmdlet/provider set from the PowerShell SDK

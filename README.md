@@ -45,15 +45,20 @@ await engine.reset();
   the engine directly on the calling thread or inside a custom worker.
   Its `execute()` is synchronous and blocks that thread.
 - Supported: core language, pipelines, the full cmdlet set from the
-  PowerShell SDK assemblies (225 cmdlets registered, 235 commands
+  PowerShell SDK assemblies (225 cmdlets registered, 237 commands
   including built-in functions, including
   Export/Import-Csv and Clixml), built-in aliases and providers
   (FileSystem, Alias, Env, Function, Variable), in-memory file system
   starting at `/work`. See [docs/cmdlets.md](docs/cmdlets.md) for the
   probed support table.
+- `Compress-Archive` / `Expand-Archive` are engine implementations
+  (the Archive module is not in the SDK). `Invoke-RestMethod` /
+  `Invoke-WebRequest` are engine replacements backed by a synchronous
+  XMLHttpRequest, so they work subject to CORS; the SDK versions
+  throw `PlatformNotSupportedException` in browser-wasm.
 - Not supported: external processes, threading/jobs, remoting, and
-  OS-specific or network operations (the cmdlets are registered but
-  fail at runtime).
+  OS-specific operations (the cmdlets are registered but fail at
+  runtime).
 
 ## Development
 
