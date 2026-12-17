@@ -2,6 +2,14 @@
 
 English is the canonical text; Japanese follows each entry.
 
+## Unreleased
+
+- Add a GitHub Pages preview of `examples/basic` for real-browser
+  verification of test builds, including build metadata and smoke tests.
+
+- テストビルドを実ブラウザで確認するための GitHub Pages プレビュー
+  （`examples/basic`、ビルド情報表示、スモークテスト）を追加。
+
 ## 0.1.2 (2026-12-17)
 
 - Fix: do not warm up the runspace during startup; executing a

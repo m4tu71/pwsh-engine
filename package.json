@@ -19,7 +19,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:engine": "node scripts/build-engine.mjs",
-    "build:js": "tsc -p tsconfig.json"
+    "build:js": "tsc -p tsconfig.json",
+    "prepare:pages": "node scripts/prepare-pages.mjs"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
