@@ -1,0 +1,81 @@
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "engine/**"
+      - "examples/**"
+      - "scripts/**"
+      - "src/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install wasm workload
+        run: dotnet workload install wasm-tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Check version sync
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          eng=$(grep -o 'EngineVersion = "[^"]*"' engine/Program.cs | cut -d'"' -f2)
+          echo "package.json=$pkg engine=$eng"
+          test "$pkg" = "$eng"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare preview site
+        run: npm run prepare:pages
+      - name: Summarize preview build
+        run: |
+          {
+            echo "## pwsh-engine preview"
+            echo
+            echo "- Version: $(node -p "require('./package.json').version")"
+            echo "- Ref: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
