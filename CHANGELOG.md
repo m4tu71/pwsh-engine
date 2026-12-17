@@ -4,6 +4,19 @@ English is the canonical text; Japanese follows each entry.
 
 ## Unreleased
 
+- Avoid `fs.cpSync` / `fs.rmSync` in build scripts (`fs.cpSync`
+  crashed Node with STATUS_ACCESS_VIOLATION on Windows), add step
+  logging to the engine build, add `npm run diagnose:windows` to
+  isolate the crash, and run `tsc` via `process.execPath` instead of
+  `npx` (a `.cmd` shim that spawnSync cannot launch on Windows).
+
+- ビルドスクリプトで `fs.cpSync` / `fs.rmSync` を使わないようにした
+  （Windowsで `fs.cpSync` がNodeをSTATUS_ACCESS_VIOLATIONで落としたため）。
+  エンジンビルドに工程ログを追加し、切り分け用に
+  `npm run diagnose:windows`、`examples/basic` 確認用の静的サーバー
+  `npm run dev` を追加。`tsc` も `npx`（Windowsでは
+  spawnSyncで起動できない.cmdシム）ではなく `process.execPath` 経由にした。
+
 ## 0.1.2 (2026-12-18)
 
 - Add `createPwshWorkerEngine()`, an asynchronous Web Worker API with

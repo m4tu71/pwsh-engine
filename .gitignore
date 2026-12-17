@@ -5,3 +5,4 @@ engine/bin/
 engine/obj/
 engine/publish/
 .DS_Store
+_diag/
