@@ -22,7 +22,8 @@
     "build:engine": "node scripts/build-engine.mjs",
     "build:js": "tsc -p tsconfig.json",
     "prepare:pages": "node scripts/prepare-pages.mjs",
-    "test": "npm run build:js && node --test test/*.test.mjs"
+    "test": "npm run build:js && node --test test/*.test.mjs",
+    "diagnose:windows": "node scripts/diagnose-windows-build.mjs"
   },
   "type": "module",
   "types": "./dist/index.d.ts",

@@ -5,35 +5,18 @@
 // built package from ../../dist/. Only the example, dist/, and a small
 // build-info.json are published; the rest of the repository is not.
 import {
-  copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { copyTree, removeTree } from "./fs-utils.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outputDir = resolve(root, process.env.PAGES_OUTPUT_DIR ?? "_site");
-
-function copyDirectory(source, destination) {
-  mkdirSync(destination, { recursive: true });
-  for (const entry of readdirSync(source, { withFileTypes: true })) {
-    const sourcePath = join(source, entry.name);
-    const destinationPath = join(destination, entry.name);
-    if (entry.isDirectory()) {
-      copyDirectory(sourcePath, destinationPath);
-    } else if (entry.isFile()) {
-      copyFileSync(sourcePath, destinationPath);
-    } else {
-      throw new Error(`unsupported file type in preview input: ${sourcePath}`);
-    }
-  }
-}
 
 function requireFile(path, hint) {
   if (!existsSync(path) || !statSync(path).isFile()) {
@@ -58,11 +41,11 @@ const buildInfo = {
   builtAt: new Date().toISOString(),
 };
 
-rmSync(outputDir, { recursive: true, force: true });
+removeTree(outputDir);
 mkdirSync(outputDir, { recursive: true });
 
-copyDirectory(distDir, join(outputDir, "dist"));
-copyDirectory(exampleDir, join(outputDir, "examples", "basic"));
+copyTree(distDir, join(outputDir, "dist"));
+copyTree(exampleDir, join(outputDir, "examples", "basic"));
 
 writeFileSync(join(outputDir, "build-info.json"), `${JSON.stringify(buildInfo, null, 2)}\n`);
 writeFileSync(join(outputDir, ".nojekyll"), "");
