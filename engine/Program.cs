@@ -119,6 +119,14 @@ public partial class PwshEngine
             {
                 output.AppendLine(info.ToString());
             }
+            foreach (var verbose in ps.Streams.Verbose)
+            {
+                output.AppendLine(verbose.ToString());
+            }
+            foreach (var debug in ps.Streams.Debug)
+            {
+                output.AppendLine(debug.ToString());
+            }
         }
         catch (Exception ex)
         {
@@ -235,6 +243,30 @@ public partial class PwshEngine
             ("Join-Path", typeof(Microsoft.PowerShell.Commands.JoinPathCommand)),
             ("Split-Path", typeof(Microsoft.PowerShell.Commands.SplitPathCommand)),
             ("Resolve-Path", typeof(Microsoft.PowerShell.Commands.ResolvePathCommand)),
+            ("Out-Null", typeof(Microsoft.PowerShell.Commands.OutNullCommand)),
+            ("Move-Item", typeof(Microsoft.PowerShell.Commands.MoveItemCommand)),
+            ("Rename-Item", typeof(Microsoft.PowerShell.Commands.RenameItemCommand)),
+            ("Add-Content", typeof(Microsoft.PowerShell.Commands.AddContentCommand)),
+            ("Clear-Content", typeof(Microsoft.PowerShell.Commands.ClearContentCommand)),
+            ("Select-String", typeof(Microsoft.PowerShell.Commands.SelectStringCommand)),
+            ("Write-Warning", typeof(Microsoft.PowerShell.Commands.WriteWarningCommand)),
+            ("Write-Verbose", typeof(Microsoft.PowerShell.Commands.WriteVerboseCommand)),
+            ("Write-Debug", typeof(Microsoft.PowerShell.Commands.WriteDebugCommand)),
+            ("Write-Error", typeof(Microsoft.PowerShell.Commands.WriteErrorCommand)),
+            ("Start-Sleep", typeof(Microsoft.PowerShell.Commands.StartSleepCommand)),
+            ("Get-FileHash", typeof(Microsoft.PowerShell.Commands.GetFileHashCommand)),
+            ("Measure-Command", typeof(Microsoft.PowerShell.Commands.MeasureCommandCommand)),
+            ("Push-Location", typeof(Microsoft.PowerShell.Commands.PushLocationCommand)),
+            ("Pop-Location", typeof(Microsoft.PowerShell.Commands.PopLocationCommand)),
+            ("Get-PSDrive", typeof(Microsoft.PowerShell.Commands.GetPSDriveCommand)),
+            ("Get-Culture", typeof(Microsoft.PowerShell.Commands.GetCultureCommand)),
+            ("ConvertTo-Html", typeof(Microsoft.PowerShell.Commands.ConvertToHtmlCommand)),
+            ("ConvertFrom-StringData", typeof(Microsoft.PowerShell.Commands.ConvertFromStringDataCommand)),
+            ("Set-StrictMode", typeof(Microsoft.PowerShell.Commands.SetStrictModeCommand)),
+            ("Get-Verb", typeof(Microsoft.PowerShell.Commands.GetVerbCommand)),
+            ("Get-TimeZone", typeof(Microsoft.PowerShell.Commands.GetTimeZoneCommand)),
+            ("Get-ItemProperty", typeof(Microsoft.PowerShell.Commands.GetItemPropertyCommand)),
+            ("Set-ItemProperty", typeof(Microsoft.PowerShell.Commands.SetItemPropertyCommand)),
         };
         foreach (var (name, type) in cmdlets)
         {

@@ -44,7 +44,7 @@ await engine.reset();
 - The lower-level `createPwshEngine()` API remains available for running
   the engine directly on the calling thread or inside a custom worker.
   Its `execute()` is synchronous and blocks that thread.
-- Supported: core language, pipelines, ~40 core cmdlets, in-memory
+- Supported: core language, pipelines, ~60 core cmdlets, in-memory
   file system starting at `/work`.
 - Not supported: OS-specific and network cmdlets, external processes,
   threading.

@@ -6,7 +6,7 @@ the built engine. A cmdlet is **verified** only when its probe runs
 without errors and produces the expected output; registration alone
 does not count.
 
-40 of 43 registered cmdlets verified.
+64 of 67 registered cmdlets verified.
 
 | Cmdlet | Status | Probe | Notes |
 |---|---|---|---|
@@ -53,16 +53,40 @@ does not count.
 | Join-Path | verified | `Join-Path /work 'a.txt'` |  |
 | Split-Path | verified | `Split-Path /work/a.txt -Leaf` |  |
 | Resolve-Path | verified | `(Resolve-Path /work).Path` |  |
+| Out-Null | verified | `1..3 \| Out-Null; 'done'` |  |
+| Move-Item | verified | `Set-Content /work/mv-src.txt 'move-value'; Move-Item /work/mv-src.txt /work/mv-dst.txt; (Test-Path /work/mv-src.txt).ToString() + (Get-Content /work/mv-dst.txt)` |  |
+| Rename-Item | verified | `Set-Content /work/old.txt 'x'; Rename-Item /work/old.txt new.txt; Test-Path /work/new.txt` |  |
+| Add-Content | verified | `Set-Content /work/add.txt 'a'; Add-Content /work/add.txt 'b'; (Get-Content /work/add.txt) -join ','` |  |
+| Clear-Content | verified | `Set-Content /work/clear.txt 'x'; Clear-Content /work/clear.txt; @(Get-Content /work/clear.txt).Count` |  |
+| Select-String | verified | `'hello world' \| Select-String 'world' \| ForEach-Object { $_.Line }` | Pipeline input works; -Path fails (provider cannot open files). |
+| Write-Warning | verified | `Write-Warning 'warn-value' -WarningVariable probeWarn; $probeWarn` |  |
+| Write-Verbose | verified | `$VerbosePreference = 'Continue'; Write-Verbose 'verbose-value'` |  |
+| Write-Debug | verified | `$DebugPreference = 'Continue'; Write-Debug 'debug-value'` |  |
+| Write-Error | verified | `Write-Error 'error-value' -ErrorAction SilentlyContinue -ErrorVariable probeErr; $probeErr[0].Exception.Message` | Writes to the error stream, so hadErrors is expected. |
+| Start-Sleep | verified | `Start-Sleep -Milliseconds 1; 'slept'` | Blocks the executing thread; use the Worker API for long sleeps. |
+| Get-FileHash | verified | `Set-Content /work/hash.txt 'x' -NoNewline; (Get-FileHash /work/hash.txt).Hash.Length` |  |
+| Measure-Command | verified | `(Measure-Command { 1 + 1 }).TotalMilliseconds -ge 0` |  |
+| Push-Location | verified | `Push-Location /; (Get-Location).Path` |  |
+| Pop-Location | verified | `Pop-Location; (Get-Location).Path` |  |
+| Get-PSDrive | verified | `(Get-PSDrive \| Where-Object Name -eq '/').Name` |  |
+| Get-Culture | verified | `(Get-Culture).Name -is [string]` |  |
+| ConvertTo-Html | verified | `[pscustomobject]@{ A = 1 } \| ConvertTo-Html -Fragment` |  |
+| ConvertFrom-StringData | verified | `(ConvertFrom-StringData 'a=1').a` |  |
+| Set-StrictMode | verified | `Set-StrictMode -Version Latest; 'strict'; Set-StrictMode -Off` |  |
+| Get-Verb | verified | `(Get-Verb Get).Verb` |  |
+| Get-TimeZone | verified | `(Get-TimeZone).Id -is [string]` |  |
+| Get-ItemProperty | verified | `(Get-ItemProperty /work).PSChildName` |  |
+| Set-ItemProperty | verified | `Set-Content /work/prop.txt 'x'; Set-ItemProperty /work/prop.txt -Name IsReadOnly -Value $true; (Get-Item /work/prop.txt).IsReadOnly` |  |
 
 ## Not registered
 
 These cmdlets are not available (checked with `Get-Command`):
 
 - Copy-Item
-- Move-Item
-- Rename-Item
 - Out-File
-- Out-Null
+- Export-Csv
+- Import-Csv
+- Write-Information
 - Get-Process
 - Start-Process
 - Invoke-RestMethod

@@ -60,15 +60,39 @@ const PROBES = [
   ["Join-Path", "Join-Path /work 'a.txt'", "/work/a.txt"],
   ["Split-Path", "Split-Path /work/a.txt -Leaf", "a.txt"],
   ["Resolve-Path", "(Resolve-Path /work).Path", "/work"],
+  ["Out-Null", "1..3 | Out-Null; 'done'", "done"],
+  ["Move-Item", "Set-Content /work/mv-src.txt 'move-value'; Move-Item /work/mv-src.txt /work/mv-dst.txt; (Test-Path /work/mv-src.txt).ToString() + (Get-Content /work/mv-dst.txt)", "Falsemove-value"],
+  ["Rename-Item", "Set-Content /work/old.txt 'x'; Rename-Item /work/old.txt new.txt; Test-Path /work/new.txt", "True"],
+  ["Add-Content", "Set-Content /work/add.txt 'a'; Add-Content /work/add.txt 'b'; (Get-Content /work/add.txt) -join ','", "a,b"],
+  ["Clear-Content", "Set-Content /work/clear.txt 'x'; Clear-Content /work/clear.txt; @(Get-Content /work/clear.txt).Count", "0"],
+  ["Select-String", "'hello world' | Select-String 'world' | ForEach-Object { $_.Line }", "hello world", "Pipeline input works; -Path fails (provider cannot open files)."],
+  ["Write-Warning", "Write-Warning 'warn-value' -WarningVariable probeWarn; $probeWarn", "warn-value"],
+  ["Write-Verbose", "$VerbosePreference = 'Continue'; Write-Verbose 'verbose-value'", "verbose-value"],
+  ["Write-Debug", "$DebugPreference = 'Continue'; Write-Debug 'debug-value'", "debug-value"],
+  ["Write-Error", "Write-Error 'error-value' -ErrorAction SilentlyContinue -ErrorVariable probeErr; $probeErr[0].Exception.Message", "error-value", "Writes to the error stream, so hadErrors is expected.", true],
+  ["Start-Sleep", "Start-Sleep -Milliseconds 1; 'slept'", "slept", "Blocks the executing thread; use the Worker API for long sleeps."],
+  ["Get-FileHash", "Set-Content /work/hash.txt 'x' -NoNewline; (Get-FileHash /work/hash.txt).Hash.Length", "64"],
+  ["Measure-Command", "(Measure-Command { 1 + 1 }).TotalMilliseconds -ge 0", "True"],
+  ["Push-Location", "Push-Location /; (Get-Location).Path", "/"],
+  ["Pop-Location", "Pop-Location; (Get-Location).Path", "/work"],
+  ["Get-PSDrive", "(Get-PSDrive | Where-Object Name -eq '/').Name", "/"],
+  ["Get-Culture", "(Get-Culture).Name -is [string]", "True"],
+  ["ConvertTo-Html", "[pscustomobject]@{ A = 1 } | ConvertTo-Html -Fragment", "<table>"],
+  ["ConvertFrom-StringData", "(ConvertFrom-StringData 'a=1').a", "1"],
+  ["Set-StrictMode", "Set-StrictMode -Version Latest; 'strict'; Set-StrictMode -Off", "strict"],
+  ["Get-Verb", "(Get-Verb Get).Verb", "Get"],
+  ["Get-TimeZone", "(Get-TimeZone).Id -is [string]", "True"],
+  ["Get-ItemProperty", "(Get-ItemProperty /work).PSChildName", "work"],
+  ["Set-ItemProperty", "Set-Content /work/prop.txt 'x'; Set-ItemProperty /work/prop.txt -Name IsReadOnly -Value $true; (Get-Item /work/prop.txt).IsReadOnly", "True"],
 ];
 
 // Notable cmdlets that are intentionally not registered.
 const UNSUPPORTED = [
   "Copy-Item",
-  "Move-Item",
-  "Rename-Item",
   "Out-File",
-  "Out-Null",
+  "Export-Csv",
+  "Import-Csv",
+  "Write-Information",
   "Get-Process",
   "Start-Process",
   "Invoke-RestMethod",
@@ -91,7 +115,7 @@ const registered = new Set(
 );
 
 const rows = [];
-for (const [name, code, expected, note] of PROBES) {
+for (const [name, code, expected, note, allowErrors] of PROBES) {
   if (code === null) {
     rows.push({ name, status: "not probed", code: "—", note: note ?? "" });
     continue;
@@ -99,7 +123,8 @@ for (const [name, code, expected, note] of PROBES) {
   const result = engine.execute(code);
   const output = result.output.trim();
   const ok =
-    !result.hadErrors && (expected === null || output.includes(expected));
+    (allowErrors || !result.hadErrors) &&
+    (expected === null || output.includes(expected));
   rows.push({
     name,
     status: ok ? "verified" : "failed",

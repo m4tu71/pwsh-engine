@@ -56,6 +56,6 @@ hosting. It blocks whichever thread calls `execute()`.
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
-  ~40 core cmdlets, in-memory file system.
+  ~60 core cmdlets, in-memory file system.
 - Not supported: OS-specific cmdlets (`Get-Process` etc.), network
   cmdlets (`Invoke-RestMethod` etc.), external processes, threading.
