@@ -13,14 +13,15 @@
 <body data-engine-state="loading" data-smoke-tests="not-run">
 <h1>pwsh-engine basic example</h1>
 <p id="build">build: loading...</p>
-<p id="status">loading engine...</p>
+<p id="status">loading engine worker...</p>
 <textarea id="code" rows="4" cols="80">$PSVersionTable</textarea><br>
 <button id="run" disabled>Run</button>
 <button id="smoke" disabled>Run smoke tests</button>
+<button id="stop" disabled>Stop</button>
 <button id="reset" disabled>Reset</button>
 <pre id="output"></pre>
 <script type="module">
-import { createPwshEngine } from "../../dist/index.js";
+import { createPwshWorkerEngine } from "../../dist/index.js";
 
 const build = document.getElementById("build");
 const status = document.getElementById("status");
@@ -28,7 +29,12 @@ const output = document.getElementById("output");
 const code = document.getElementById("code");
 const runButton = document.getElementById("run");
 const smokeButton = document.getElementById("smoke");
+const stopButton = document.getElementById("stop");
 const resetButton = document.getElementById("reset");
+
+let engine;
+let busy = false;
+let stopping = false;
 
 async function showBuildInfo() {
   try {
@@ -52,91 +58,193 @@ function formatResult(result, elapsedMs) {
   );
 }
 
-let engine;
+function setBusy(nextBusy) {
+  busy = nextBusy;
+  runButton.disabled = busy || !engine;
+  smokeButton.disabled = busy || !engine;
+  resetButton.disabled = busy || !engine;
+  stopButton.disabled = !busy || stopping;
+  document.body.dataset.engineState = busy ? "running" : "ready";
+}
+
+function showReady(elapsedMs) {
+  status.innerText =
+    `pwsh-engine ${engine.version} ready in ${Math.round(elapsedMs)} ms (worker)`;
+}
+
+function showError(error) {
+  output.innerText =
+    error instanceof Error ? error.stack ?? error.message : String(error);
+}
+
 try {
   await showBuildInfo();
   const startedAt = performance.now();
-  engine = await createPwshEngine({
+  engine = await createPwshWorkerEngine({
     frameworkUrl: new URL("../../dist/framework/", import.meta.url),
   });
-  status.innerText =
-    `pwsh-engine ${engine.version} ready in ${Math.round(performance.now() - startedAt)} ms`;
-  document.body.dataset.engineState = "ready";
-  runButton.disabled = false;
-  smokeButton.disabled = false;
-  resetButton.disabled = false;
+  showReady(performance.now() - startedAt);
+  setBusy(false);
 } catch (error) {
   document.body.dataset.engineState = "error";
-  status.innerText = "engine failed to load";
-  output.innerText = error instanceof Error ? error.stack ?? error.message : String(error);
+  status.innerText = "engine worker failed to load";
+  showError(error);
   throw error;
 }
 
-runButton.addEventListener("click", () => {
+runButton.addEventListener("click", async () => {
+  setBusy(true);
+  status.innerText = "running in worker...";
   const startedAt = performance.now();
-  const result = engine.execute(code.value);
-  output.innerText = formatResult(result, performance.now() - startedAt);
+  try {
+    const result = await engine.execute(code.value);
+    output.innerText = formatResult(result, performance.now() - startedAt);
+  } catch (error) {
+    if (!stopping) {
+      showError(error);
+    }
+  } finally {
+    if (!stopping) {
+      status.innerText = `pwsh-engine ${engine.version} ready (worker)`;
+      setBusy(false);
+    }
+  }
 });
 
-smokeButton.addEventListener("click", () => {
+smokeButton.addEventListener("click", async () => {
   const checks = [];
   const check = (name, condition, detail = "") => {
     checks.push(`${condition ? "PASS" : "FAIL"} ${name}${detail ? `: ${detail}` : ""}`);
     return condition;
   };
 
-  engine.reset();
+  setBusy(true);
+  status.innerText = "running smoke tests in worker...";
+  document.body.dataset.smokeTests = "running";
 
-  const version = engine.execute("$PSVersionTable.PSVersion.ToString()");
-  check(
-    "PowerShell version",
-    !version.hadErrors && version.output.trim().startsWith("7.6"),
-    version.output.trim(),
-  );
+  try {
+    await engine.reset();
 
-  engine.execute("$previewValue = 40 + 2");
-  const session = engine.execute("$previewValue");
-  check(
-    "session persistence",
-    !session.hadErrors && session.output.trim() === "42",
-    session.output.trim(),
-  );
+    const version = await engine.execute("$PSVersionTable.PSVersion.ToString()");
+    check(
+      "PowerShell version",
+      !version.hadErrors && version.output.trim().startsWith("7.6"),
+      version.output.trim(),
+    );
 
-  const pipeline = engine.execute("1..3 | ForEach-Object { $_ * 2 }");
-  check(
-    "pipeline",
-    !pipeline.hadErrors &&
-      pipeline.output.trim().split(/\s+/).join(",") === "2,4,6",
-    pipeline.output.trim().replace(/\s+/g, ","),
-  );
+    await engine.execute("$previewValue = 40 + 2");
+    const session = await engine.execute("$previewValue");
+    check(
+      "session persistence",
+      !session.hadErrors && session.output.trim() === "42",
+      session.output.trim(),
+    );
 
-  const fileSystem = engine.execute("@(Get-ChildItem /).Count -ge 1");
-  check(
-    "file system provider",
-    !fileSystem.hadErrors && fileSystem.output.trim() === "True",
-    fileSystem.output.trim(),
-  );
+    const pipeline = await engine.execute("1..3 | ForEach-Object { $_ * 2 }");
+    check(
+      "pipeline",
+      !pipeline.hadErrors &&
+        pipeline.output.trim().split(/\s+/).join(",") === "2,4,6",
+      pipeline.output.trim().replace(/\s+/g, ","),
+    );
 
-  const failure = engine.execute("Get-DoesNotExistPreview");
-  check("error reporting", failure.hadErrors && failure.errors.trim().length > 0);
+    const fileSystem = await engine.execute("@(Get-ChildItem /).Count -ge 1");
+    check(
+      "file system provider",
+      !fileSystem.hadErrors && fileSystem.output.trim() === "True",
+      fileSystem.output.trim(),
+    );
 
-  engine.reset();
-  const afterReset = engine.execute("$previewValue");
-  check(
-    "reset clears session",
-    !afterReset.hadErrors && afterReset.output.trim() === "",
-    afterReset.output.trim(),
-  );
+    const failure = await engine.execute("Get-DoesNotExistPreview");
+    check("error reporting", failure.hadErrors && failure.errors.trim().length > 0);
 
-  const passed = checks.every((line) => line.startsWith("PASS"));
-  document.body.dataset.smokeTests = passed ? "passed" : "failed";
-  output.innerText = [...checks, passed ? "SMOKE TESTS PASSED" : "SMOKE TESTS FAILED"].join("\n");
+    await engine.reset();
+    const afterReset = await engine.execute("$previewValue");
+    check(
+      "reset clears session",
+      !afterReset.hadErrors && afterReset.output.trim() === "",
+      afterReset.output.trim(),
+    );
+
+    await engine.execute("$previewValue = 123");
+    let timeoutError;
+    try {
+      await engine.execute("while ($true) {}", { timeoutMs: 500 });
+    } catch (error) {
+      timeoutError = error;
+    }
+    check(
+      "worker timeout terminates execution",
+      timeoutError?.name === "PwshWorkerTimeoutError",
+      timeoutError?.name ?? "no error",
+    );
+
+    await engine.restart();
+    const afterRestart = await engine.execute("$previewValue");
+    check(
+      "restart clears session",
+      !afterRestart.hadErrors && afterRestart.output.trim() === "",
+      afterRestart.output.trim(),
+    );
+
+    const passed = checks.every((line) => line.startsWith("PASS"));
+    document.body.dataset.smokeTests = passed ? "passed" : "failed";
+    output.innerText = [
+      ...checks,
+      passed ? "SMOKE TESTS PASSED" : "SMOKE TESTS FAILED",
+    ].join("\n");
+  } catch (error) {
+    if (!stopping) {
+      document.body.dataset.smokeTests = "failed";
+      showError(error);
+    }
+  } finally {
+    if (!stopping) {
+      status.innerText = `pwsh-engine ${engine.version} ready (worker)`;
+      setBusy(false);
+    }
+  }
 });
 
-resetButton.addEventListener("click", () => {
-  engine.reset();
+stopButton.addEventListener("click", async () => {
+  if (!busy || stopping) {
+    return;
+  }
+
+  stopping = true;
+  stopButton.disabled = true;
+  document.body.dataset.engineState = "restarting";
   document.body.dataset.smokeTests = "not-run";
-  output.innerText = "(runspace reset)";
+  status.innerText = "terminating worker and restarting...";
+
+  const startedAt = performance.now();
+  try {
+    engine.terminate();
+    await engine.restart();
+    output.innerText =
+      "(execution terminated; worker restarted and session reset)";
+    showReady(performance.now() - startedAt);
+  } catch (error) {
+    document.body.dataset.engineState = "error";
+    status.innerText = "engine worker failed to restart";
+    showError(error);
+  } finally {
+    stopping = false;
+    setBusy(false);
+  }
+});
+
+resetButton.addEventListener("click", async () => {
+  setBusy(true);
+  try {
+    await engine.reset();
+    document.body.dataset.smokeTests = "not-run";
+    output.innerText = "(runspace reset)";
+  } catch (error) {
+    showError(error);
+  } finally {
+    setBusy(false);
+  }
 });
 </script>
 </body>

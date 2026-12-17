@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+class FakeWorker extends EventTarget {
+  static instances = [];
+  static failNextInit = false;
+
+  constructor(url, options) {
+    super();
+    this.url = url;
+    this.options = options;
+    this.messages = [];
+    this.terminated = false;
+    FakeWorker.instances.push(this);
+  }
+
+  postMessage(message) {
+    this.messages.push(message);
+    queueMicrotask(() => {
+      if (this.terminated) {
+        return;
+      }
+
+      if (message.type === "init") {
+        if (FakeWorker.failNextInit) {
+          FakeWorker.failNextInit = false;
+          this.#respond({
+            id: message.id,
+            type: "error",
+            error: { name: "Error", message: "init failed" },
+          });
+        } else {
+          this.#respond({
+            id: message.id,
+            type: "ready",
+            version: "0.1.2",
+          });
+        }
+        return;
+      }
+
+      if (message.type === "reset") {
+        this.#respond({ id: message.id, type: "reset-complete" });
+        return;
+      }
+
+      if (message.code === "hang") {
+        return;
+      }
+      if (message.code === "error") {
+        this.#respond({
+          id: message.id,
+          type: "error",
+          error: { name: "RangeError", message: "worker operation failed" },
+        });
+        return;
+      }
+
+      this.#respond({
+        id: message.id,
+        type: "result",
+        result: {
+          output: `ran:${message.code}`,
+          errors: "",
+          warnings: "",
+          hadErrors: false,
+        },
+      });
+    });
+  }
+
+  terminate() {
+    this.terminated = true;
+  }
+
+  #respond(message) {
+    this.dispatchEvent(new MessageEvent("message", { data: message }));
+  }
+}
+
+globalThis.Worker = FakeWorker;
+
+const {
+  createPwshWorkerEngine,
+  PwshWorkerTerminatedError,
+  PwshWorkerTimeoutError,
+} = await import("../dist/index.js");
+
+function resetFakeWorker() {
+  FakeWorker.instances = [];
+  FakeWorker.failNextInit = false;
+}
+
+test("executes queued operations one at a time", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+
+  const first = engine.execute("one");
+  const second = engine.execute("two");
+
+  assert.equal(engine.version, "0.1.2");
+  assert.equal((await first).output, "ran:one");
+  assert.equal((await second).output, "ran:two");
+  assert.deepEqual(
+    FakeWorker.instances[0].messages.map((message) => message.type),
+    ["init", "execute", "execute"],
+  );
+
+  engine.terminate();
+});
+
+test("aborting a queued operation does not terminate the worker", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  const controller = new AbortController();
+
+  const active = engine.execute("hang");
+  const queued = engine.execute("two", { signal: controller.signal });
+  controller.abort();
+
+  await assert.rejects(queued, { name: "AbortError" });
+  assert.equal(engine.terminated, false);
+  assert.equal(FakeWorker.instances[0].terminated, false);
+
+  engine.terminate();
+  await assert.rejects(active, PwshWorkerTerminatedError);
+  assert.equal(engine.terminated, true);
+});
+
+test("aborting the active operation terminates and can restart", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  const controller = new AbortController();
+
+  const active = engine.execute("hang", { signal: controller.signal });
+  controller.abort();
+
+  await assert.rejects(active, { name: "AbortError" });
+  assert.equal(engine.terminated, true);
+  assert.equal(FakeWorker.instances[0].terminated, true);
+
+  await engine.restart();
+  assert.equal(engine.terminated, false);
+  assert.equal(FakeWorker.instances.length, 2);
+  assert.equal((await engine.execute("after-restart")).output, "ran:after-restart");
+
+  engine.terminate();
+});
+
+test("timeout terminates the worker and can restart", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+
+  await assert.rejects(
+    engine.execute("hang", { timeoutMs: 10 }),
+    PwshWorkerTimeoutError,
+  );
+  assert.equal(engine.terminated, true);
+
+  await engine.restart();
+  assert.equal((await engine.execute("after-timeout")).output, "ran:after-timeout");
+
+  engine.terminate();
+});
+
+test("reset and worker errors are propagated", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+
+  await engine.reset();
+  await assert.rejects(engine.execute("error"), {
+    name: "RangeError",
+    message: "worker operation failed",
+  });
+  await assert.rejects(engine.execute("invalid", { timeoutMs: -1 }), RangeError);
+
+  engine.terminate();
+});
+
+test("initialization failure terminates the worker", async () => {
+  resetFakeWorker();
+  FakeWorker.failNextInit = true;
+
+  await assert.rejects(createPwshWorkerEngine(), {
+    message: "init failed",
+  });
+  assert.equal(FakeWorker.instances[0].terminated, true);
+});

@@ -36,11 +36,26 @@ were hit:
 8. The FileSystem provider must be registered explicitly, and the
    session starts in `/work` inside the in-memory file system.
 
+## Web Worker execution
+
+`createPwshWorkerEngine()` runs the direct engine inside a dedicated
+module worker (`dist/worker.js`) and exposes an asynchronous client.
+Operations are queued and executed one at a time, preserving the
+runspace session between calls.
+
+PowerShell execution itself is still synchronous inside the worker.
+There is no cooperative interrupt for arbitrary user code, so aborting
+or timing out the active operation terminates the whole worker. The
+client rejects pending operations, loses session state, and requires
+`restart()` to create a fresh worker. Aborting a queued operation only
+removes that operation from the queue.
+
+The direct `createPwshEngine()` API remains available for custom
+hosting. It blocks whichever thread calls `execute()`.
+
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
   ~40 core cmdlets, in-memory file system.
 - Not supported: OS-specific cmdlets (`Get-Process` etc.), network
   cmdlets (`Invoke-RestMethod` etc.), external processes, threading.
-- Execution is synchronous and blocks the calling thread. Use a Web
-  Worker if the UI must stay responsive during long-running code.
