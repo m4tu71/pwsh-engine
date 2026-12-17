@@ -6,7 +6,13 @@
     <!-- Consumers load _framework/dotnet.js by fixed name, so asset
          fingerprinting must be off. -->
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <!-- Link the libpsl-native stub into the wasm module. -->
+    <WasmBuildNative>true</WasmBuildNative>
   </PropertyGroup>
+
+  <ItemGroup>
+    <NativeFileReference Include="native/libpsl-native.c" />
+  </ItemGroup>
 
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
@@ -48,4 +54,24 @@
       <Private>true</Private>
     </Reference>
   </ItemGroup>
+  <!--
+    ManagedToNativeGenerator scans every assembly for P/Invokes and
+    crashes on Microsoft.Management.Infrastructure delegate types.
+    The assembly is required at runtime (PSObject initialization,
+    snap-in analysis) but declares no P/Invokes we link, so hide it
+    from the generator and put it back afterwards.
+  -->
+  <Target Name="_PwshHideCimFromPInvokeScan" BeforeTargets="_GenerateManagedToNative">
+    <ItemGroup>
+      <_PwshHiddenFromPInvokeScan Include="@(_WasmAssembliesInternal)"
+        Condition="'%(_WasmAssembliesInternal.FileName)' == 'Microsoft.Management.Infrastructure'" />
+      <_WasmAssembliesInternal Remove="@(_PwshHiddenFromPInvokeScan)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_PwshRestoreCimAfterPInvokeScan" AfterTargets="_GenerateManagedToNative">
+    <ItemGroup>
+      <_WasmAssembliesInternal Include="@(_PwshHiddenFromPInvokeScan)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

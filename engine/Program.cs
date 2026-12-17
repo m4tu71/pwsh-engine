@@ -10,6 +10,9 @@ Console.WriteLine("PwshEngine starting");
 // PowerShell's own unmanaged-dll handler throws when Assembly.Location is
 // empty (browser-wasm). Register ours first so native loads (syslog etc.)
 // simply report "not found" instead.
+// libpsl-native entry points are linked into the wasm module itself
+// (engine/native/libpsl-native.c) and bound through the generated
+// P/Invoke table, so no library file is loaded for them.
 System.Runtime.Loader.AssemblyLoadContext.Default.ResolvingUnmanagedDll +=
     (context, name) =>
     {
@@ -99,7 +102,10 @@ public partial class PwshEngine
         {
             try
             {
-                var entries = issType.GetProperty(prop, flags)?.GetValue(null);
+                // BuiltInVariables/BuiltInFunctions are fields;
+                // BuiltInAliases is a property.
+                var entries = issType.GetField(prop, flags)?.GetValue(null)
+                    ?? issType.GetProperty(prop, flags)?.GetValue(null);
                 if (entries is System.Collections.IEnumerable enumerable)
                 {
                     foreach (var entry in enumerable)

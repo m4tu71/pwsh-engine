@@ -44,11 +44,16 @@ were hit:
    (`PSThreadOptions.UseCurrentThread`); browser-wasm is
    single-threaded.
 8. The session starts in `/work` inside the in-memory file system.
-9. `libpsl-native` P/Invokes have no native library to bind to.
-   Cmdlets that call it (`Write-Host` and `Write-Information` via
-   `GetCurrentThreadId`, `Copy-Item` via `IsSameFileSystemItem`,
-   `Remove-Item`) fail at runtime. A native stub library linked into
-   the wasm build is the likely fix.
+9. `libpsl-native` P/Invokes have no native library to bind to, so
+   `engine/native/libpsl-native.c` implements the entry points
+   (stat family, symlink/hardlink, thread id, syslog and process
+   stubs) and is linked into the wasm module with
+   `NativeFileReference` + `WasmBuildNative`. This makes
+   `Write-Host`, `Write-Information`, `Copy-Item`, and `Remove-Item`
+   work. `ManagedToNativeGenerator` crashes scanning
+   `Microsoft.Management.Infrastructure` delegate types, so the
+   project hides that assembly from the P/Invoke scan and restores
+   it afterwards; the assembly is still required at runtime.
 
 ## Web Worker execution
 
@@ -70,8 +75,9 @@ hosting. It blocks whichever thread calls `execute()`.
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
-  the full PowerShell SDK cmdlet set (225 registered; 106 verified by
-  probe, see [cmdlets.md](cmdlets.md)), built-in aliases and
+  the full PowerShell SDK cmdlet set (225 cmdlets, 235 commands with
+  built-in functions; 110 verified by probe, see
+  [cmdlets.md](cmdlets.md)), built-in aliases and
   providers, in-memory file system, script modules loaded from the
   file system (`Import-Module`).
 - Not supported: external processes, threading/jobs, remoting, and

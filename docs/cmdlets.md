@@ -6,7 +6,7 @@ the built engine. A cmdlet is **verified** only when its probe runs
 without errors and produces the expected output; registration alone
 does not count.
 
-106 verified by probe, 114 registered without a probe, 4 known broken, 1 not probed, out of 225 registered cmdlets.
+110 verified by probe, 124 registered without a probe, 0 known broken, 1 not probed, out of 235 registered cmdlets.
 
 | Cmdlet | Status | Probe | Notes |
 |---|---|---|---|
@@ -14,8 +14,12 @@ does not count.
 | Add-History | registered | `—` | Microsoft.PowerShell.Core |
 | Add-Member | verified | `$o = [pscustomobject]@{ A = 1 }; $o \| Add-Member NoteProperty B 2; $o.B` |  |
 | Add-Type | registered | `—` | Microsoft.PowerShell.Utility |
+| cd.. | registered | `—` |  |
+| cd\ | registered | `—` |  |
+| cd~ | registered | `—` |  |
 | Clear-Content | verified | `Set-Content /work/clear.txt 'x'; Clear-Content /work/clear.txt; @(Get-Content /work/clear.txt).Count` |  |
 | Clear-History | registered | `—` | Microsoft.PowerShell.Core |
+| Clear-Host | registered | `—` |  |
 | Clear-Item | registered | `—` | Microsoft.PowerShell.Management |
 | Clear-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
 | Clear-Variable | verified | `$probeClear = 1; Clear-Variable probeClear; $null -eq $probeClear` |  |
@@ -33,7 +37,7 @@ does not count.
 | ConvertTo-Json | verified | `@{ a = 1 } \| ConvertTo-Json -Compress` |  |
 | ConvertTo-SecureString | verified | `('secret' \| ConvertTo-SecureString -AsPlainText -Force).Length` |  |
 | ConvertTo-Xml | verified | `([pscustomobject]@{ A = 1 } \| ConvertTo-Xml -As String) -match 'Property'` |  |
-| Copy-Item | failed | `Set-Content /work/copy-src.txt 'x'; Copy-Item /work/copy-src.txt /work/copy-dst.txt; Test-Path /work/copy-dst.txt` | Fails with an IsSameFileSystemItem native-call error (libpsl-native is unavailable in browser-wasm). |
+| Copy-Item | verified | `Set-Content /work/copy-src.txt 'x'; Copy-Item /work/copy-src.txt /work/copy-dst.txt; Test-Path /work/copy-dst.txt` |  |
 | Copy-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
 | Debug-Job | registered | `—` | Microsoft.PowerShell.Core |
 | Debug-Process | registered | `—` | Microsoft.PowerShell.Management |
@@ -46,6 +50,7 @@ does not count.
 | Enable-RunspaceDebug | registered | `—` | Microsoft.PowerShell.Utility |
 | Enter-PSHostProcess | registered | `—` | Microsoft.PowerShell.Core |
 | Enter-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| exec | registered | `—` |  |
 | Exit-PSHostProcess | registered | `—` | Microsoft.PowerShell.Core |
 | Exit-PSSession | registered | `—` | Microsoft.PowerShell.Core |
 | Export-Alias | verified | `Export-Alias /work/aliases.txt; Test-Path /work/aliases.txt` |  |
@@ -110,6 +115,7 @@ does not count.
 | Get-Variable | verified | `$probeVar = 42; (Get-Variable probeVar).Value` |  |
 | Get-Verb | verified | `(Get-Verb Get).Verb` |  |
 | Group-Object | verified | `('a','a','b' \| Group-Object \| Sort-Object Count -Descending)[0].Count` |  |
+| help | registered | `—` |  |
 | Import-Alias | registered | `—` | Microsoft.PowerShell.Utility |
 | Import-Clixml | verified | `@{ a = 1 } \| Export-Clixml /work/in.xml; (Import-Clixml /work/in.xml).a` |  |
 | Import-Csv | verified | `[pscustomobject]@{ A = 1 } \| Export-Csv /work/in.csv -NoTypeInformation; (Import-Csv /work/in.csv).A` |  |
@@ -146,6 +152,7 @@ does not count.
 | New-TemporaryFile | verified | `(New-TemporaryFile).Name.Length -gt 0` |  |
 | New-TimeSpan | verified | `(New-TimeSpan -Minutes 90).TotalHours` |  |
 | New-Variable | verified | `New-Variable probeNew 5; $probeNew` |  |
+| oss | registered | `—` |  |
 | Out-Default | registered | `—` | Microsoft.PowerShell.Core |
 | Out-File | verified | `'file-value' \| Out-File /work/probe-out.txt; Get-Content /work/probe-out.txt` |  |
 | Out-GridView | registered | `—` | Microsoft.PowerShell.Utility |
@@ -153,7 +160,9 @@ does not count.
 | Out-Null | verified | `1..3 \| Out-Null; 'done'` |  |
 | Out-Printer | registered | `—` | Microsoft.PowerShell.Utility |
 | Out-String | verified | `('probe' \| Out-String).Trim()` |  |
+| Pause | registered | `—` |  |
 | Pop-Location | verified | `Pop-Location; (Get-Location).Path` |  |
+| prompt | registered | `—` |  |
 | Protect-CmsMessage | registered | `—` | Microsoft.PowerShell.Security |
 | Push-Location | verified | `Push-Location /; (Get-Location).Path` |  |
 | Read-Host | not probed | `—` | Interactive input; not probed. The host has no prompt UI, so treat as unsupported in practice. |
@@ -163,7 +172,7 @@ does not count.
 | Register-ObjectEvent | registered | `—` | Microsoft.PowerShell.Utility |
 | Remove-Alias | registered | `—` | Microsoft.PowerShell.Utility |
 | Remove-Event | registered | `—` | Microsoft.PowerShell.Utility |
-| Remove-Item | failed | `$null = New-Item -ItemType File -Path /work/probe-remove.txt -Force; Remove-Item /work/probe-remove.txt; Test-Path /work/probe-remove.txt` | Fails with Arg_NullReferenceException and does not delete (native libpsl-native call unavailable). [System.IO.File]::Delete works. |
+| Remove-Item | verified | `$null = New-Item -ItemType File -Path /work/probe-remove.txt -Force; Remove-Item /work/probe-remove.txt; Test-Path /work/probe-remove.txt` |  |
 | Remove-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
 | Remove-Job | registered | `—` | Microsoft.PowerShell.Core |
 | Remove-Module | registered | `—` | Microsoft.PowerShell.Core |
@@ -209,6 +218,7 @@ does not count.
 | Stop-Process | registered | `—` | Microsoft.PowerShell.Management |
 | Stop-Transcript | verified | `Stop-Transcript \| Out-Null; Test-Path /work/transcript.txt` |  |
 | Switch-Process | registered | `—` | Microsoft.PowerShell.Core |
+| TabExpansion2 | registered | `—` |  |
 | Tee-Object | verified | `$null = 1..2 \| Tee-Object -Variable probeTee; $probeTee -join ','` |  |
 | Test-Connection | registered | `—` | Microsoft.PowerShell.Management |
 | Test-Json | verified | `'{"a":1}' \| Test-Json` |  |
@@ -229,8 +239,8 @@ does not count.
 | Where-Object | verified | `1..5 \| Where-Object { $_ % 2 -eq 0 }` |  |
 | Write-Debug | verified | `$DebugPreference = 'Continue'; Write-Debug 'debug-value'` |  |
 | Write-Error | verified | `Write-Error 'error-value' -ErrorAction SilentlyContinue -ErrorVariable probeErr; $probeErr[0].Exception.Message` | Writes to the error stream, so hadErrors is expected. |
-| Write-Host | failed | `Write-Host 'hello-host'` | Fails with a GetCurrentThreadId native-call error (libpsl-native is unavailable in browser-wasm). |
-| Write-Information | failed | `Write-Information 'info-value' -InformationAction Continue` | Fails with a GetCurrentThreadId native-call error, same as Write-Host. |
+| Write-Host | verified | `Write-Host 'hello-host'` |  |
+| Write-Information | verified | `Write-Information 'info-value' -InformationAction Continue` |  |
 | Write-Output | verified | `Write-Output 'hello-output'` |  |
 | Write-Progress | registered | `—` | Microsoft.PowerShell.Utility |
 | Write-Verbose | verified | `$VerbosePreference = 'Continue'; Write-Verbose 'verbose-value'` |  |
