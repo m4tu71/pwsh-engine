@@ -1,10 +1,11 @@
 // Manual recursive copy/remove helpers.
 //
-// fs.cpSync / fs.rmSync crashed the Node process with
-// STATUS_ACCESS_VIOLATION (3221225477) on a Windows machine where the
-// repository lives under OneDrive. The exact trigger is unconfirmed, so
-// the build avoids those two APIs and uses explicit per-file operations
-// with retries for transient Windows locking (OneDrive sync, antivirus).
+// fs.cpSync crashed the Node process with STATUS_ACCESS_VIOLATION
+// (3221225477) on Windows (Node v22.23.4), both into a OneDrive checkout
+// and into the system temp dir, while fs.rmSync and manual per-file
+// operations worked. The build therefore avoids cpSync/rmSync and uses
+// explicit per-file operations with retries for transient Windows
+// locking (OneDrive sync, antivirus).
 import {
   chmodSync,
   copyFileSync,

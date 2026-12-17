@@ -4,15 +4,17 @@ English is the canonical text; Japanese follows each entry.
 
 ## Unreleased
 
-- Avoid `fs.cpSync` / `fs.rmSync` in build scripts (they crashed Node
-  with STATUS_ACCESS_VIOLATION on a Windows/OneDrive checkout), add
-  step logging to the engine build, and add
-  `npm run diagnose:windows` to isolate the crash.
+- Avoid `fs.cpSync` / `fs.rmSync` in build scripts (`fs.cpSync`
+  crashed Node with STATUS_ACCESS_VIOLATION on Windows), add step
+  logging to the engine build, add `npm run diagnose:windows` to
+  isolate the crash, and run `tsc` via `process.execPath` instead of
+  `npx` (a `.cmd` shim that spawnSync cannot launch on Windows).
 
 - ビルドスクリプトで `fs.cpSync` / `fs.rmSync` を使わないようにした
-  （Windows／OneDrive配下でNodeがSTATUS_ACCESS_VIOLATIONで落ちたため）。
+  （Windowsで `fs.cpSync` がNodeをSTATUS_ACCESS_VIOLATIONで落としたため）。
   エンジンビルドに工程ログを追加し、切り分け用に
-  `npm run diagnose:windows` を追加。
+  `npm run diagnose:windows` を追加。`tsc` も `npx`（Windowsでは
+  spawnSyncで起動できない.cmdシム）ではなく `process.execPath` 経由にした。
 
 ## 0.1.2 (2026-12-18)
 
