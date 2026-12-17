@@ -46,6 +46,10 @@ npm install
 npm run build
 ```
 
+A public GitHub Pages preview of `examples/basic` is used for real-browser
+verification of test builds. See [docs/preview.md](docs/preview.md) for the
+deployment and verification procedure.
+
 ## Layout
 
 - `engine/` — C# engine (browser-wasm + PowerShell SDK)

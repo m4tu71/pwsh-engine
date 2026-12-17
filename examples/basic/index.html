@@ -2,44 +2,140 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pwsh-engine basic example</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1rem; }
+  textarea { box-sizing: border-box; max-width: 100%; width: 80ch; }
+  pre { overflow-x: auto; white-space: pre-wrap; }
+</style>
 </head>
-<body>
+<body data-engine-state="loading" data-smoke-tests="not-run">
 <h1>pwsh-engine basic example</h1>
+<p id="build">build: loading...</p>
 <p id="status">loading engine...</p>
 <textarea id="code" rows="4" cols="80">$PSVersionTable</textarea><br>
 <button id="run" disabled>Run</button>
+<button id="smoke" disabled>Run smoke tests</button>
 <button id="reset" disabled>Reset</button>
 <pre id="output"></pre>
 <script type="module">
 import { createPwshEngine } from "../../dist/index.js";
 
+const build = document.getElementById("build");
 const status = document.getElementById("status");
 const output = document.getElementById("output");
 const code = document.getElementById("code");
 const runButton = document.getElementById("run");
+const smokeButton = document.getElementById("smoke");
 const resetButton = document.getElementById("reset");
 
-const startedAt = performance.now();
-const engine = await createPwshEngine({
-  frameworkUrl: new URL("../../dist/framework/", import.meta.url),
-});
-status.innerText =
-  `pwsh-engine ${engine.version} ready in ${Math.round(performance.now() - startedAt)} ms`;
-runButton.disabled = false;
-resetButton.disabled = false;
+async function showBuildInfo() {
+  try {
+    const response = await fetch("../../build-info.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const info = await response.json();
+    const commit = String(info.commit ?? "unknown").slice(0, 12);
+    build.innerText =
+      `build: pwsh-engine ${info.version} / ${info.ref} / ${commit} / ${info.builtAt}`;
+  } catch {
+    build.innerText = "build: local (no build-info.json)";
+  }
+}
 
-runButton.addEventListener("click", () => {
-  const t0 = performance.now();
-  const result = engine.execute(code.value);
-  output.innerText =
+function formatResult(result, elapsedMs) {
+  return (
     result.output +
     (result.warnings ? `\n[warning]\n${result.warnings}` : "") +
     (result.errors ? `\n[error]\n${result.errors}` : "") +
-    `\n-- ${Math.round(performance.now() - t0)} ms, hadErrors=${result.hadErrors}`;
+    `\n-- ${Math.round(elapsedMs)} ms, hadErrors=${result.hadErrors}`
+  );
+}
+
+let engine;
+try {
+  await showBuildInfo();
+  const startedAt = performance.now();
+  engine = await createPwshEngine({
+    frameworkUrl: new URL("../../dist/framework/", import.meta.url),
+  });
+  status.innerText =
+    `pwsh-engine ${engine.version} ready in ${Math.round(performance.now() - startedAt)} ms`;
+  document.body.dataset.engineState = "ready";
+  runButton.disabled = false;
+  smokeButton.disabled = false;
+  resetButton.disabled = false;
+} catch (error) {
+  document.body.dataset.engineState = "error";
+  status.innerText = "engine failed to load";
+  output.innerText = error instanceof Error ? error.stack ?? error.message : String(error);
+  throw error;
+}
+
+runButton.addEventListener("click", () => {
+  const startedAt = performance.now();
+  const result = engine.execute(code.value);
+  output.innerText = formatResult(result, performance.now() - startedAt);
 });
+
+smokeButton.addEventListener("click", () => {
+  const checks = [];
+  const check = (name, condition, detail = "") => {
+    checks.push(`${condition ? "PASS" : "FAIL"} ${name}${detail ? `: ${detail}` : ""}`);
+    return condition;
+  };
+
+  engine.reset();
+
+  const version = engine.execute("$PSVersionTable.PSVersion.ToString()");
+  check(
+    "PowerShell version",
+    !version.hadErrors && version.output.trim().startsWith("7.6"),
+    version.output.trim(),
+  );
+
+  engine.execute("$previewValue = 40 + 2");
+  const session = engine.execute("$previewValue");
+  check(
+    "session persistence",
+    !session.hadErrors && session.output.trim() === "42",
+    session.output.trim(),
+  );
+
+  const pipeline = engine.execute("1..3 | ForEach-Object { $_ * 2 }");
+  check(
+    "pipeline",
+    !pipeline.hadErrors &&
+      pipeline.output.trim().split(/\s+/).join(",") === "2,4,6",
+    pipeline.output.trim().replace(/\s+/g, ","),
+  );
+
+  const fileSystem = engine.execute("@(Get-ChildItem /).Count -ge 1");
+  check(
+    "file system provider",
+    !fileSystem.hadErrors && fileSystem.output.trim() === "True",
+    fileSystem.output.trim(),
+  );
+
+  const failure = engine.execute("Get-DoesNotExistPreview");
+  check("error reporting", failure.hadErrors && failure.errors.trim().length > 0);
+
+  engine.reset();
+  const afterReset = engine.execute("$previewValue");
+  check(
+    "reset clears session",
+    !afterReset.hadErrors && afterReset.output.trim() === "",
+    afterReset.output.trim(),
+  );
+
+  const passed = checks.every((line) => line.startsWith("PASS"));
+  document.body.dataset.smokeTests = passed ? "passed" : "failed";
+  output.innerText = [...checks, passed ? "SMOKE TESTS PASSED" : "SMOKE TESTS FAILED"].join("\n");
+});
+
 resetButton.addEventListener("click", () => {
   engine.reset();
+  document.body.dataset.smokeTests = "not-run";
   output.innerText = "(runspace reset)";
 });
 </script>
