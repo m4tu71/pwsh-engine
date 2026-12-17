@@ -13,7 +13,8 @@ English is the canonical text; Japanese follows each entry.
 - ビルドスクリプトで `fs.cpSync` / `fs.rmSync` を使わないようにした
   （Windowsで `fs.cpSync` がNodeをSTATUS_ACCESS_VIOLATIONで落としたため）。
   エンジンビルドに工程ログを追加し、切り分け用に
-  `npm run diagnose:windows` を追加。`tsc` も `npx`（Windowsでは
+  `npm run diagnose:windows`、`examples/basic` 確認用の静的サーバー
+  `npm run dev` を追加。`tsc` も `npx`（Windowsでは
   spawnSyncで起動できない.cmdシム）ではなく `process.execPath` 経由にした。
 
 ## 0.1.2 (2026-12-18)

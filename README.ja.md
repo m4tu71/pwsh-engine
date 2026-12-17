@@ -53,10 +53,11 @@ await engine.reset();
 ```sh
 npm install
 npm run build
+npm run dev   # http://localhost:8080/examples/basic/
 ```
 
-リポジトリルートを配信して（例: `python -m http.server`）、
-`examples/basic/` を開く。
+`npm run dev` はリポジトリルートを配信する静的サーバーで、
+`examples/basic/` をブラウザで確認できる。
 
 ## 構成
 

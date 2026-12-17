@@ -56,6 +56,7 @@ Prerequisites: .NET SDK 10 with the `wasm-tools` workload, Node.js 20+.
 ```sh
 npm install
 npm run build
+npm run dev   # http://localhost:8080/examples/basic/
 ```
 
 A public GitHub Pages preview of `examples/basic` is used for real-browser
