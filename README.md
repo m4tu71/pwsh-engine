@@ -44,10 +44,16 @@ await engine.reset();
 - The lower-level `createPwshEngine()` API remains available for running
   the engine directly on the calling thread or inside a custom worker.
   Its `execute()` is synchronous and blocks that thread.
-- Supported: core language, pipelines, ~60 core cmdlets, in-memory
-  file system starting at `/work`.
-- Not supported: OS-specific and network cmdlets, external processes,
-  threading.
+- Supported: core language, pipelines, the full cmdlet set from the
+  PowerShell SDK assemblies (225 cmdlets registered, including
+  Export/Import-Csv and Clixml), built-in aliases and providers
+  (FileSystem, Alias, Env, Function, Variable), in-memory file system
+  starting at `/work`. See [docs/cmdlets.md](docs/cmdlets.md) for the
+  probed support table.
+- Not supported: external processes, threading/jobs, remoting, and
+  OS-specific or network operations (the cmdlets are registered but
+  fail at runtime). `Write-Host`, `Write-Information`, `Copy-Item`,
+  and `Remove-Item` currently fail on a missing native library call.
 
 ## Development
 

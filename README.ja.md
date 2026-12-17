@@ -41,10 +41,17 @@ await engine.reset();
   `workerUrl` で既定の `dist/worker.js` を上書きできる。
 - 低レベルな `createPwshEngine()` も残してある。呼び出しスレッドや
   独自Worker内で直接実行するためのAPIで、`execute()` は同期処理。
-- 対応: 言語コア、パイプライン、コアコマンドレット約40個、
-  メモリ内ファイルシステム（開始位置 `/work`）。
-- 非対応: OS 依存・ネットワーク系コマンドレット、外部プロセス、
-  スレッド。詳細は [docs/architecture.md](docs/architecture.md)。
+- 対応: 言語コア、パイプライン、PowerShell SDKアセンブリの
+  コマンドレット一式（225件登録、Export/Import-Csv・Clixml含む）、
+  組み込みエイリアスとプロバイダー（FileSystem、Alias、Env、
+  Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
+  実測対応表は [docs/cmdlets.md](docs/cmdlets.md)。
+- 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
+  OS依存・ネットワーク操作（コマンドレットは登録されているが
+  実行時に失敗する）。`Write-Host`、`Write-Information`、
+  `Copy-Item`、`Remove-Item` はネイティブライブラリ呼び出しが
+  無いため現状エラーになる。詳細は
+  [docs/architecture.md](docs/architecture.md)。
 
 ## 開発
 

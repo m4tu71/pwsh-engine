@@ -16,13 +16,23 @@ were hit:
 2. The PowerShell assemblies only ship under `runtimes/unix|win`, so the
    browser-wasm publish silently drops them. They are force-included by
    explicit references to the unix builds.
-3. `InitialSessionState.CreateDefault()` fails because
+3. `InitialSessionState.CreateDefault2()` fails because
    `Assembly.Location` is empty in browser-wasm
-   (`applicationBase is null`). An empty session state is built instead
-   and core cmdlets are registered explicitly by type.
-4. Assembly scanning (`GetTypes()`, `ReflectionTypeLoadException.Types`)
-   is not usable in the browser runtime profile, hence the curated
-   cmdlet list.
+   (`applicationBase is null` when building `PSSnapInInfo`). Instead,
+   `PSSnapInInfo` is constructed with a synthetic application base and
+   each snap-in (Core, Utility, Management, Security, Host) is
+   imported through the same internal `ImportPSSnapIn` path
+   `CreateDefault2` uses, registering the full cmdlet and provider
+   set (225 cmdlets). Built-in variables, functions, and aliases are
+   added from the internal `BuiltIn*` entries, plus Unix-style
+   aliases (`ls`, `cat`, ...) that the Unix build omits to avoid
+   shadowing native commands.
+4. The snap-in identity is load-bearing, not cosmetic: cmdlets check
+   module-qualified provider names (`PathUtils.ResolveFilePath`
+   requires `Microsoft.PowerShell.Core\FileSystem`), so entries
+   registered by hand without a snap-in break `Out-File`,
+   `Export/Import-Csv`, `Export/Import-Clixml`, redirection, and
+   `Select-String -Path`.
 5. Opening a runspace lazily creates a syslog log provider that
    P/Invokes into `libpsl-native`. The provider cache is pre-populated
    with empty collections so no provider is ever created, and an
@@ -33,8 +43,12 @@ were hit:
 7. Pipelines must run on the current thread
    (`PSThreadOptions.UseCurrentThread`); browser-wasm is
    single-threaded.
-8. The FileSystem provider must be registered explicitly, and the
-   session starts in `/work` inside the in-memory file system.
+8. The session starts in `/work` inside the in-memory file system.
+9. `libpsl-native` P/Invokes have no native library to bind to.
+   Cmdlets that call it (`Write-Host` and `Write-Information` via
+   `GetCurrentThreadId`, `Copy-Item` via `IsSameFileSystemItem`,
+   `Remove-Item`) fail at runtime. A native stub library linked into
+   the wasm build is the likely fix.
 
 ## Web Worker execution
 
@@ -56,6 +70,12 @@ hosting. It blocks whichever thread calls `execute()`.
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
-  ~60 core cmdlets, in-memory file system.
-- Not supported: OS-specific cmdlets (`Get-Process` etc.), network
-  cmdlets (`Invoke-RestMethod` etc.), external processes, threading.
+  the full PowerShell SDK cmdlet set (225 registered; 106 verified by
+  probe, see [cmdlets.md](cmdlets.md)), built-in aliases and
+  providers, in-memory file system, script modules loaded from the
+  file system (`Import-Module`).
+- Not supported: external processes, threading/jobs, remoting, and
+  OS-specific or network operations. Those cmdlets are registered but
+  fail at runtime (`Get-Process`, `Invoke-RestMethod`, `Start-Job`,
+  ...). Modules outside the SDK assemblies (Archive, CimCmdlets,
+  NetAdapter, ScheduledTasks, ...) are not included.

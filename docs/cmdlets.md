@@ -6,97 +6,255 @@ the built engine. A cmdlet is **verified** only when its probe runs
 without errors and produces the expected output; registration alone
 does not count.
 
-64 of 67 registered cmdlets verified.
+106 verified by probe, 114 registered without a probe, 4 known broken, 1 not probed, out of 225 registered cmdlets.
 
 | Cmdlet | Status | Probe | Notes |
 |---|---|---|---|
-| ForEach-Object | verified | `1..3 \| ForEach-Object { $_ * 2 }` |  |
-| Where-Object | verified | `1..5 \| Where-Object { $_ % 2 -eq 0 }` |  |
-| Select-Object | verified | `'a','b','c' \| Select-Object -First 2` |  |
-| Sort-Object | verified | `3,1,2 \| Sort-Object` |  |
-| Measure-Object | verified | `(1..3 \| Measure-Object -Sum).Sum` |  |
-| Group-Object | verified | `('a','a','b' \| Group-Object \| Sort-Object Count -Descending)[0].Count` |  |
-| Tee-Object | verified | `$null = 1..2 \| Tee-Object -Variable probeTee; $probeTee -join ','` |  |
-| Compare-Object | verified | `(Compare-Object @(1,2) @(2,3)).Count` |  |
-| Add-Member | verified | `$o = [pscustomobject]@{ A = 1 }; $o \| Add-Member NoteProperty B 2; $o.B` |  |
-| Get-Member | verified | `('x' \| Get-Member -Name Length).Name` |  |
-| Get-Command | verified | `(Get-Command Get-ChildItem).Name` |  |
-| Get-Unique | verified | `(1,1,2 \| Get-Unique) -join ','` |  |
-| Out-String | verified | `('probe' \| Out-String).Trim()` |  |
-| Format-Table | verified | `[pscustomobject]@{ A = 1 } \| Format-Table \| Out-String` |  |
-| Format-List | verified | `[pscustomobject]@{ A = 1 } \| Format-List \| Out-String` |  |
-| Write-Host | failed | `Write-Host 'hello-host'` | Registered but currently fails with a GetCurrentThreadId error (no custom PSHost yet). |
-| Write-Output | verified | `Write-Output 'hello-output'` |  |
-| Read-Host | not probed | `—` | Interactive input; not probed. The host has no prompt UI, so treat as unsupported in practice. |
-| ConvertTo-Json | verified | `@{ a = 1 } \| ConvertTo-Json -Compress` |  |
-| ConvertFrom-Json | verified | `('{"a": 1}' \| ConvertFrom-Json).a` |  |
-| ConvertTo-Csv | verified | `[pscustomobject]@{ A = 1 } \| ConvertTo-Csv -NoTypeInformation` |  |
-| ConvertFrom-Csv | verified | `("A`n1" \| ConvertFrom-Csv).A` |  |
-| Get-Date | verified | `Get-Date -Format yyyy` |  |
-| Get-Random | verified | `Get-Random -Minimum 1 -Maximum 2` |  |
-| New-Object | verified | `(New-Object System.Version '1.2').Major` |  |
-| Invoke-Expression | verified | `Invoke-Expression '1 + 1'` |  |
-| Get-Variable | verified | `$probeVar = 42; (Get-Variable probeVar).Value` |  |
-| Set-Variable | verified | `Set-Variable probeVar2 7; $probeVar2` |  |
-| Get-Alias | verified | `Set-Alias probeAlias Get-Date; (Get-Alias probeAlias).Definition` |  |
-| Set-Alias | verified | `Set-Alias probeAlias2 Get-Date; probeAlias2 -Format yyyy` |  |
-| Get-Host | verified | `(Get-Host).Name` |  |
-| Get-ChildItem | verified | `@(Get-ChildItem /).Count -ge 1` |  |
-| Get-Item | verified | `(Get-Item /work).Name` |  |
-| New-Item | verified | `(New-Item -ItemType File -Path /work/probe-new.txt -Force).Name` |  |
-| Remove-Item | failed | `$null = New-Item -ItemType File -Path /work/probe-remove.txt -Force; Remove-Item /work/probe-remove.txt; Test-Path /work/probe-remove.txt` | Registered but currently fails with Arg_NullReferenceException and does not delete. [System.IO.File]::Delete works. |
-| Get-Content | verified | `Set-Content /work/probe-content.txt 'hello-content'; Get-Content /work/probe-content.txt` |  |
-| Set-Content | verified | `Set-Content /work/probe-set.txt 'set-value'; Get-Content /work/probe-set.txt` |  |
-| Test-Path | verified | `Test-Path /work` |  |
-| Get-Location | verified | `(Get-Location).Path` |  |
-| Set-Location | verified | `Set-Location /; (Get-Location).Path; Set-Location /work` |  |
-| Join-Path | verified | `Join-Path /work 'a.txt'` |  |
-| Split-Path | verified | `Split-Path /work/a.txt -Leaf` |  |
-| Resolve-Path | verified | `(Resolve-Path /work).Path` |  |
-| Out-Null | verified | `1..3 \| Out-Null; 'done'` |  |
-| Move-Item | verified | `Set-Content /work/mv-src.txt 'move-value'; Move-Item /work/mv-src.txt /work/mv-dst.txt; (Test-Path /work/mv-src.txt).ToString() + (Get-Content /work/mv-dst.txt)` |  |
-| Rename-Item | verified | `Set-Content /work/old.txt 'x'; Rename-Item /work/old.txt new.txt; Test-Path /work/new.txt` |  |
 | Add-Content | verified | `Set-Content /work/add.txt 'a'; Add-Content /work/add.txt 'b'; (Get-Content /work/add.txt) -join ','` |  |
+| Add-History | registered | `—` | Microsoft.PowerShell.Core |
+| Add-Member | verified | `$o = [pscustomobject]@{ A = 1 }; $o \| Add-Member NoteProperty B 2; $o.B` |  |
+| Add-Type | registered | `—` | Microsoft.PowerShell.Utility |
 | Clear-Content | verified | `Set-Content /work/clear.txt 'x'; Clear-Content /work/clear.txt; @(Get-Content /work/clear.txt).Count` |  |
+| Clear-History | registered | `—` | Microsoft.PowerShell.Core |
+| Clear-Item | registered | `—` | Microsoft.PowerShell.Management |
+| Clear-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| Clear-Variable | verified | `$probeClear = 1; Clear-Variable probeClear; $null -eq $probeClear` |  |
+| Compare-Object | verified | `(Compare-Object @(1,2) @(2,3)).Count` |  |
+| Convert-Path | verified | `Convert-Path /work` |  |
+| ConvertFrom-CliXml | verified | `((@{ a = 1 } \| ConvertTo-CliXml) \| ConvertFrom-CliXml).a` |  |
+| ConvertFrom-Csv | verified | `("A`n1" \| ConvertFrom-Csv).A` |  |
+| ConvertFrom-Json | verified | `('{"a": 1}' \| ConvertFrom-Json).a` |  |
+| ConvertFrom-Markdown | registered | `—` | Microsoft.PowerShell.Utility |
+| ConvertFrom-SecureString | registered | `—` | Microsoft.PowerShell.Security |
+| ConvertFrom-StringData | verified | `(ConvertFrom-StringData 'a=1').a` |  |
+| ConvertTo-CliXml | verified | `(@{ a = 1 } \| ConvertTo-CliXml) -match 'Objs'` |  |
+| ConvertTo-Csv | verified | `[pscustomobject]@{ A = 1 } \| ConvertTo-Csv -NoTypeInformation` |  |
+| ConvertTo-Html | verified | `[pscustomobject]@{ A = 1 } \| ConvertTo-Html -Fragment` |  |
+| ConvertTo-Json | verified | `@{ a = 1 } \| ConvertTo-Json -Compress` |  |
+| ConvertTo-SecureString | verified | `('secret' \| ConvertTo-SecureString -AsPlainText -Force).Length` |  |
+| ConvertTo-Xml | verified | `([pscustomobject]@{ A = 1 } \| ConvertTo-Xml -As String) -match 'Property'` |  |
+| Copy-Item | failed | `Set-Content /work/copy-src.txt 'x'; Copy-Item /work/copy-src.txt /work/copy-dst.txt; Test-Path /work/copy-dst.txt` | Fails with an IsSameFileSystemItem native-call error (libpsl-native is unavailable in browser-wasm). |
+| Copy-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| Debug-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Debug-Process | registered | `—` | Microsoft.PowerShell.Management |
+| Debug-Runspace | registered | `—` | Microsoft.PowerShell.Utility |
+| Disable-ExperimentalFeature | registered | `—` | Microsoft.PowerShell.Core |
+| Disable-PSBreakpoint | registered | `—` | Microsoft.PowerShell.Utility |
+| Disable-RunspaceDebug | registered | `—` | Microsoft.PowerShell.Utility |
+| Enable-ExperimentalFeature | registered | `—` | Microsoft.PowerShell.Core |
+| Enable-PSBreakpoint | registered | `—` | Microsoft.PowerShell.Utility |
+| Enable-RunspaceDebug | registered | `—` | Microsoft.PowerShell.Utility |
+| Enter-PSHostProcess | registered | `—` | Microsoft.PowerShell.Core |
+| Enter-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| Exit-PSHostProcess | registered | `—` | Microsoft.PowerShell.Core |
+| Exit-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| Export-Alias | verified | `Export-Alias /work/aliases.txt; Test-Path /work/aliases.txt` |  |
+| Export-Clixml | verified | `@{ a = 1 } \| Export-Clixml /work/out.xml; Test-Path /work/out.xml` |  |
+| Export-Csv | verified | `[pscustomobject]@{ A = 1 } \| Export-Csv /work/out.csv -NoTypeInformation; Get-Content /work/out.csv` |  |
+| Export-FormatData | registered | `—` | Microsoft.PowerShell.Utility |
+| Export-ModuleMember | registered | `—` | Microsoft.PowerShell.Core |
+| Export-PSSession | registered | `—` | Microsoft.PowerShell.Utility |
+| ForEach-Object | verified | `1..3 \| ForEach-Object { $_ * 2 }` |  |
+| Format-Custom | verified | `[pscustomobject]@{ A = 1 } \| Format-Custom \| Out-String` |  |
+| Format-Hex | verified | `('AB' \| Format-Hex \| Out-String) -match '41 42'` |  |
+| Format-List | verified | `[pscustomobject]@{ A = 1 } \| Format-List \| Out-String` |  |
+| Format-Table | verified | `[pscustomobject]@{ A = 1 } \| Format-Table \| Out-String` |  |
+| Format-Wide | verified | `1..3 \| Format-Wide \| Out-String` |  |
+| Get-Alias | verified | `Set-Alias probeAlias Get-Date; (Get-Alias probeAlias).Definition` |  |
+| Get-AuthenticodeSignature | registered | `—` | Microsoft.PowerShell.Security |
+| Get-ChildItem | verified | `@(Get-ChildItem /).Count -ge 1` |  |
+| Get-Clipboard | registered | `—` | Microsoft.PowerShell.Management |
+| Get-CmsMessage | registered | `—` | Microsoft.PowerShell.Security |
+| Get-Command | verified | `(Get-Command Get-ChildItem).Name` |  |
+| Get-Content | verified | `Set-Content /work/probe-content.txt 'hello-content'; Get-Content /work/probe-content.txt` |  |
+| Get-Credential | registered | `—` | Microsoft.PowerShell.Security |
+| Get-Culture | verified | `(Get-Culture).Name -is [string]` |  |
+| Get-Date | verified | `Get-Date -Format yyyy` |  |
+| Get-Error | verified | `Get-Error -Newest 1 \| Out-String` |  |
+| Get-Event | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-EventSubscriber | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-ExecutionPolicy | verified | `(Get-ExecutionPolicy).ToString().Length -gt 0` |  |
+| Get-ExperimentalFeature | registered | `—` | Microsoft.PowerShell.Core |
+| Get-FileHash | verified | `Set-Content /work/hash.txt 'x' -NoNewline; (Get-FileHash /work/hash.txt).Hash.Length` |  |
+| Get-FormatData | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-Help | verified | `(Get-Help Get-ChildItem).Name` | Syntax help only; no help content files are shipped. |
+| Get-History | verified | `@(Get-History).Count -ge 0` |  |
+| Get-Host | verified | `(Get-Host).Name` |  |
+| Get-Item | verified | `(Get-Item /work).Name` |  |
+| Get-ItemProperty | verified | `(Get-ItemProperty /work).PSChildName` |  |
+| Get-ItemPropertyValue | verified | `(Get-ItemPropertyValue /work -Name Name)` |  |
+| Get-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Get-Location | verified | `(Get-Location).Path` |  |
+| Get-MarkdownOption | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-Member | verified | `('x' \| Get-Member -Name Length).Name` |  |
+| Get-Module | verified | `@(Get-Module).Count -ge 0` |  |
+| Get-PfxCertificate | registered | `—` | Microsoft.PowerShell.Security |
+| Get-Process | registered | `—` | Microsoft.PowerShell.Management |
+| Get-PSBreakpoint | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-PSCallStack | verified | `@(Get-PSCallStack).Count -ge 1` |  |
+| Get-PSDrive | verified | `(Get-PSDrive \| Where-Object Name -eq '/').Name` |  |
+| Get-PSHostProcessInfo | registered | `—` | Microsoft.PowerShell.Core |
+| Get-PSProvider | verified | `(Get-PSProvider FileSystem).Name` |  |
+| Get-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| Get-PSSubsystem | registered | `—` | Microsoft.PowerShell.Core |
+| Get-Random | verified | `Get-Random -Minimum 1 -Maximum 2` |  |
+| Get-Runspace | verified | `@(Get-Runspace).Count -ge 1` |  |
+| Get-RunspaceDebug | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-SecureRandom | verified | `Get-SecureRandom -Minimum 1 -Maximum 2` |  |
+| Get-TimeZone | verified | `(Get-TimeZone).Id -is [string]` |  |
+| Get-TraceSource | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-TypeData | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-UICulture | verified | `(Get-UICulture).Name -is [string]` |  |
+| Get-Unique | verified | `(1,1,2 \| Get-Unique) -join ','` |  |
+| Get-Uptime | registered | `—` | Microsoft.PowerShell.Utility |
+| Get-Variable | verified | `$probeVar = 42; (Get-Variable probeVar).Value` |  |
+| Get-Verb | verified | `(Get-Verb Get).Verb` |  |
+| Group-Object | verified | `('a','a','b' \| Group-Object \| Sort-Object Count -Descending)[0].Count` |  |
+| Import-Alias | registered | `—` | Microsoft.PowerShell.Utility |
+| Import-Clixml | verified | `@{ a = 1 } \| Export-Clixml /work/in.xml; (Import-Clixml /work/in.xml).a` |  |
+| Import-Csv | verified | `[pscustomobject]@{ A = 1 } \| Export-Csv /work/in.csv -NoTypeInformation; (Import-Csv /work/in.csv).A` |  |
+| Import-LocalizedData | verified | `New-Item -ItemType Directory -Path /work/en-US -Force \| Out-Null; Set-Content /work/en-US/probe.psd1 '@{ msg = "hello" }'; (Import-LocalizedData -BaseDirectory /work -FileName probe.psd1 -UICulture en-US).msg` |  |
+| Import-Module | verified | `Set-Content /work/probe-mod.psm1 'function Get-ProbeValue { 42 }'; Import-Module /work/probe-mod.psm1; Get-ProbeValue` |  |
+| Import-PowerShellDataFile | verified | `Set-Content /work/data.psd1 '@{ a = 1 }'; (Import-PowerShellDataFile /work/data.psd1).a` |  |
+| Import-PSSession | registered | `—` | Microsoft.PowerShell.Utility |
+| Invoke-Command | verified | `Invoke-Command -ScriptBlock { 1 + 1 }` | Local script blocks only; remoting is unavailable. |
+| Invoke-Expression | verified | `Invoke-Expression '1 + 1'` |  |
+| Invoke-History | registered | `—` | Microsoft.PowerShell.Core |
+| Invoke-Item | registered | `—` | Microsoft.PowerShell.Management |
+| Invoke-RestMethod | registered | `—` | Microsoft.PowerShell.Utility |
+| Invoke-WebRequest | registered | `—` | Microsoft.PowerShell.Utility |
+| Join-Path | verified | `Join-Path /work 'a.txt'` |  |
+| Join-String | verified | `1..3 \| Join-String -Separator ','` |  |
+| Measure-Command | verified | `(Measure-Command { 1 + 1 }).TotalMilliseconds -ge 0` |  |
+| Measure-Object | verified | `(1..3 \| Measure-Object -Sum).Sum` |  |
+| Move-Item | verified | `Set-Content /work/mv-src.txt 'move-value'; Move-Item /work/mv-src.txt /work/mv-dst.txt; (Test-Path /work/mv-src.txt).ToString() + (Get-Content /work/mv-dst.txt)` |  |
+| Move-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| New-Alias | registered | `—` | Microsoft.PowerShell.Utility |
+| New-Event | registered | `—` | Microsoft.PowerShell.Utility |
+| New-Guid | verified | `(New-Guid).ToString().Length` |  |
+| New-Item | verified | `(New-Item -ItemType File -Path /work/probe-new.txt -Force).Name` |  |
+| New-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| New-Module | registered | `—` | Microsoft.PowerShell.Core |
+| New-ModuleManifest | registered | `—` | Microsoft.PowerShell.Core |
+| New-Object | verified | `(New-Object System.Version '1.2').Major` |  |
+| New-PSDrive | verified | `$null = New-PSDrive -Name probe -PSProvider FileSystem -Root /work; Set-Content probe:drive.txt 'drive-value'; Get-Content probe:drive.txt` |  |
+| New-PSRoleCapabilityFile | registered | `—` | Microsoft.PowerShell.Core |
+| New-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| New-PSSessionConfigurationFile | registered | `—` | Microsoft.PowerShell.Core |
+| New-PSSessionOption | registered | `—` | Microsoft.PowerShell.Core |
+| New-PSTransportOption | registered | `—` | Microsoft.PowerShell.Core |
+| New-TemporaryFile | verified | `(New-TemporaryFile).Name.Length -gt 0` |  |
+| New-TimeSpan | verified | `(New-TimeSpan -Minutes 90).TotalHours` |  |
+| New-Variable | verified | `New-Variable probeNew 5; $probeNew` |  |
+| Out-Default | registered | `—` | Microsoft.PowerShell.Core |
+| Out-File | verified | `'file-value' \| Out-File /work/probe-out.txt; Get-Content /work/probe-out.txt` |  |
+| Out-GridView | registered | `—` | Microsoft.PowerShell.Utility |
+| Out-Host | registered | `—` | Microsoft.PowerShell.Core |
+| Out-Null | verified | `1..3 \| Out-Null; 'done'` |  |
+| Out-Printer | registered | `—` | Microsoft.PowerShell.Utility |
+| Out-String | verified | `('probe' \| Out-String).Trim()` |  |
+| Pop-Location | verified | `Pop-Location; (Get-Location).Path` |  |
+| Protect-CmsMessage | registered | `—` | Microsoft.PowerShell.Security |
+| Push-Location | verified | `Push-Location /; (Get-Location).Path` |  |
+| Read-Host | not probed | `—` | Interactive input; not probed. The host has no prompt UI, so treat as unsupported in practice. |
+| Receive-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Register-ArgumentCompleter | registered | `—` | Microsoft.PowerShell.Core |
+| Register-EngineEvent | registered | `—` | Microsoft.PowerShell.Utility |
+| Register-ObjectEvent | registered | `—` | Microsoft.PowerShell.Utility |
+| Remove-Alias | registered | `—` | Microsoft.PowerShell.Utility |
+| Remove-Event | registered | `—` | Microsoft.PowerShell.Utility |
+| Remove-Item | failed | `$null = New-Item -ItemType File -Path /work/probe-remove.txt -Force; Remove-Item /work/probe-remove.txt; Test-Path /work/probe-remove.txt` | Fails with Arg_NullReferenceException and does not delete (native libpsl-native call unavailable). [System.IO.File]::Delete works. |
+| Remove-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| Remove-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Remove-Module | registered | `—` | Microsoft.PowerShell.Core |
+| Remove-PSBreakpoint | registered | `—` | Microsoft.PowerShell.Utility |
+| Remove-PSDrive | verified | `Remove-PSDrive probe; @(Get-PSDrive \| Where-Object Name -eq 'probe').Count` |  |
+| Remove-PSSession | registered | `—` | Microsoft.PowerShell.Core |
+| Remove-TypeData | registered | `—` | Microsoft.PowerShell.Utility |
+| Remove-Variable | verified | `$probeRemove = 1; Remove-Variable probeRemove; Test-Path Variable:probeRemove` |  |
+| Rename-Item | verified | `Set-Content /work/old.txt 'x'; Rename-Item /work/old.txt new.txt; Test-Path /work/new.txt` |  |
+| Rename-ItemProperty | registered | `—` | Microsoft.PowerShell.Management |
+| Resolve-Path | verified | `(Resolve-Path /work).Path` |  |
+| Restart-Computer | registered | `—` | Microsoft.PowerShell.Management |
+| Save-Help | registered | `—` | Microsoft.PowerShell.Core |
+| Select-Object | verified | `'a','b','c' \| Select-Object -First 2` |  |
 | Select-String | verified | `'hello world' \| Select-String 'world' \| ForEach-Object { $_.Line }` | Pipeline input works; -Path fails (provider cannot open files). |
-| Write-Warning | verified | `Write-Warning 'warn-value' -WarningVariable probeWarn; $probeWarn` |  |
-| Write-Verbose | verified | `$VerbosePreference = 'Continue'; Write-Verbose 'verbose-value'` |  |
+| Select-Xml | verified | `('<root><a>1</a></root>' \| Select-Xml -XPath '/root/a').Node.InnerText` |  |
+| Send-MailMessage | registered | `—` | Microsoft.PowerShell.Utility |
+| Set-Alias | verified | `Set-Alias probeAlias2 Get-Date; probeAlias2 -Format yyyy` |  |
+| Set-AuthenticodeSignature | registered | `—` | Microsoft.PowerShell.Security |
+| Set-Clipboard | registered | `—` | Microsoft.PowerShell.Management |
+| Set-Content | verified | `Set-Content /work/probe-set.txt 'set-value'; Get-Content /work/probe-set.txt` |  |
+| Set-Date | registered | `—` | Microsoft.PowerShell.Utility |
+| Set-ExecutionPolicy | registered | `—` | Microsoft.PowerShell.Security |
+| Set-Item | registered | `—` | Microsoft.PowerShell.Management |
+| Set-ItemProperty | verified | `Set-Content /work/prop.txt 'x'; Set-ItemProperty /work/prop.txt -Name IsReadOnly -Value $true; (Get-Item /work/prop.txt).IsReadOnly` |  |
+| Set-Location | verified | `Set-Location /; (Get-Location).Path; Set-Location /work` |  |
+| Set-MarkdownOption | registered | `—` | Microsoft.PowerShell.Utility |
+| Set-PSBreakpoint | registered | `—` | Microsoft.PowerShell.Utility |
+| Set-PSDebug | registered | `—` | Microsoft.PowerShell.Core |
+| Set-StrictMode | verified | `Set-StrictMode -Version Latest; 'strict'; Set-StrictMode -Off` |  |
+| Set-TraceSource | registered | `—` | Microsoft.PowerShell.Utility |
+| Set-Variable | verified | `Set-Variable probeVar2 7; $probeVar2` |  |
+| Show-Command | registered | `—` | Microsoft.PowerShell.Utility |
+| Show-Markdown | registered | `—` | Microsoft.PowerShell.Utility |
+| Sort-Object | verified | `3,1,2 \| Sort-Object` |  |
+| Split-Path | verified | `Split-Path /work/a.txt -Leaf` |  |
+| Start-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Start-Process | registered | `—` | Microsoft.PowerShell.Management |
+| Start-Sleep | verified | `Start-Sleep -Milliseconds 1; 'slept'` | Blocks the executing thread; use the Worker API for long sleeps. |
+| Start-Transcript | verified | `Start-Transcript /work/transcript.txt \| Out-Null; 'started'` |  |
+| Stop-Computer | registered | `—` | Microsoft.PowerShell.Management |
+| Stop-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Stop-Process | registered | `—` | Microsoft.PowerShell.Management |
+| Stop-Transcript | verified | `Stop-Transcript \| Out-Null; Test-Path /work/transcript.txt` |  |
+| Switch-Process | registered | `—` | Microsoft.PowerShell.Core |
+| Tee-Object | verified | `$null = 1..2 \| Tee-Object -Variable probeTee; $probeTee -join ','` |  |
+| Test-Connection | registered | `—` | Microsoft.PowerShell.Management |
+| Test-Json | verified | `'{"a":1}' \| Test-Json` |  |
+| Test-ModuleManifest | registered | `—` | Microsoft.PowerShell.Core |
+| Test-Path | verified | `Test-Path /work` |  |
+| Trace-Command | registered | `—` | Microsoft.PowerShell.Utility |
+| Unblock-File | registered | `—` | Microsoft.PowerShell.Utility |
+| Unprotect-CmsMessage | registered | `—` | Microsoft.PowerShell.Security |
+| Unregister-Event | registered | `—` | Microsoft.PowerShell.Utility |
+| Update-FormatData | registered | `—` | Microsoft.PowerShell.Utility |
+| Update-Help | registered | `—` | Microsoft.PowerShell.Core |
+| Update-List | registered | `—` | Microsoft.PowerShell.Utility |
+| Update-TypeData | registered | `—` | Microsoft.PowerShell.Utility |
+| Wait-Debugger | registered | `—` | Microsoft.PowerShell.Utility |
+| Wait-Event | registered | `—` | Microsoft.PowerShell.Utility |
+| Wait-Job | registered | `—` | Microsoft.PowerShell.Core |
+| Wait-Process | registered | `—` | Microsoft.PowerShell.Management |
+| Where-Object | verified | `1..5 \| Where-Object { $_ % 2 -eq 0 }` |  |
 | Write-Debug | verified | `$DebugPreference = 'Continue'; Write-Debug 'debug-value'` |  |
 | Write-Error | verified | `Write-Error 'error-value' -ErrorAction SilentlyContinue -ErrorVariable probeErr; $probeErr[0].Exception.Message` | Writes to the error stream, so hadErrors is expected. |
-| Start-Sleep | verified | `Start-Sleep -Milliseconds 1; 'slept'` | Blocks the executing thread; use the Worker API for long sleeps. |
-| Get-FileHash | verified | `Set-Content /work/hash.txt 'x' -NoNewline; (Get-FileHash /work/hash.txt).Hash.Length` |  |
-| Measure-Command | verified | `(Measure-Command { 1 + 1 }).TotalMilliseconds -ge 0` |  |
-| Push-Location | verified | `Push-Location /; (Get-Location).Path` |  |
-| Pop-Location | verified | `Pop-Location; (Get-Location).Path` |  |
-| Get-PSDrive | verified | `(Get-PSDrive \| Where-Object Name -eq '/').Name` |  |
-| Get-Culture | verified | `(Get-Culture).Name -is [string]` |  |
-| ConvertTo-Html | verified | `[pscustomobject]@{ A = 1 } \| ConvertTo-Html -Fragment` |  |
-| ConvertFrom-StringData | verified | `(ConvertFrom-StringData 'a=1').a` |  |
-| Set-StrictMode | verified | `Set-StrictMode -Version Latest; 'strict'; Set-StrictMode -Off` |  |
-| Get-Verb | verified | `(Get-Verb Get).Verb` |  |
-| Get-TimeZone | verified | `(Get-TimeZone).Id -is [string]` |  |
-| Get-ItemProperty | verified | `(Get-ItemProperty /work).PSChildName` |  |
-| Set-ItemProperty | verified | `Set-Content /work/prop.txt 'x'; Set-ItemProperty /work/prop.txt -Name IsReadOnly -Value $true; (Get-Item /work/prop.txt).IsReadOnly` |  |
+| Write-Host | failed | `Write-Host 'hello-host'` | Fails with a GetCurrentThreadId native-call error (libpsl-native is unavailable in browser-wasm). |
+| Write-Information | failed | `Write-Information 'info-value' -InformationAction Continue` | Fails with a GetCurrentThreadId native-call error, same as Write-Host. |
+| Write-Output | verified | `Write-Output 'hello-output'` |  |
+| Write-Progress | registered | `—` | Microsoft.PowerShell.Utility |
+| Write-Verbose | verified | `$VerbosePreference = 'Continue'; Write-Verbose 'verbose-value'` |  |
+| Write-Warning | verified | `Write-Warning 'warn-value' -WarningVariable probeWarn; $probeWarn` |  |
 
 ## Not registered
 
 These cmdlets are not available (checked with `Get-Command`):
 
-- Copy-Item
-- Out-File
-- Export-Csv
-- Import-Csv
-- Write-Information
-- Get-Process
-- Start-Process
-- Invoke-RestMethod
-- Invoke-WebRequest
-- Import-Module
-- Get-Help
-- Start-Job
-- Get-Credential
+- Compress-Archive
+- Expand-Archive
+- Get-Service
+- Get-CimInstance
+- Get-WinEvent
+- Get-NetAdapter
+- Resolve-DnsName
+- Get-ComputerInfo
+- Get-ScheduledTask
+- New-SelfSignedCertificate
 
-OS-specific and network cmdlets, external processes, and threading
-are out of scope; see [architecture.md](architecture.md). Language
+Cmdlets from modules that are not part of the PowerShell SDK
+assemblies (Archive, CimCmdlets, NetAdapter, ScheduledTasks, ...)
+are not included. External processes, threading/jobs, remoting,
+and OS-specific operations remain unavailable in the browser even
+when the cmdlet is registered; see [architecture.md](architecture.md). Language
 features (pipelines, classes, `try`/`catch`, string interpolation,
 etc.) come from the PowerShell engine itself and are not listed here.
