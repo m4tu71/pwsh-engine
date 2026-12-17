@@ -6,9 +6,15 @@ English is the canonical text; Japanese follows each entry.
 
 - Add a GitHub Pages preview of `examples/basic` for real-browser
   verification of test builds, including build metadata and smoke tests.
+- Add `createPwshWorkerEngine()`, an asynchronous Web Worker API with
+  queued execution, abort/timeout termination, and restart. The direct
+  synchronous `createPwshEngine()` API remains available.
 
 - テストビルドを実ブラウザで確認するための GitHub Pages プレビュー
   （`examples/basic`、ビルド情報表示、スモークテスト）を追加。
+- 非同期Web Worker API `createPwshWorkerEngine()` を追加。実行キュー、
+  Abort／タイムアウトによる強制終了、再起動に対応。直接実行用の
+  同期API `createPwshEngine()` も引き続き利用できる。
 
 ## 0.1.2 (2026-12-17)
 

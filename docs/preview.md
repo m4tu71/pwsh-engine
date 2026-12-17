@@ -58,9 +58,12 @@ After deployment, open the preview and confirm:
    time.
 3. **Run smoke tests** reports `SMOKE TESTS PASSED`. It checks the
    PowerShell version, session persistence, a pipeline, the file system
-   provider, error reporting, and reset behavior.
+   provider, error reporting, reset behavior, worker timeout
+   termination, and restart with a cleared session.
 4. A manual `$PSVersionTable` run produces output.
-5. The browser console has no errors.
+5. Running `while ($true) {}` leaves the page responsive, and **Stop**
+   terminates and restarts the worker with a cleared session.
+6. The browser console has no errors.
 
 Record the ready time, first execution time, browser, and commit when a
 change is expected to affect startup or execution performance.

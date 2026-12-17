@@ -8,6 +8,7 @@
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./worker.js": "./dist/worker.js",
     "./framework/*": "./dist/framework/*"
   },
   "files": [
@@ -20,7 +21,8 @@
     "build": "node scripts/build.mjs",
     "build:engine": "node scripts/build-engine.mjs",
     "build:js": "tsc -p tsconfig.json",
-    "prepare:pages": "node scripts/prepare-pages.mjs"
+    "prepare:pages": "node scripts/prepare-pages.mjs",
+    "test": "npm run build:js && node --test test/*.test.mjs"
   },
   "type": "module",
   "types": "./dist/index.d.ts",

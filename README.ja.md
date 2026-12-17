@@ -13,23 +13,34 @@ PowerShell 7.6 をブラウザ内で実行するエンジン。.NET WebAssembly 
 [GitHub Releases](https://github.com/m4tu71/pwsh-engine/releases) から
 tarball を取得して展開し、`dist/` を静的資産として配信する。
 
-```ts
-import { createPwshEngine } from "./pwsh-engine/dist/index.js";
+推奨APIは専用Web Worker内でエンジンを実行するため、長い処理や
+終了しないPowerShellコードでもページは固まらない。
 
-const engine = await createPwshEngine({
+```ts
+import { createPwshWorkerEngine } from "./pwsh-engine/dist/index.js";
+
+const engine = await createPwshWorkerEngine({
   // dist/framework/ の中身を配信している URL
   frameworkUrl: "/pwsh-engine/framework/",
 });
 
 console.log(engine.version);
-const result = engine.execute("$PSVersionTable");
+const result = await engine.execute("$PSVersionTable", {
+  timeoutMs: 10_000,
+});
 console.log(result.output, result.hadErrors);
-engine.reset();
+await engine.reset();
 ```
 
-- 変数とカレントディレクトリは `reset()` まで実行をまたいで保持される。
-- 実行は同期処理で、呼び出しスレッドをブロックする。UI を止めたくない
-  場合は Web Worker 内で使うこと。
+- Workerの `execute()` はキューに入り、1件ずつ実行される。変数と
+  カレントディレクトリは `reset()` まで保持される。
+- 実行中操作のAbort、タイムアウト、`terminate()` はWorker自体を
+  終了させる。同期実行中のPowerShellは協調的に中断できないためで、
+  セッションは失われる。再利用前に `await engine.restart()` が必要。
+- バンドラーや静的ホストがWorkerエントリを別の場所へ配置する場合は、
+  `workerUrl` で既定の `dist/worker.js` を上書きできる。
+- 低レベルな `createPwshEngine()` も残してある。呼び出しスレッドや
+  独自Worker内で直接実行するためのAPIで、`execute()` は同期処理。
 - 対応: 言語コア、パイプライン、コアコマンドレット約40個、
   メモリ内ファイルシステム（開始位置 `/work`）。
 - 非対応: OS 依存・ネットワーク系コマンドレット、外部プロセス、
@@ -50,7 +61,9 @@ npm run build
 ## 構成
 
 - `engine/` — C# エンジン（browser-wasm + PowerShell SDK）
-- `src/index.ts` — TypeScript 制御レイヤー
+- `src/core.ts` — 直接実行用TypeScript制御レイヤー
+- `src/worker-client.ts` — 非同期Web Workerクライアント
+- `src/worker.ts` — Web Workerエントリ
 - `scripts/` — ビルドスクリプト
 - `examples/basic/` — 最小のブラウザ例
 - `docs/architecture.md` — 回避策の理由と対応範囲

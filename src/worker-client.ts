@@ -1,0 +1,476 @@
+import type {
+  CreatePwshEngineOptions,
+  ExecuteResult,
+} from "./core.js";
+import type {
+  PwshWorkerErrorData,
+  PwshWorkerRequest,
+  PwshWorkerResponse,
+} from "./worker-protocol.js";
+
+export interface CreatePwshWorkerEngineOptions
+  extends CreatePwshEngineOptions {
+  /**
+   * URL of the worker entry module. Defaults to `./worker.js` relative to
+   * this module. Set this when a bundler or static host serves the worker
+   * entry from a different location.
+   */
+  workerUrl?: string | URL;
+  /** Worker name shown in browser developer tools. */
+  name?: string;
+}
+
+export interface PwshWorkerExecuteOptions {
+  /**
+   * Aborts this operation. Aborting a queued operation removes it from the
+   * queue. Aborting the active operation terminates the worker, because
+   * synchronous PowerShell execution cannot be interrupted cooperatively;
+   * the session is lost and restart() is required before further use.
+   */
+  signal?: AbortSignal;
+  /**
+   * Maximum time for the active operation, excluding time spent queued.
+   * On timeout the worker is terminated and the session is lost.
+   */
+  timeoutMs?: number;
+}
+
+export interface PwshWorkerEngine {
+  /** Engine package version, e.g. "0.1.2". */
+  readonly version: string;
+  /** Whether the worker has been terminated or has failed. */
+  readonly terminated: boolean;
+  /**
+   * Runs PowerShell code in the worker's persistent runspace. Calls are
+   * queued and executed one at a time; variables and location persist
+   * until reset(), terminate(), abort, or timeout.
+   */
+  execute(
+    code: string,
+    options?: PwshWorkerExecuteOptions,
+  ): Promise<ExecuteResult>;
+  /** Disposes the runspace; the next execute() creates a fresh one. */
+  reset(options?: PwshWorkerExecuteOptions): Promise<void>;
+  /**
+   * Terminates the current worker and starts a fresh one. Pending
+   * operations are rejected and session state is lost.
+   */
+  restart(): Promise<void>;
+  /**
+   * Immediately terminates the worker. Pending operations are rejected.
+   * Call restart() before using the engine again.
+   */
+  terminate(): void;
+}
+
+export class PwshWorkerTerminatedError extends Error {
+  constructor(message = "pwsh-engine worker was terminated") {
+    super(message);
+    this.name = "PwshWorkerTerminatedError";
+  }
+}
+
+export class PwshWorkerTimeoutError extends Error {
+  readonly timeoutMs: number;
+
+  constructor(timeoutMs: number) {
+    super(`pwsh-engine worker operation timed out after ${timeoutMs} ms`);
+    this.name = "PwshWorkerTimeoutError";
+    this.timeoutMs = timeoutMs;
+  }
+}
+
+type OperationKind = "execute" | "reset";
+
+interface Operation {
+  id: number;
+  kind: OperationKind;
+  code?: string;
+  resolve: (value: ExecuteResult | undefined) => void;
+  reject: (reason: unknown) => void;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  timer?: ReturnType<typeof setTimeout>;
+  abortHandler?: () => void;
+}
+
+interface InitOperation {
+  id: number;
+  resolve: (version: string) => void;
+  reject: (reason: unknown) => void;
+}
+
+type ClientState = "starting" | "ready" | "terminated" | "failed";
+
+function deserializeError(data: PwshWorkerErrorData): Error {
+  const error = new Error(data.message);
+  error.name = data.name;
+  if (data.stack) {
+    error.stack = data.stack;
+  }
+  return error;
+}
+
+function abortReason(signal: AbortSignal): unknown {
+  if (signal.reason !== undefined) {
+    return signal.reason;
+  }
+  return new DOMException("The operation was aborted", "AbortError");
+}
+
+class PwshWorkerEngineClient implements PwshWorkerEngine {
+  readonly #frameworkUrl: string;
+  readonly #workerUrl: string;
+  readonly #name: string;
+
+  #worker: Worker | undefined;
+  #state: ClientState = "starting";
+  #version = "";
+  #nextId = 1;
+  #queue: Operation[] = [];
+  #active: Operation | undefined;
+  #init: InitOperation | undefined;
+  #restarting: Promise<void> | undefined;
+  #failure: Error | undefined;
+
+  private constructor(options: CreatePwshWorkerEngineOptions) {
+    this.#frameworkUrl = new URL(
+      options.frameworkUrl ?? "./framework/",
+      import.meta.url,
+    ).href;
+    this.#workerUrl = new URL(
+      options.workerUrl ?? "./worker.js",
+      import.meta.url,
+    ).href;
+    this.#name = options.name ?? "pwsh-engine";
+  }
+
+  static async create(
+    options: CreatePwshWorkerEngineOptions,
+  ): Promise<PwshWorkerEngineClient> {
+    const client = new PwshWorkerEngineClient(options);
+    await client.#startWorker();
+    return client;
+  }
+
+  get version(): string {
+    return this.#version;
+  }
+
+  get terminated(): boolean {
+    return this.#state === "terminated" || this.#state === "failed";
+  }
+
+  execute(
+    code: string,
+    options: PwshWorkerExecuteOptions = {},
+  ): Promise<ExecuteResult> {
+    return this.#enqueue("execute", code, options) as Promise<ExecuteResult>;
+  }
+
+  async reset(options: PwshWorkerExecuteOptions = {}): Promise<void> {
+    await this.#enqueue("reset", undefined, options);
+  }
+
+  restart(): Promise<void> {
+    if (this.#restarting) {
+      return this.#restarting;
+    }
+
+    this.#stopWorker(
+      new PwshWorkerTerminatedError(
+        "pwsh-engine worker was restarted; session state was lost",
+      ),
+    );
+    this.#failure = undefined;
+    this.#state = "starting";
+
+    const restarting = this.#startWorker().finally(() => {
+      if (this.#restarting === restarting) {
+        this.#restarting = undefined;
+      }
+    });
+    this.#restarting = restarting;
+    return restarting;
+  }
+
+  terminate(): void {
+    if (this.#state === "terminated" && !this.#worker) {
+      return;
+    }
+    this.#state = "terminated";
+    this.#stopWorker(new PwshWorkerTerminatedError());
+  }
+
+  async #startWorker(): Promise<void> {
+    this.#state = "starting";
+
+    let worker: Worker;
+    try {
+      worker = new Worker(this.#workerUrl, {
+        type: "module",
+        name: this.#name,
+      });
+    } catch (error) {
+      this.#state = "failed";
+      this.#failure =
+        error instanceof Error ? error : new Error(String(error));
+      throw this.#failure;
+    }
+
+    this.#worker = worker;
+    worker.addEventListener("message", (event) => {
+      if (this.#worker === worker) {
+        this.#handleMessage(event.data as PwshWorkerResponse);
+      }
+    });
+    worker.addEventListener("messageerror", () => {
+      if (this.#worker === worker) {
+        this.#failWorker(
+          new Error("pwsh-engine worker sent an unreadable message"),
+        );
+      }
+    });
+    worker.addEventListener("error", (event) => {
+      if (this.#worker === worker) {
+        const detail = event.message ? `: ${event.message}` : "";
+        this.#failWorker(
+          new Error(`pwsh-engine worker failed${detail}`),
+        );
+      }
+    });
+
+    const id = this.#nextId++;
+    const ready = new Promise<string>((resolve, reject) => {
+      this.#init = { id, resolve, reject };
+    });
+    this.#post({ id, type: "init", frameworkUrl: this.#frameworkUrl });
+
+    try {
+      this.#version = await ready;
+    } catch (error) {
+      if (this.#worker === worker) {
+        this.#state = "failed";
+        this.#failure =
+          error instanceof Error ? error : new Error(String(error));
+        this.#stopWorker(this.#failure);
+      }
+      throw error;
+    }
+
+    if (this.#worker !== worker) {
+      throw new PwshWorkerTerminatedError(
+        "pwsh-engine worker was terminated during startup",
+      );
+    }
+    this.#state = "ready";
+    this.#processQueue();
+  }
+
+  #enqueue(
+    kind: OperationKind,
+    code: string | undefined,
+    options: PwshWorkerExecuteOptions,
+  ): Promise<ExecuteResult | undefined> {
+    if (
+      options.timeoutMs !== undefined &&
+      (!Number.isFinite(options.timeoutMs) || options.timeoutMs < 0)
+    ) {
+      return Promise.reject(
+        new RangeError("timeoutMs must be a finite number greater than or equal to 0"),
+      );
+    }
+    if (options.signal?.aborted) {
+      return Promise.reject(abortReason(options.signal));
+    }
+    if (this.#state === "terminated") {
+      return Promise.reject(new PwshWorkerTerminatedError());
+    }
+    if (this.#state === "failed") {
+      return Promise.reject(
+        this.#failure ?? new PwshWorkerTerminatedError(),
+      );
+    }
+
+    return new Promise<ExecuteResult | undefined>((resolve, reject) => {
+      const operation: Operation = {
+        id: this.#nextId++,
+        kind,
+        code,
+        resolve,
+        reject,
+        signal: options.signal,
+        timeoutMs: options.timeoutMs,
+      };
+
+      if (options.signal) {
+        operation.abortHandler = () => this.#abortOperation(operation);
+        options.signal.addEventListener("abort", operation.abortHandler, {
+          once: true,
+        });
+      }
+
+      this.#queue.push(operation);
+      this.#processQueue();
+    });
+  }
+
+  #processQueue(): void {
+    if (
+      this.#state !== "ready" ||
+      !this.#worker ||
+      this.#active ||
+      this.#queue.length === 0
+    ) {
+      return;
+    }
+
+    const operation = this.#queue.shift()!;
+    this.#active = operation;
+
+    if (operation.timeoutMs !== undefined) {
+      operation.timer = setTimeout(() => {
+        if (this.#active === operation) {
+          const error = new PwshWorkerTimeoutError(operation.timeoutMs!);
+          this.#state = "terminated";
+          this.#stopWorker(
+            new PwshWorkerTerminatedError(
+              "pwsh-engine worker was terminated after a timeout; session state was lost",
+            ),
+            error,
+          );
+        }
+      }, operation.timeoutMs);
+    }
+
+    if (operation.kind === "execute") {
+      this.#post({
+        id: operation.id,
+        type: "execute",
+        code: operation.code ?? "",
+      });
+    } else {
+      this.#post({ id: operation.id, type: "reset" });
+    }
+  }
+
+  #handleMessage(message: PwshWorkerResponse): void {
+    if (this.#init && message.id === this.#init.id) {
+      const init = this.#init;
+      this.#init = undefined;
+      if (message.type === "ready") {
+        init.resolve(message.version);
+      } else if (message.type === "error") {
+        init.reject(deserializeError(message.error));
+      } else {
+        init.reject(
+          new Error(`unexpected pwsh-engine worker response: ${message.type}`),
+        );
+      }
+      return;
+    }
+
+    const operation = this.#active;
+    if (!operation || message.id !== operation.id) {
+      return;
+    }
+
+    this.#active = undefined;
+    this.#clearOperationHooks(operation);
+
+    if (message.type === "result") {
+      operation.resolve(message.result);
+    } else if (message.type === "reset-complete") {
+      operation.resolve(undefined);
+    } else if (message.type === "error") {
+      operation.reject(deserializeError(message.error));
+    } else {
+      operation.reject(
+        new Error(`unexpected pwsh-engine worker response: ${message.type}`),
+      );
+    }
+
+    this.#processQueue();
+  }
+
+  #abortOperation(operation: Operation): void {
+    const queuedIndex = this.#queue.indexOf(operation);
+    if (queuedIndex >= 0) {
+      this.#queue.splice(queuedIndex, 1);
+      this.#clearOperationHooks(operation);
+      operation.reject(abortReason(operation.signal!));
+      return;
+    }
+
+    if (this.#active === operation) {
+      this.#state = "terminated";
+      this.#stopWorker(
+        new PwshWorkerTerminatedError(
+          "pwsh-engine worker was terminated by abort; session state was lost",
+        ),
+        abortReason(operation.signal!),
+      );
+    }
+  }
+
+  #failWorker(error: Error): void {
+    this.#state = "failed";
+    this.#failure = error;
+    this.#stopWorker(error);
+  }
+
+  #stopWorker(pendingReason: unknown, activeReason = pendingReason): void {
+    const worker = this.#worker;
+    this.#worker = undefined;
+    worker?.terminate();
+
+    if (this.#init) {
+      const init = this.#init;
+      this.#init = undefined;
+      init.reject(pendingReason);
+    }
+
+    if (this.#active) {
+      const operation = this.#active;
+      this.#active = undefined;
+      this.#clearOperationHooks(operation);
+      operation.reject(activeReason);
+    }
+
+    const queued = this.#queue;
+    this.#queue = [];
+    for (const operation of queued) {
+      this.#clearOperationHooks(operation);
+      operation.reject(pendingReason);
+    }
+  }
+
+  #clearOperationHooks(operation: Operation): void {
+    if (operation.timer !== undefined) {
+      clearTimeout(operation.timer);
+      operation.timer = undefined;
+    }
+    if (operation.signal && operation.abortHandler) {
+      operation.signal.removeEventListener("abort", operation.abortHandler);
+      operation.abortHandler = undefined;
+    }
+  }
+
+  #post(message: PwshWorkerRequest): void {
+    this.#worker?.postMessage(message);
+  }
+}
+
+/**
+ * Creates a PowerShell engine running in a dedicated Web Worker.
+ *
+ * Execution is asynchronous and queued one operation at a time, so the
+ * calling thread stays responsive. Aborting or timing out the active
+ * operation terminates the worker and loses session state; call restart()
+ * to create a fresh worker.
+ */
+export async function createPwshWorkerEngine(
+  options: CreatePwshWorkerEngineOptions = {},
+): Promise<PwshWorkerEngine> {
+  return PwshWorkerEngineClient.create(options);
+}
