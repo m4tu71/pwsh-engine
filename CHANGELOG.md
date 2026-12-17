@@ -4,29 +4,27 @@ English is the canonical text; Japanese follows each entry.
 
 ## Unreleased
 
-- Add a GitHub Pages preview of `examples/basic` for real-browser
-  verification of test builds, including build metadata and smoke tests.
+## 0.1.2 (2026-12-18)
+
 - Add `createPwshWorkerEngine()`, an asynchronous Web Worker API with
   queued execution, abort/timeout termination, and restart. The direct
   synchronous `createPwshEngine()` API remains available.
-
-- テストビルドを実ブラウザで確認するための GitHub Pages プレビュー
-  （`examples/basic`、ビルド情報表示、スモークテスト）を追加。
-- 非同期Web Worker API `createPwshWorkerEngine()` を追加。実行キュー、
-  Abort／タイムアウトによる強制終了、再起動に対応。直接実行用の
-  同期API `createPwshEngine()` も引き続き利用できる。
-
-## 0.1.2 (2026-12-17)
-
 - Fix: do not warm up the runspace during startup; executing a
   pipeline inside Initialize() froze the page in real browsers.
   createPwshEngine() now waits for Main() startup to complete and
   the first user execution pays the initialization cost.
+- Add a GitHub Pages preview of `examples/basic` for real-browser
+  verification of test builds, including build metadata and smoke tests.
 
+- 非同期Web Worker API `createPwshWorkerEngine()` を追加。実行キュー、
+  Abort／タイムアウトによる強制終了、再起動に対応。直接実行用の
+  同期API `createPwshEngine()` も引き続き利用できる。
 - 修正: 起動時の Runspace 先行実行をやめた。Initialize() 内で
   パイプラインを実行すると実ブラウザでページが固まるため。
   createPwshEngine() は Main() の起動完了を待ってから返り、
   初期化コストは初回実行時に払う。
+- テストビルドを実ブラウザで確認するための GitHub Pages プレビュー
+  （`examples/basic`、ビルド情報表示、スモークテスト）を追加。
 
 ## 0.1.1 (2026-12-16)
 
