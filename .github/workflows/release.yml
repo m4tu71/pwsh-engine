@@ -1,8 +1,15 @@
 name: Release
 
+# Automates tagging: when main's package.json version has no matching
+# v<version> tag yet (i.e. a release-prep PR was just merged), this
+# workflow creates the tag and the GitHub Release with the tarball.
+# Manual tag pushes still work as before.
 on:
   push:
+    branches: [main]
+    paths: ["package.json"]
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,30 +19,53 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
-      - name: Install wasm workload
-        run: dotnet workload install wasm-tools
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check tag matches package version
+      - name: Resolve version and check tag
+        id: version
         run: |
           pkg=$(node -p "require('./package.json').version")
-          test "v$pkg" = "$GITHUB_REF_NAME"
+          tag="v$pkg"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "$tag" = "$GITHUB_REF_NAME"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $tag already exists; nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-dotnet@v4
+        if: steps.version.outputs.exists == 'false'
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install wasm workload
+        if: steps.version.outputs.exists == 'false'
+        run: dotnet workload install wasm-tools
       - run: npm install --no-audit --no-fund
+        if: steps.version.outputs.exists == 'false'
       - run: npm run build
+        if: steps.version.outputs.exists == 'false'
       - name: Pack tarball
+        if: steps.version.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           mkdir -p release/pwsh-engine
           cp -r dist README.md LICENSE CHANGELOG.md package.json release/pwsh-engine/
-          tar -czf "pwsh-engine-${GITHUB_REF_NAME}.tar.gz" -C release pwsh-engine
-      - name: Create GitHub Release
+          tar -czf "pwsh-engine-${TAG}.tar.gz" -C release pwsh-engine
+      - name: Create tag and GitHub Release
+        if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "pwsh-engine-${GITHUB_REF_NAME}.tar.gz" \
-            --title "$GITHUB_REF_NAME" \
+          gh release create "$TAG" \
+            "pwsh-engine-${TAG}.tar.gz" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
             --notes "See CHANGELOG.md for details."

@@ -142,6 +142,7 @@ public partial class PwshEngine
             }
             iss.Commands.Add(entry);
         }
+
     }
 
     // Registers the full cmdlet/provider set from the PowerShell SDK
@@ -451,7 +452,7 @@ public partial class PwshEngine
         return EngineVersion;
     }
 
-    internal const string EngineVersion = "0.1.3";
+    internal const string EngineVersion = "0.1.4";
 
     [JSExport]
     internal static void Reset()

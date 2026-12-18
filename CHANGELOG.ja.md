@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md)
 
-## 未リリース
+## 0.1.4 (2026-12-18)
 
 - エンジン自体のクラッシュ（`PSObject.Properties` 列挙などで起きる、
   PowerShellのエラー処理では捕捉できないwasmトラップ）でセッションが

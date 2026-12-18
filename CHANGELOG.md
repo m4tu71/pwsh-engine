@@ -2,7 +2,7 @@
 
 [日本語版](CHANGELOG.ja.md)
 
-## Unreleased
+## 0.1.4 (2026-12-18)
 
 - Engine crashes (wasm traps that escape PowerShell error handling,
   e.g. enumerating `PSObject.Properties`) no longer kill the session
