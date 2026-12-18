@@ -13,8 +13,7 @@ PowerShell 7.6 をブラウザ内で実行するエンジン。.NET WebAssembly 
 [GitHub Releases](https://github.com/m4tu71/pwsh-engine/releases) から
 tarball を取得して展開し、`dist/` を静的資産として配信する。
 
-推奨APIは専用Web Worker内でエンジンを実行するため、長い処理や
-終了しないPowerShellコードでもページは固まらない。
+推奨APIは `createPwshWorkerEngine()`。
 
 ```ts
 import { createPwshWorkerEngine } from "./pwsh-engine/dist/index.js";
@@ -32,6 +31,8 @@ console.log(result.output, result.hadErrors);
 await engine.reset();
 ```
 
+- エンジンは専用Web Worker内で実行されるため、長い処理や
+  終了しないPowerShellコードでもページは固まらない。
 - Workerの `execute()` はキューに入り、1件ずつ実行される。変数と
   カレントディレクトリは `reset()` まで保持される。
 - 実行中操作のAbort、タイムアウト、`terminate()` はWorker自体を
@@ -80,6 +81,7 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `examples/basic/` — 最小のブラウザ例
 - `docs/architecture.md` — 回避策の理由と対応範囲
 - `docs/cmdlets.md` — 対応コマンドレット表（実測プローブで生成）
+- `CHANGELOG.ja.md` — 変更履歴（[English](CHANGELOG.md)）
 
 ## ライセンス
 
