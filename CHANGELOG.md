@@ -11,6 +11,13 @@
   with `PwshEngineCrashError`, loses the session, and automatically
   starts a fresh worker so subsequent operations work.
 
+- Errors are now detailed: `errors` uses pwsh console-style text
+  (message plus position), and the new `errorDetails` array carries
+  structured fields per error (message, category,
+  fullyQualifiedErrorId, exceptionType, target, command, line/column,
+  positionMessage, scriptStackTrace). Parse errors report each
+  problem with its position instead of a raw exception dump.
+
 ## 0.1.3 (2026-12-18)
 
 - Register the full PowerShell SDK cmdlet set (225 cmdlets) instead of

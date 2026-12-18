@@ -28,7 +28,7 @@ console.log(engine.version);
 const result = await engine.execute("$PSVersionTable", {
   timeoutMs: 10_000,
 });
-console.log(result.output, result.hadErrors);
+console.log(result.output, result.hadErrors, result.errorDetails);
 await engine.reset();
 ```
 

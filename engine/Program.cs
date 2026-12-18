@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
@@ -242,7 +243,15 @@ public partial class PwshEngine
         var output = new StringBuilder();
         var errors = new StringBuilder();
         var warnings = new StringBuilder();
+        var errorDetails = new List<string>();
         bool hadErrors = false;
+
+        void AddError(ErrorRecord record)
+        {
+            hadErrors = true;
+            errors.AppendLine(FormatError(record));
+            errorDetails.Add(ErrorDetailJson(record));
+        }
 
         try
         {
@@ -260,7 +269,7 @@ public partial class PwshEngine
             hadErrors = ps.HadErrors;
             foreach (var error in ps.Streams.Error)
             {
-                errors.AppendLine(error.ToString());
+                AddError(error);
             }
             foreach (var warning in ps.Streams.Warning)
             {
@@ -279,10 +288,37 @@ public partial class PwshEngine
                 output.AppendLine(debug.ToString());
             }
         }
+        catch (ParseException ex)
+        {
+            foreach (var parseError in ex.Errors)
+            {
+                hadErrors = true;
+                errors.AppendLine(parseError.Message);
+                errorDetails.Add(
+                    "{\"message\":" + JsonString(parseError.Message)
+                    + ",\"category\":\"ParserError\""
+                    + ",\"fullyQualifiedErrorId\":" + JsonString(parseError.ErrorId)
+                    + ",\"exceptionType\":\"System.Management.Automation.ParseException\""
+                    + ",\"line\":" + parseError.Extent.StartLineNumber
+                    + ",\"column\":" + parseError.Extent.StartColumnNumber
+                    + ",\"positionMessage\":" + JsonString(
+                        $"At line:{parseError.Extent.StartLineNumber} char:{parseError.Extent.StartColumnNumber}\n"
+                        + $"+ {parseError.Extent.Text}")
+                    + "}");
+            }
+        }
+        catch (RuntimeException ex) when (ex.ErrorRecord is not null)
+        {
+            AddError(ex.ErrorRecord);
+        }
         catch (Exception ex)
         {
             hadErrors = true;
-            errors.AppendLine(ex.ToString());
+            errors.AppendLine(ex.Message);
+            errorDetails.Add(
+                "{\"message\":" + JsonString(ex.Message)
+                + ",\"exceptionType\":" + JsonString(ex.GetType().FullName ?? ex.GetType().Name)
+                + "}");
         }
 
         // JsonSerializer reflection is disabled in the wasm publish
@@ -290,7 +326,65 @@ public partial class PwshEngine
         return "{\"output\":" + JsonString(output.ToString())
             + ",\"errors\":" + JsonString(errors.ToString())
             + ",\"warnings\":" + JsonString(warnings.ToString())
-            + ",\"hadErrors\":" + (hadErrors ? "true" : "false") + "}";
+            + ",\"hadErrors\":" + (hadErrors ? "true" : "false")
+            + ",\"errorDetails\":[" + string.Join(",", errorDetails) + "]}";
+    }
+
+    /// <summary>
+    /// Console-style error text: message plus position, like pwsh shows.
+    /// The full structured fields ride along in errorDetails.
+    /// </summary>
+    private static string FormatError(ErrorRecord record)
+    {
+        var sb = new StringBuilder();
+        sb.Append(record.ErrorDetails?.Message ?? record.Exception.Message);
+        var position = record.InvocationInfo?.PositionMessage;
+        if (!string.IsNullOrEmpty(position))
+        {
+            sb.AppendLine();
+            sb.Append(position);
+        }
+        if (!string.IsNullOrEmpty(record.ErrorDetails?.RecommendedAction))
+        {
+            sb.AppendLine();
+            sb.Append(record.ErrorDetails.RecommendedAction);
+        }
+        return sb.ToString();
+    }
+
+    private static string ErrorDetailJson(ErrorRecord record)
+    {
+        var info = record.InvocationInfo;
+        var fields = new List<string>
+        {
+            "\"message\":" + JsonString(
+                record.ErrorDetails?.Message ?? record.Exception.Message),
+            "\"category\":" + JsonString(record.CategoryInfo.Category.ToString()),
+            "\"fullyQualifiedErrorId\":" + JsonString(record.FullyQualifiedErrorId),
+            "\"exceptionType\":" + JsonString(
+                record.Exception.GetType().FullName ?? record.Exception.GetType().Name),
+        };
+        void AddString(string name, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                fields.Add(JsonString(name) + ":" + JsonString(value));
+            }
+        }
+        AddString("activity", record.CategoryInfo.Activity);
+        AddString("reason", record.CategoryInfo.Reason);
+        AddString("targetName", record.CategoryInfo.TargetName);
+        AddString("targetType", record.CategoryInfo.TargetType);
+        AddString("commandName", info?.MyCommand?.Name);
+        AddString("positionMessage", info?.PositionMessage);
+        AddString("scriptStackTrace", record.ScriptStackTrace);
+        AddString("recommendedAction", record.ErrorDetails?.RecommendedAction);
+        if (info is not null && info.ScriptLineNumber > 0)
+        {
+            fields.Add("\"line\":" + info.ScriptLineNumber);
+            fields.Add("\"column\":" + info.OffsetInLine);
+        }
+        return "{" + string.Join(",", fields) + "}";
     }
 
     private static string JsonString(string value)

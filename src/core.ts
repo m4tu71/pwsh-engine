@@ -5,6 +5,28 @@
  * `dist/framework/`; this module is the JS/TS control layer on top of it.
  */
 
+/** Structured detail for one PowerShell error record. */
+export interface PwshErrorDetail {
+  message: string;
+  /** ErrorCategory name, e.g. "ObjectNotFound", "ParserError". */
+  category?: string;
+  fullyQualifiedErrorId?: string;
+  exceptionType?: string;
+  activity?: string;
+  reason?: string;
+  targetName?: string;
+  targetType?: string;
+  commandName?: string;
+  /** 1-based line in the submitted code, when known. */
+  line?: number;
+  /** 1-based column in the submitted code, when known. */
+  column?: number;
+  /** pwsh-style position text ("At line:1 char:1\n+ ..."). */
+  positionMessage?: string;
+  scriptStackTrace?: string;
+  recommendedAction?: string;
+}
+
 export interface ExecuteResult {
   /** Formatted pipeline output (Out-String, width 120) plus information stream. */
   output: string;
@@ -13,6 +35,8 @@ export interface ExecuteResult {
   /** Warning stream contents. */
   warnings: string;
   hadErrors: boolean;
+  /** Structured errors, in the order they occurred. Empty when none. */
+  errorDetails: PwshErrorDetail[];
   /**
    * True when the engine itself crashed (e.g. a wasm trap) instead of
    * returning a PowerShell error. The session is unusable afterwards;
@@ -172,6 +196,12 @@ export async function createPwshEngine(
       "restarts automatically).\n",
     warnings: "",
     hadErrors: true,
+    errorDetails: [
+      {
+        message: `pwsh-engine crashed: ${crashMessage}`,
+        category: "EngineCrash",
+      },
+    ],
     crashed: true,
   });
 

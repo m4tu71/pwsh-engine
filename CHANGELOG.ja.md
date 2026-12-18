@@ -11,6 +11,13 @@
   rejectしてセッションを失うが、新しいWorkerを自動起動するので
   次の操作から使える。
 
+- エラーを詳細に返すようにした。`errors` はpwshコンソール風の
+  テキスト（メッセージ＋位置）になり、新しい `errorDetails` 配列に
+  エラーごとの構造化フィールド（message、category、
+  fullyQualifiedErrorId、exceptionType、target、command、line/column、
+  positionMessage、scriptStackTrace）が入る。パースエラーも生の
+  例外ダンプではなく、問題ごとに位置付きで返す。
+
 ## 0.1.3 (2026-12-18)
 
 - 厳選リストではなく、PowerShell SDKのコマンドレット一式
