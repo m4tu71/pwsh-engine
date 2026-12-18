@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md)
 
-## 未リリース
+## 0.1.3 (2026-12-18)
 
 - 厳選リストではなく、PowerShell SDKのコマンドレット一式
   （225件）を登録するようにした。各snap-in（Core、Utility、
@@ -40,6 +40,10 @@
   `npm run diagnose:windows`、`examples/basic` 確認用の静的サーバー
   `npm run dev` を追加。`tsc` も `npx`（Windowsでは
   spawnSyncで起動できない.cmdシム）ではなく `process.execPath` 経由にした。
+
+- 日本語の変更履歴を `CHANGELOG.ja.md` に分離した。nullable参照型を
+  有効化し、CA1416（このプロジェクトはbrowser-wasmでしか動かない）を
+  抑制して、ビルド警告を0件にした。
 
 ## 0.1.2 (2026-12-18)
 
