@@ -121,10 +121,10 @@ public partial class PwshEngine
                     "System.Management.Automation.PSSnapInInfo");
                 var empty = new System.Collections.ObjectModel.Collection<string>();
                 var snapIn = Activator.CreateInstance(
-                    snapInType,
+                    snapInType!,
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
                     null,
-                    new object[]
+                    new object?[]
                     {
                         module, true, "/", "PwshEngine", module,
                         new Version(7, 6), new Version(7, 6), empty, empty, null, null,
@@ -217,16 +217,16 @@ public partial class PwshEngine
                     "System.Management.Automation.PSSnapInInfo");
                 var empty = new System.Collections.ObjectModel.Collection<string>();
                 var snapIn = Activator.CreateInstance(
-                    snapInType,
+                    snapInType!,
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
                     null,
-                    new object[]
+                    new object?[]
                     {
                         module, true, "/", assembly, module,
                         new Version(7, 6), new Version(7, 6), empty, empty, null, null,
                     },
                     null);
-                var args = new object[] { snapIn, null };
+                var args = new object?[] { snapIn, null };
                 import?.Invoke(iss, args);
             }
             catch (Exception ex)
