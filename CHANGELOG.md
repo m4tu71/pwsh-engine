@@ -2,6 +2,15 @@
 
 [日本語版](CHANGELOG.ja.md)
 
+## Unreleased
+
+- Engine crashes (wasm traps that escape PowerShell error handling,
+  e.g. enumerating `PSObject.Properties`) no longer kill the session
+  silently: the direct API returns an error result with
+  `crashed: true`, and the worker API rejects the crashing operation
+  with `PwshEngineCrashError`, loses the session, and automatically
+  starts a fresh worker so subsequent operations work.
+
 ## 0.1.3 (2026-12-18)
 
 - Register the full PowerShell SDK cmdlet set (225 cmdlets) instead of

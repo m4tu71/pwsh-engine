@@ -35,6 +35,11 @@ await engine.reset();
   終了しないPowerShellコードでもページは固まらない。
 - Workerの `execute()` はキューに入り、1件ずつ実行される。変数と
   カレントディレクトリは `reset()` まで保持される。
+- エンジン自体がクラッシュした場合（wasmトラップ等、PowerShellの
+  エラー処理では捕捉できないもの）は、その操作が
+  `PwshEngineCrashError` でrejectされ、セッションは失われるが、
+  新しいWorkerが自動で起動して次の操作から使える。ページが無言で
+  死ぬことはない。
 - 実行中操作のAbort、タイムアウト、`terminate()` はWorker自体を
   終了させる。同期実行中のPowerShellは協調的に中断できないためで、
   セッションは失われる。再利用前に `await engine.restart()` が必要。

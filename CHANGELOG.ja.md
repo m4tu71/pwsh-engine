@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md)
 
+## 未リリース
+
+- エンジン自体のクラッシュ（`PSObject.Properties` 列挙などで起きる、
+  PowerShellのエラー処理では捕捉できないwasmトラップ）でセッションが
+  無言で死なないようにした。直接APIは `crashed: true` のエラー結果を
+  返し、Worker APIはクラッシュした操作を `PwshEngineCrashError` で
+  rejectしてセッションを失うが、新しいWorkerを自動起動するので
+  次の操作から使える。
+
 ## 0.1.3 (2026-12-18)
 
 - 厳選リストではなく、PowerShell SDKのコマンドレット一式

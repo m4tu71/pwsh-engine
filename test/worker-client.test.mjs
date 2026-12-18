@@ -47,6 +47,18 @@ class FakeWorker extends EventTarget {
       if (message.code === "hang") {
         return;
       }
+      if (message.code === "crash") {
+        this.#respond({
+          id: message.id,
+          type: "error",
+          error: {
+            name: "PwshEngineCrashError",
+            message: "pwsh-engine crashed: RuntimeError: null function",
+            fatal: true,
+          },
+        });
+        return;
+      }
       if (message.code === "error") {
         this.#respond({
           id: message.id,
@@ -185,4 +197,20 @@ test("initialization failure terminates the worker", async () => {
     message: "init failed",
   });
   assert.equal(FakeWorker.instances[0].terminated, true);
+});
+
+test("engine crash rejects with PwshEngineCrashError and auto-restarts", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+
+  await assert.rejects(engine.execute("crash"), {
+    name: "PwshEngineCrashError",
+  });
+  assert.equal(FakeWorker.instances[0].terminated, true);
+  // A fresh worker is started automatically; the next operation works.
+  assert.equal((await engine.execute("after-crash")).output, "ran:after-crash");
+  assert.equal(engine.terminated, false);
+  assert.equal(FakeWorker.instances.length, 2);
+
+  engine.terminate();
 });

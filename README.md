@@ -36,6 +36,10 @@ await engine.reset();
   non-terminating PowerShell code does not block the page.
 - Worker `execute()` calls are queued and run one at a time. Variables
   and the current location persist until `reset()`.
+- If the engine itself crashes (a wasm trap PowerShell error handling
+  cannot catch), that operation rejects with `PwshEngineCrashError`,
+  the session is lost, and a fresh worker starts automatically so the
+  next operation works. The page never dies silently.
 - Aborting the active operation, timing out, or calling `terminate()`
   terminates the worker because synchronous PowerShell execution cannot
   be interrupted cooperatively. Session state is lost; call
