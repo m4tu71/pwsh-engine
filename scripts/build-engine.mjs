@@ -1,6 +1,6 @@
 // Publishes the C# engine and copies _framework/ into dist/framework/.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyTree, removeTree } from "./fs-utils.mjs";
@@ -54,6 +54,27 @@ step(`copied ${copiedFiles} files`);
 // renaming is needed. Fail the build if the loader cannot be identified
 // unambiguously, instead of shipping a package that 404s at runtime.
 const frameworkDir = join(distFramework, "_framework");
+
+// The publish output contains every asset twice: once under its plain
+// name and once fingerprinted (Name.<hash>.wasm, plus .gz/.br for both).
+// The loader config references only the plain names, so the
+// fingerprinted copies are dead weight (about half the package).
+// Prune them; keep the plain assets and their precompressed variants.
+{
+  let pruned = 0;
+  let prunedBytes = 0;
+  for (const name of readdirSync(frameworkDir)) {
+    if (/\.[a-z0-9]{10}\.(wasm|js|dat)(\.(gz|br))?$/.test(name)) {
+      const path = join(frameworkDir, name);
+      prunedBytes += statSync(path).size;
+      rmSync(path);
+      pruned++;
+    }
+  }
+  step(
+    `pruned ${pruned} fingerprinted duplicate assets (${(prunedBytes / 1048576).toFixed(1)} MB)`,
+  );
+}
 if (!existsSync(join(frameworkDir, "dotnet.js"))) {
   const loaders = readdirSync(frameworkDir).filter((name) =>
     /^dotnet\.[a-z0-9]+\.js$/.test(name),

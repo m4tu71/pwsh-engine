@@ -18,6 +18,13 @@
   positionMessage, scriptStackTrace). Parse errors report each
   problem with its position instead of a raw exception dump.
 
+- Shrink the package and initial download: prune the fingerprinted
+  duplicate assets the publish output emits alongside the plain ones
+  the loader actually references (714 files, 87.6 MB; dist goes from
+  about 208 MB to about 119 MB), and lazy-load the Roslyn assemblies
+  (Microsoft.CodeAnalysis[.CSharp], about 9.6 MB) that only Add-Type
+  would need, which does not work in browser-wasm anyway.
+
 ## 0.1.3 (2026-12-18)
 
 - Register the full PowerShell SDK cmdlet set (225 cmdlets) instead of
