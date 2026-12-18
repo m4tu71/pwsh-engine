@@ -18,6 +18,13 @@
     <NativeFileReference Include="native/libpsl-native.c" />
   </ItemGroup>
 
+  <!-- Roslyn is only needed by Add-Type, which does not work in
+       browser-wasm anyway; keep it out of the initial download. -->
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.CSharp.wasm" />
+  </ItemGroup>
+
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
   </ItemGroup>

@@ -18,6 +18,13 @@
   positionMessage、scriptStackTrace）が入る。パースエラーも生の
   例外ダンプではなく、問題ごとに位置付きで返す。
 
+- パッケージと初回ダウンロードを縮小した。publish出力が通常名と
+  並べて出すフィンガープリント付き複製資産（ローダーが参照するのは
+  通常名だけ）を除去（714ファイル、87.6MB。distは約208MBから
+  約119MBへ）。あわせて、browser-wasmでは動かないAdd-Typeでしか
+  使わないRoslynアセンブリ（Microsoft.CodeAnalysis[.CSharp]、
+  約9.6MB）を遅延読み込みにした。
+
 ## 0.1.3 (2026-12-18)
 
 - 厳選リストではなく、PowerShell SDKのコマンドレット一式
