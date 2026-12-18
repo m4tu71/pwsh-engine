@@ -2,7 +2,7 @@
 
 [日本語版](CHANGELOG.ja.md)
 
-## Unreleased
+## 0.1.3 (2026-12-18)
 
 - Register the full PowerShell SDK cmdlet set (225 cmdlets) instead of
   a curated list, by importing each snap-in (Core, Utility,
@@ -40,6 +40,10 @@
   logging to the engine build, add `npm run diagnose:windows` to
   isolate the crash, and run `tsc` via `process.execPath` instead of
   `npx` (a `.cmd` shim that spawnSync cannot launch on Windows).
+
+- Split the Japanese changelog into `CHANGELOG.ja.md`, enable
+  nullable reference types, and silence CA1416 (this project only
+  runs as browser-wasm), so builds are warning-free.
 
 ## 0.1.2 (2026-12-18)
 
