@@ -13,8 +13,7 @@ PowerShell 7.6 をブラウザ内で実行するエンジン。.NET WebAssembly 
 [GitHub Releases](https://github.com/m4tu71/pwsh-engine/releases) から
 tarball を取得して展開し、`dist/` を静的資産として配信する。
 
-推奨APIは専用Web Worker内でエンジンを実行するため、長い処理や
-終了しないPowerShellコードでもページは固まらない。
+推奨APIは `createPwshWorkerEngine()`。
 
 ```ts
 import { createPwshWorkerEngine } from "./pwsh-engine/dist/index.js";
@@ -32,6 +31,8 @@ console.log(result.output, result.hadErrors);
 await engine.reset();
 ```
 
+- エンジンは専用Web Worker内で実行されるため、長い処理や
+  終了しないPowerShellコードでもページは固まらない。
 - Workerの `execute()` はキューに入り、1件ずつ実行される。変数と
   カレントディレクトリは `reset()` まで保持される。
 - 実行中操作のAbort、タイムアウト、`terminate()` はWorker自体を
@@ -41,10 +42,21 @@ await engine.reset();
   `workerUrl` で既定の `dist/worker.js` を上書きできる。
 - 低レベルな `createPwshEngine()` も残してある。呼び出しスレッドや
   独自Worker内で直接実行するためのAPIで、`execute()` は同期処理。
-- 対応: 言語コア、パイプライン、コアコマンドレット約40個、
-  メモリ内ファイルシステム（開始位置 `/work`）。
-- 非対応: OS 依存・ネットワーク系コマンドレット、外部プロセス、
-  スレッド。詳細は [docs/architecture.md](docs/architecture.md)。
+- 対応: 言語コア、パイプライン、PowerShell SDKアセンブリの
+  コマンドレット一式（225件登録、組み込み関数含め237コマンド。
+  Export/Import-Csv・Clixml含む）、
+  組み込みエイリアスとプロバイダー（FileSystem、Alias、Env、
+  Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
+  実測対応表は [docs/cmdlets.md](docs/cmdlets.md)。
+- `Compress-Archive` / `Expand-Archive` はエンジン実装
+  （ArchiveモジュールはSDKに無い）。`Invoke-RestMethod` /
+  `Invoke-WebRequest` は同期XMLHttpRequestを使うエンジン側の
+  置き換えで、CORSの範囲で動く。SDK版はbrowser-wasmで
+  `PlatformNotSupportedException` になる。
+- 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
+  OS依存操作（コマンドレットは登録されているが実行時に
+  失敗する）。詳細は
+  [docs/architecture.md](docs/architecture.md)。
 
 ## 開発
 
@@ -68,6 +80,8 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `scripts/` — ビルドスクリプト
 - `examples/basic/` — 最小のブラウザ例
 - `docs/architecture.md` — 回避策の理由と対応範囲
+- `docs/cmdlets.md` — 対応コマンドレット表（実測プローブで生成）
+- `CHANGELOG.ja.md` — 変更履歴（[English](CHANGELOG.md)）
 
 ## ライセンス
 

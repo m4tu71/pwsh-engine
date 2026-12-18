@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Runtime.InteropServices.JavaScript;
@@ -10,6 +11,9 @@ Console.WriteLine("PwshEngine starting");
 // PowerShell's own unmanaged-dll handler throws when Assembly.Location is
 // empty (browser-wasm). Register ours first so native loads (syslog etc.)
 // simply report "not found" instead.
+// libpsl-native entry points are linked into the wasm module itself
+// (engine/native/libpsl-native.c) and bound through the generated
+// P/Invoke table, so no library file is loaded for them.
 System.Runtime.Loader.AssemblyLoadContext.Default.ResolvingUnmanagedDll +=
     (context, name) =>
     {
@@ -65,11 +69,8 @@ public partial class PwshEngine
             var iss = InitialSessionState.Create();
             iss.LanguageMode = PSLanguageMode.FullLanguage;
             DisableMshLog();
-            iss.Providers.Add(new SessionStateProviderEntry(
-                "FileSystem",
-                typeof(Microsoft.PowerShell.Commands.FileSystemProvider),
-                null));
-            RegisterCmdlets(iss);
+            ImportSnapIns(iss);
+            RegisterExtraCmdlets(iss);
             _runspace = RunspaceFactory.CreateRunspace(iss);
             // Browser-wasm is single-threaded; pipelines must run on the
             // current thread instead of spawning a worker thread.
@@ -83,6 +84,156 @@ public partial class PwshEngine
             catch { }
         }
         return _runspace;
+    }
+
+    // Cmdlets implemented in ExtraCmdlets.cs: Compress/Expand-Archive
+    // (not in the SDK) and Invoke-RestMethod/Invoke-WebRequest
+    // replacements (the SDK versions throw PlatformNotSupported in
+    // browser-wasm). Registered after the snap-ins so they take
+    // precedence over the SDK web cmdlets.
+    private static void RegisterExtraCmdlets(InitialSessionState iss)
+    {
+        // Remove the SDK web cmdlets so the replacements below are
+        // the ones command discovery finds.
+        foreach (var name in new[] { "Invoke-RestMethod", "Invoke-WebRequest" })
+        {
+            foreach (var entry in iss.Commands[name].ToArray())
+            {
+                if (entry is SessionStateCmdletEntry)
+                {
+                    iss.Commands.Remove(name, entry);
+                }
+            }
+        }
+
+        foreach (var (name, type, module) in new[]
+        {
+            ("Compress-Archive", typeof(ExtraCmdlets.CompressArchiveCommand), "Microsoft.PowerShell.Archive"),
+            ("Expand-Archive", typeof(ExtraCmdlets.ExpandArchiveCommand), "Microsoft.PowerShell.Archive"),
+            ("Invoke-RestMethod", typeof(ExtraCmdlets.InvokeRestMethodCommand), "Microsoft.PowerShell.Utility"),
+            ("Invoke-WebRequest", typeof(ExtraCmdlets.InvokeWebRequestCommand), "Microsoft.PowerShell.Utility"),
+        })
+        {
+            var entry = new SessionStateCmdletEntry(name, type, null);
+            try
+            {
+                var snapInType = typeof(PowerShell).Assembly.GetType(
+                    "System.Management.Automation.PSSnapInInfo");
+                var empty = new System.Collections.ObjectModel.Collection<string>();
+                var snapIn = Activator.CreateInstance(
+                    snapInType!,
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
+                    null,
+                    new object?[]
+                    {
+                        module, true, "/", "PwshEngine", module,
+                        new Version(7, 6), new Version(7, 6), empty, empty, null, null,
+                    },
+                    null);
+                entry.GetType().GetMethod(
+                    "SetPSSnapIn",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.Invoke(entry, new[] { snapIn });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"extra cmdlet {name} snap-in failed: " + ex.Message);
+            }
+            iss.Commands.Add(entry);
+        }
+    }
+
+    // Registers the full cmdlet/provider set from the PowerShell SDK
+    // assemblies. InitialSessionState.CreateDefault2() cannot be used:
+    // it builds PSSnapInInfo from Assembly.Location, which is empty in
+    // browser-wasm, so applicationBase ends up null. Instead, construct
+    // PSSnapInInfo with a synthetic application base and import each
+    // snap-in the same way CreateDefault2 does. The snap-in identity
+    // matters beyond cosmetics: cmdlets check module-qualified provider
+    // names (PathUtils.ResolveFilePath requires
+    // Microsoft.PowerShell.Core\FileSystem), so hand-registered entries
+    // without a snap-in break Out-File, Export/Import-Csv, and friends.
+    private static void ImportSnapIns(InitialSessionState iss)
+    {
+        var issType = typeof(InitialSessionState);
+        var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+        foreach (var prop in new[] { "BuiltInVariables", "BuiltInFunctions", "BuiltInAliases" })
+        {
+            try
+            {
+                // BuiltInVariables/BuiltInFunctions are fields;
+                // BuiltInAliases is a property.
+                var entries = issType.GetField(prop, flags)?.GetValue(null)
+                    ?? issType.GetProperty(prop, flags)?.GetValue(null);
+                if (entries is System.Collections.IEnumerable enumerable)
+                {
+                    foreach (var entry in enumerable)
+                    {
+                        switch (entry)
+                        {
+                            case SessionStateVariableEntry v: iss.Variables.Add(v); break;
+                            case SessionStateCommandEntry c: iss.Commands.Add(c); break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"builtin {prop} failed: " + ex.Message);
+            }
+        }
+
+        // Unix-style aliases are excluded from the Unix build of
+        // PowerShell because they would shadow native commands. There
+        // are no native commands in the browser, so add them back.
+        foreach (var (alias, definition) in new[]
+        {
+            ("ls", "Get-ChildItem"), ("cat", "Get-Content"), ("cp", "Copy-Item"),
+            ("mv", "Move-Item"), ("rm", "Remove-Item"), ("rmdir", "Remove-Item"),
+            ("mount", "New-PSDrive"), ("ps", "Get-Process"), ("kill", "Stop-Process"),
+            ("clear", "Clear-Host"), ("sleep", "Start-Sleep"), ("sort", "Sort-Object"),
+            ("tee", "Tee-Object"), ("diff", "Compare-Object"), ("compare", "Compare-Object"),
+            ("ac", "Add-Content"), ("cpp", "Copy-ItemProperty"), ("write", "Write-Output"),
+        })
+        {
+            iss.Commands.Add(new SessionStateAliasEntry(alias, definition));
+        }
+
+        var import = issType.GetMethod(
+            "ImportPSSnapIn",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        foreach (var (module, assembly) in new[]
+        {
+            ("Microsoft.PowerShell.Core", "System.Management.Automation"),
+            ("Microsoft.PowerShell.Utility", "Microsoft.PowerShell.Commands.Utility"),
+            ("Microsoft.PowerShell.Management", "Microsoft.PowerShell.Commands.Management"),
+            ("Microsoft.PowerShell.Security", "Microsoft.PowerShell.Security"),
+            ("Microsoft.PowerShell.Host", "Microsoft.PowerShell.ConsoleHost"),
+        })
+        {
+            try
+            {
+                var snapInType = typeof(PowerShell).Assembly.GetType(
+                    "System.Management.Automation.PSSnapInInfo");
+                var empty = new System.Collections.ObjectModel.Collection<string>();
+                var snapIn = Activator.CreateInstance(
+                    snapInType!,
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
+                    null,
+                    new object?[]
+                    {
+                        module, true, "/", assembly, module,
+                        new Version(7, 6), new Version(7, 6), empty, empty, null, null,
+                    },
+                    null);
+                var args = new object?[] { snapIn, null };
+                import?.Invoke(iss, args);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"import {module} failed: " + ex);
+            }
+        }
     }
 
     [JSExport]
@@ -118,6 +269,14 @@ public partial class PwshEngine
             foreach (var info in ps.Streams.Information)
             {
                 output.AppendLine(info.ToString());
+            }
+            foreach (var verbose in ps.Streams.Verbose)
+            {
+                output.AppendLine(verbose.ToString());
+            }
+            foreach (var debug in ps.Streams.Debug)
+            {
+                output.AppendLine(debug.ToString());
             }
         }
         catch (Exception ex)
@@ -182,70 +341,6 @@ public partial class PwshEngine
         catch
         {
             // Best effort; runspace open will surface the real error.
-        }
-    }
-
-    private static void RegisterCmdlets(InitialSessionState iss)
-    {
-        // Assembly.GetTypes() and ReflectionTypeLoadException.Types are not
-        // usable in the browser runtime profile, so register a curated list
-        // of core cmdlets explicitly.
-        var cmdlets = new (string Name, Type Type)[]
-        {
-            ("ForEach-Object", typeof(Microsoft.PowerShell.Commands.ForEachObjectCommand)),
-            ("Where-Object", typeof(Microsoft.PowerShell.Commands.WhereObjectCommand)),
-            ("Select-Object", typeof(Microsoft.PowerShell.Commands.SelectObjectCommand)),
-            ("Sort-Object", typeof(Microsoft.PowerShell.Commands.SortObjectCommand)),
-            ("Measure-Object", typeof(Microsoft.PowerShell.Commands.MeasureObjectCommand)),
-            ("Group-Object", typeof(Microsoft.PowerShell.Commands.GroupObjectCommand)),
-            ("Tee-Object", typeof(Microsoft.PowerShell.Commands.TeeObjectCommand)),
-            ("Compare-Object", typeof(Microsoft.PowerShell.Commands.CompareObjectCommand)),
-            ("Add-Member", typeof(Microsoft.PowerShell.Commands.AddMemberCommand)),
-            ("Get-Member", typeof(Microsoft.PowerShell.Commands.GetMemberCommand)),
-            ("Get-Command", typeof(Microsoft.PowerShell.Commands.GetCommandCommand)),
-            ("Get-Unique", typeof(Microsoft.PowerShell.Commands.GetUniqueCommand)),
-            ("Out-String", typeof(Microsoft.PowerShell.Commands.OutStringCommand)),
-            ("Format-Table", typeof(Microsoft.PowerShell.Commands.FormatTableCommand)),
-            ("Format-List", typeof(Microsoft.PowerShell.Commands.FormatListCommand)),
-            ("Write-Host", typeof(Microsoft.PowerShell.Commands.WriteHostCommand)),
-            ("Write-Output", typeof(Microsoft.PowerShell.Commands.WriteOutputCommand)),
-            ("Read-Host", typeof(Microsoft.PowerShell.Commands.ReadHostCommand)),
-            ("ConvertTo-Json", typeof(Microsoft.PowerShell.Commands.ConvertToJsonCommand)),
-            ("ConvertFrom-Json", typeof(Microsoft.PowerShell.Commands.ConvertFromJsonCommand)),
-            ("ConvertTo-Csv", typeof(Microsoft.PowerShell.Commands.ConvertToCsvCommand)),
-            ("ConvertFrom-Csv", typeof(Microsoft.PowerShell.Commands.ConvertFromCsvCommand)),
-            ("Get-Date", typeof(Microsoft.PowerShell.Commands.GetDateCommand)),
-            ("Get-Random", typeof(Microsoft.PowerShell.Commands.GetRandomCommand)),
-            ("New-Object", typeof(Microsoft.PowerShell.Commands.NewObjectCommand)),
-            ("Invoke-Expression", typeof(Microsoft.PowerShell.Commands.InvokeExpressionCommand)),
-            ("Get-Variable", typeof(Microsoft.PowerShell.Commands.GetVariableCommand)),
-            ("Set-Variable", typeof(Microsoft.PowerShell.Commands.SetVariableCommand)),
-            ("Get-Alias", typeof(Microsoft.PowerShell.Commands.GetAliasCommand)),
-            ("Set-Alias", typeof(Microsoft.PowerShell.Commands.SetAliasCommand)),
-            ("Get-Host", typeof(Microsoft.PowerShell.Commands.GetHostCommand)),
-            ("Get-ChildItem", typeof(Microsoft.PowerShell.Commands.GetChildItemCommand)),
-            ("Get-Item", typeof(Microsoft.PowerShell.Commands.GetItemCommand)),
-            ("New-Item", typeof(Microsoft.PowerShell.Commands.NewItemCommand)),
-            ("Remove-Item", typeof(Microsoft.PowerShell.Commands.RemoveItemCommand)),
-            ("Get-Content", typeof(Microsoft.PowerShell.Commands.GetContentCommand)),
-            ("Set-Content", typeof(Microsoft.PowerShell.Commands.SetContentCommand)),
-            ("Test-Path", typeof(Microsoft.PowerShell.Commands.TestPathCommand)),
-            ("Get-Location", typeof(Microsoft.PowerShell.Commands.GetLocationCommand)),
-            ("Set-Location", typeof(Microsoft.PowerShell.Commands.SetLocationCommand)),
-            ("Join-Path", typeof(Microsoft.PowerShell.Commands.JoinPathCommand)),
-            ("Split-Path", typeof(Microsoft.PowerShell.Commands.SplitPathCommand)),
-            ("Resolve-Path", typeof(Microsoft.PowerShell.Commands.ResolvePathCommand)),
-        };
-        foreach (var (name, type) in cmdlets)
-        {
-            try
-            {
-                iss.Commands.Add(new SessionStateCmdletEntry(name, type, null));
-            }
-            catch
-            {
-                // Unsupported cmdlet; skip it.
-            }
         }
     }
 
