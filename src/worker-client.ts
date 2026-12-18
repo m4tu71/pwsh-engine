@@ -70,6 +70,19 @@ export class PwshWorkerTerminatedError extends Error {
   }
 }
 
+/**
+ * The engine crashed inside the worker (e.g. a wasm trap that PowerShell
+ * error handling cannot catch). The crashing operation rejects with this
+ * error, the session is lost, and a fresh worker is started automatically
+ * so subsequent operations work again.
+ */
+export class PwshEngineCrashError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PwshEngineCrashError";
+  }
+}
+
 export class PwshWorkerTimeoutError extends Error {
   readonly timeoutMs: number;
 
@@ -234,9 +247,22 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     worker.addEventListener("error", (event) => {
       if (this.#worker === worker) {
         const detail = event.message ? `: ${event.message}` : "";
-        this.#failWorker(
-          new Error(`pwsh-engine worker failed${detail}`),
+        const error = new PwshEngineCrashError(
+          `pwsh-engine worker crashed${detail}; session state was lost`,
         );
+        if (this.#state === "ready") {
+          // Reject the active operation with the crash, keep queued
+          // operations, and bring up a fresh worker for them.
+          const active = this.#active;
+          this.#active = undefined;
+          if (active) {
+            this.#clearOperationHooks(active);
+            active.reject(error);
+          }
+          this.#recoverFromCrash();
+        } else {
+          this.#failWorker(error);
+        }
       }
     });
 
@@ -382,6 +408,10 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
       operation.resolve(message.result);
     } else if (message.type === "reset-complete") {
       operation.resolve(undefined);
+    } else if (message.type === "error" && message.error.fatal) {
+      operation.reject(new PwshEngineCrashError(message.error.message));
+      this.#recoverFromCrash();
+      return;
     } else if (message.type === "error") {
       operation.reject(deserializeError(message.error));
     } else {
@@ -411,6 +441,27 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
         abortReason(operation.signal!),
       );
     }
+  }
+
+  /**
+   * Replaces a crashed worker with a fresh one. Queued operations are
+   * kept and run on the new worker (session state is lost). If the new
+   * worker fails to start, the client ends in the failed state and
+   * queued operations reject with that failure.
+   */
+  #recoverFromCrash(): void {
+    const worker = this.#worker;
+    this.#worker = undefined;
+    worker?.terminate();
+    this.#state = "starting";
+    this.#failure = undefined;
+    void this.#startWorker().catch((error: unknown) => {
+      if (this.#state !== "terminated") {
+        this.#failWorker(
+          error instanceof Error ? error : new Error(String(error)),
+        );
+      }
+    });
   }
 
   #failWorker(error: Error): void {

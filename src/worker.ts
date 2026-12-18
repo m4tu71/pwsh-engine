@@ -50,10 +50,23 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
         if (!engine) {
           throw new Error("pwsh-engine worker is not initialized");
         }
+        const result = engine.execute(request.code);
+        if (result.crashed) {
+          scope.postMessage({
+            id: request.id,
+            type: "error",
+            error: {
+              name: "PwshEngineCrashError",
+              message: result.errors.trim(),
+              fatal: true,
+            },
+          });
+          return;
+        }
         scope.postMessage({
           id: request.id,
           type: "result",
-          result: engine.execute(request.code),
+          result,
         });
         return;
       }

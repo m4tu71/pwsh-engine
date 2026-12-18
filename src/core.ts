@@ -5,6 +5,28 @@
  * `dist/framework/`; this module is the JS/TS control layer on top of it.
  */
 
+/** Structured detail for one PowerShell error record. */
+export interface PwshErrorDetail {
+  message: string;
+  /** ErrorCategory name, e.g. "ObjectNotFound", "ParserError". */
+  category?: string;
+  fullyQualifiedErrorId?: string;
+  exceptionType?: string;
+  activity?: string;
+  reason?: string;
+  targetName?: string;
+  targetType?: string;
+  commandName?: string;
+  /** 1-based line in the submitted code, when known. */
+  line?: number;
+  /** 1-based column in the submitted code, when known. */
+  column?: number;
+  /** pwsh-style position text ("At line:1 char:1\n+ ..."). */
+  positionMessage?: string;
+  scriptStackTrace?: string;
+  recommendedAction?: string;
+}
+
 export interface ExecuteResult {
   /** Formatted pipeline output (Out-String, width 120) plus information stream. */
   output: string;
@@ -13,6 +35,15 @@ export interface ExecuteResult {
   /** Warning stream contents. */
   warnings: string;
   hadErrors: boolean;
+  /** Structured errors, in the order they occurred. Empty when none. */
+  errorDetails: PwshErrorDetail[];
+  /**
+   * True when the engine itself crashed (e.g. a wasm trap) instead of
+   * returning a PowerShell error. The session is unusable afterwards;
+   * with the worker API the worker is replaced automatically, with the
+   * direct API create a new engine. `errors` carries the message.
+   */
+  crashed?: boolean;
 }
 
 export interface PwshEngine {
@@ -151,13 +182,53 @@ export async function createPwshEngine(
   // execution does not pay the multi-second initialization cost.
   const version = exports.PwshEngine.Initialize();
 
+  // A wasm trap (e.g. "null function or function signature mismatch")
+  // escapes the C# try/catch and leaves the runspace with a pipeline
+  // that never finishes; further calls would hang or fail obscurely.
+  // Latch the crash and report it as an error result instead, so the
+  // host app always gets a message back.
+  let crashMessage: string | undefined;
+  const crashedResult = (): ExecuteResult => ({
+    output: "",
+    errors:
+      `pwsh-engine crashed: ${crashMessage}\n` +
+      "The session was lost. Create a new engine (the worker API " +
+      "restarts automatically).\n",
+    warnings: "",
+    hadErrors: true,
+    errorDetails: [
+      {
+        message: `pwsh-engine crashed: ${crashMessage}`,
+        category: "EngineCrash",
+      },
+    ],
+    crashed: true,
+  });
+
   return {
     version,
     execute(code: string): ExecuteResult {
-      return JSON.parse(exports.PwshEngine.Execute(code)) as ExecuteResult;
+      if (crashMessage !== undefined) {
+        return crashedResult();
+      }
+      try {
+        return JSON.parse(exports.PwshEngine.Execute(code)) as ExecuteResult;
+      } catch (error) {
+        crashMessage =
+          error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+        return crashedResult();
+      }
     },
     reset(): void {
-      exports.PwshEngine.Reset();
+      if (crashMessage !== undefined) {
+        return;
+      }
+      try {
+        exports.PwshEngine.Reset();
+      } catch (error) {
+        crashMessage =
+          error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      }
     },
   };
 }

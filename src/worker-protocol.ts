@@ -20,6 +20,8 @@ export interface PwshWorkerErrorData {
   name: string;
   message: string;
   stack?: string;
+  /** True when the engine crashed and the worker must be replaced. */
+  fatal?: boolean;
 }
 
 export type PwshWorkerResponse =
