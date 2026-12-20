@@ -4,6 +4,13 @@
 
 ## 未リリース
 
+- ドキュメントを必要な範囲で日英化。アーキテクチャ文書と生成対応表
+  （導入部・凡例・見出しを日本語化し、表の行は日英共通）の日本語版と、
+  ドキュメント索引（`docs/README.md` / `docs/README.ja.md`）を追加。
+  プレビュー手順は英語のみのまま。生成表は
+  `npm run probe:support -- --render-only` で
+  `docs/probe-results.json` から再描画できる。
+
 - 対応表を実測で全面更新。登録済み237コマンド全件と、言語／.NET／
   provider・環境／境界条件のプローブ127件を隔離プロセスで実行し、
   verified／error／crash／not-supported に分類して

@@ -4,7 +4,11 @@
 //   npm run build
 //   npm run probe:support              # print results
 //   npm run probe:support -- --write   # also write docs/support-matrix.md,
-//                                      # docs/cmdlets.md, docs/probe-results.json
+//                                      # docs/cmdlets.md (plus .ja.md versions),
+//                                      # docs/probe-results.json
+//   npm run probe:support -- --render-only
+//                                      # re-render the tables (en/ja) from
+//                                      # docs/probe-results.json, no probing
 //   npm run probe:support -- --filter SHA256
 //
 // Statuses:
@@ -15,7 +19,7 @@
 //   not-supported intentionally unavailable / interactive, not executed
 //   untested      registered but no probe (should not happen for cmdlets)
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -24,6 +28,7 @@ import {
   EXTRA_PROBES,
   UNSUPPORTED,
 } from "./probe-definitions.mjs";
+import { renderSupportDocs } from "./probe-render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const childPath = join(root, "scripts", "probe-child.mjs");
@@ -34,6 +39,23 @@ const args = process.argv.slice(2);
 const write = args.includes("--write");
 const filterIdx = args.indexOf("--filter");
 const filter = filterIdx >= 0 ? args[filterIdx + 1] : null;
+
+if (args.includes("--render-only")) {
+  const data = JSON.parse(
+    readFileSync(join(root, "docs", "probe-results.json"), "utf8"),
+  );
+  if (!Array.isArray(data.commands)) {
+    console.error(
+      "docs/probe-results.json has no command inventory; run a full probe with --write first",
+    );
+    process.exit(1);
+  }
+  for (const [name, content] of renderSupportDocs(data)) {
+    writeFileSync(join(root, "docs", name), content);
+    console.log(`wrote docs/${name}`);
+  }
+  process.exit(0);
+}
 
 function normalizeCmdlet([name, code, expected, note, allowErrors, expect]) {
   return {
@@ -215,124 +237,22 @@ if (untested.length) {
   console.log("UNTESTED registered:", untested.map((c) => c.name).join(", "));
 }
 
-function esc(s) {
-  return String(s ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
-}
-function row(r) {
-  const detail =
-    r.status === "verified"
-      ? r.note
-      : [r.note, (r.output || r.errors).split("\n")[0]].filter(Boolean).join(" — ");
-  return `| ${esc(r.name)} | ${r.status} | \`${esc(r.code ?? "—")}\` | ${esc(detail)} |`;
-}
-
 if (write) {
-  const byCategory = (cat) =>
-    results
-      .filter((r) => r.category === cat)
-      .sort((a, b) => a.name.localeCompare(b.name));
-  const titles = {
-    language: "PowerShell language",
-    dotnet: ".NET types and APIs",
-    environment: "Providers, drives, environment",
-    boundary: "Error and boundary conditions",
+  const data = {
+    summary,
+    unsupported: unsupportedRows,
+    commands: inv.commands,
+    results: results.map((r) => ({ ...r, output: r.output.slice(0, 500) })),
   };
-  const matrix = [
-    "# Support matrix",
-    "",
-    `pwsh-engine ${summary.engineVersion} / PowerShell ${summary.psVersion}, measured ${summary.date}`,
-    "by running every probe below in the built engine (Node, one process",
-    "per probe so crashes and hangs are isolated). Regenerate with",
-    "`npm run probe:support -- --write`. Probe definitions live in",
-    "`scripts/probe-definitions.mjs`; raw results in `probe-results.json`.",
-    "",
-    "Statuses: **verified** = probe succeeded with the expected output;",
-    "**error** = probe failed with a PowerShell error and the engine",
-    "survived; **crash** = probe trapped the wasm engine (session lost,",
-    "the Worker API recovers automatically); **not-supported** =",
-    "intentionally unavailable or interactive, not executed;",
-    "**untested** = registered but no probe.",
-    "",
-    "Web probes run through a curl-backed HTTP bridge under Node; in the",
-    "browser the same cmdlets use synchronous XMLHttpRequest and are",
-    "subject to CORS, so browser results can differ for network items.",
-    "Interactive behavior (prompts, GUI) cannot be measured this way and",
-    "is marked not-supported rather than guessed.",
-    "",
-    "## Summary",
-    "",
-    `- Registered commands: ${summary.registeredCommands} (aliases: ${summary.aliases})`,
-    `- Cmdlets/functions probed: ${summary.cmdlet.total} — verified ${summary.cmdlet.verified}, error ${summary.cmdlet.error}, crash ${summary.cmdlet.crash}, not-supported ${summary.cmdlet.notSupported}, untested ${summary.cmdlet.untested}`,
-    `- Language/.NET/environment/boundary probes: ${summary.extra.total} — verified ${summary.extra.verified}, error ${summary.extra.error}, crash ${summary.extra.crash}, not-supported ${summary.extra.notSupported}`,
-    "",
-    "## Cmdlets and built-in functions",
-    "",
-    "See [cmdlets.md](cmdlets.md) for the full per-command table.",
-    "",
-    ...Object.entries(titles).flatMap(([cat, title]) => [
-      `## ${title}`,
-      "",
-      "| Item | Status | Probe | Notes / observed result |",
-      "|---|---|---|---|",
-      ...byCategory(cat).map(row),
-      "",
-    ]),
-    "## Not registered",
-    "",
-    "Checked with `Get-Command`; these are absent:",
-    "",
-    ...unsupportedRows.map(
-      (r) => `- ${r.name}${r.registered ? " — unexpectedly registered" : ""}`,
-    ),
-    "",
-  ];
-  writeFileSync(join(root, "docs", "support-matrix.md"), matrix.join("\n"));
-
-  const moduleOf = new Map(inv.commands.map((c) => [c.name, c.module]));
-  const cmdletRows = [...cmdletResults].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
-  const cmdlets = [
-    "# Supported cmdlets",
-    "",
-    `pwsh-engine ${summary.engineVersion} / PowerShell ${summary.psVersion}, measured ${summary.date}.`,
-    "Generated by `npm run probe:support -- --write`, which runs every",
-    "probe below in the built engine, one process per probe. See",
-    "[support-matrix.md](support-matrix.md) for status definitions and",
-    "the language/.NET/environment tables.",
-    "",
-    `${summary.cmdlet.verified} verified, ${summary.cmdlet.error} error (engine survives), ${summary.cmdlet.crash} crash (session lost, Worker API recovers), ${summary.cmdlet.notSupported} not-supported, ${summary.cmdlet.untested} untested, out of ${summary.registeredCommands} registered commands.`,
-    "",
-    "| Cmdlet | Status | Probe | Notes / observed result |",
-    "|---|---|---|---|",
-    ...cmdletRows.map((r) =>
-      row({ ...r, note: [moduleOf.get(r.name), r.note].filter(Boolean).join("; ") }),
-    ),
-    ...untested.map(
-      (c) => `| ${esc(c.name)} | untested | \`—\` | ${esc(c.module)} |`,
-    ),
-    "",
-    "## Not registered",
-    "",
-    "These cmdlets are not available (checked with `Get-Command`):",
-    "",
-    ...unsupportedRows.map(
-      (r) => `- ${r.name}${r.registered ? " — unexpectedly registered" : ""}`,
-    ),
-    "",
-    "Cmdlets from modules that are not part of the PowerShell SDK",
-    "assemblies (CimCmdlets, NetAdapter, ScheduledTasks, PackageManagement,",
-    "...) are not included. External processes, threading/jobs, remoting,",
-    "and OS-specific operations remain unavailable in the browser even",
-    "when the cmdlet is registered; the table above shows what actually",
-    "happens when each one is invoked.",
-    "",
-  ];
-  writeFileSync(join(root, "docs", "cmdlets.md"), cmdlets.join("\n"));
+  for (const [name, content] of renderSupportDocs(data)) {
+    writeFileSync(join(root, "docs", name), content);
+  }
   writeFileSync(
     join(root, "docs", "probe-results.json"),
-    JSON.stringify({ summary, unsupported: unsupportedRows, results: results.map((r) => ({ ...r, output: r.output.slice(0, 500) })) }, null, 2) + "\n",
+    JSON.stringify(data, null, 2) + "\n",
   );
-  console.log("wrote docs/support-matrix.md, docs/cmdlets.md, docs/probe-results.json");
+  console.log(
+    "wrote docs/support-matrix.md, docs/support-matrix.ja.md, docs/cmdlets.md, docs/cmdlets.ja.md, docs/probe-results.json",
+  );
 }
 process.exit(0);

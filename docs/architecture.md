@@ -1,5 +1,7 @@
 # Architecture
 
+[日本語版](architecture.ja.md)
+
 pwsh-engine runs the real PowerShell 7.6 engine
 (`Microsoft.PowerShell.SDK`) on .NET browser-wasm, with a small
 TypeScript control layer. There is no server-side execution: user code

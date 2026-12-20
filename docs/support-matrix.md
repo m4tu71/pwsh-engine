@@ -1,10 +1,13 @@
 # Support matrix
 
+[日本語版](support-matrix.ja.md)
+
 pwsh-engine 0.1.4 / PowerShell 7.6.11, measured 2026-12-20
 by running every probe below in the built engine (Node, one process
 per probe so crashes and hangs are isolated). Regenerate with
 `npm run probe:support -- --write`. Probe definitions live in
 `scripts/probe-definitions.mjs`; raw results in `probe-results.json`.
+This file is generated; hand edits are overwritten on regeneration.
 
 Statuses: **verified** = probe succeeded with the expected output;
 **error** = probe failed with a PowerShell error and the engine

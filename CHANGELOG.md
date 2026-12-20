@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+- Documentation is now bilingual where readers need it: Japanese
+  versions of the architecture document and of the generated support
+  tables (introduction, legend, and headings localized; table rows
+  shared), plus a documentation index (`docs/README.md` /
+  `docs/README.ja.md`). The preview procedure stays English-only.
+  Generated tables can be re-rendered from `docs/probe-results.json`
+  with `npm run probe:support -- --render-only`.
+
 - Measured support matrix: every registered command (237) plus
   language, .NET, provider/environment, and boundary probes (127) are
   now probed in isolated processes and classified as verified /

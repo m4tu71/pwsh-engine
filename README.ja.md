@@ -52,8 +52,8 @@ await engine.reset();
   Export/Import-Csv・Clixml含む）、
   組み込みエイリアスとプロバイダー（FileSystem、Alias、Env、
   Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
-  実測対応表は [docs/cmdlets.md](docs/cmdlets.md)、言語／.NET／環境の対応表は
-  [docs/support-matrix.md](docs/support-matrix.md)（237コマンド中177件verified、
+  実測対応表は [docs/cmdlets.ja.md](docs/cmdlets.ja.md)、言語／.NET／環境の対応表は
+  [docs/support-matrix.ja.md](docs/support-matrix.ja.md)（237コマンド中177件verified、
   50件error、6件crash、4件not-supported。2026-12-20実測）。
 - `Compress-Archive` / `Expand-Archive` はエンジン実装
   （ArchiveモジュールはSDKに無い）。`Invoke-RestMethod` /
@@ -63,7 +63,7 @@ await engine.reset();
 - 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
   OS依存操作（コマンドレットは登録されているが実行時に
   失敗する）。詳細は
-  [docs/architecture.md](docs/architecture.md)。
+  [docs/architecture.ja.md](docs/architecture.ja.md)。
 
 ## 開発
 
@@ -78,6 +78,9 @@ npm run dev   # http://localhost:8080/examples/basic/
 `npm run dev` はリポジトリルートを配信する静的サーバーで、
 `examples/basic/` をブラウザで確認できる。
 
+実ブラウザ確認用のGitHub Pagesプレビューのデプロイと確認手順は
+[docs/preview.md](docs/preview.md)（英語のみ）。
+
 ## 構成
 
 - `engine/` — C# エンジン（browser-wasm + PowerShell SDK）
@@ -86,9 +89,10 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `src/worker.ts` — Web Workerエントリ
 - `scripts/` — ビルドスクリプト
 - `examples/basic/` — 最小のブラウザ例
-- `docs/architecture.md` — 回避策の理由と対応範囲
-- `docs/cmdlets.md` — 対応コマンドレット表（実測プローブで生成）
-- `docs/support-matrix.md` — 言語／.NET／環境の対応表（`npm run probe:support -- --write`）
+- `docs/README.ja.md` — ドキュメント索引（日英管理の範囲と生成物の区別）
+- `docs/architecture.ja.md` — 回避策の理由と対応範囲（[English](docs/architecture.md)）
+- `docs/cmdlets.ja.md` — 対応コマンドレット表（実測プローブで生成、[English](docs/cmdlets.md)）
+- `docs/support-matrix.ja.md` — 言語／.NET／環境の対応表（`npm run probe:support -- --write`、[English](docs/support-matrix.md)）
 - `CHANGELOG.ja.md` — 変更履歴（[English](CHANGELOG.md)）
 
 ## ライセンス
