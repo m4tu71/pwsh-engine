@@ -25,7 +25,8 @@
     "prepare:pages": "node scripts/prepare-pages.mjs",
     "test": "npm run build:js && node --test test/*.test.mjs",
     "diagnose:windows": "node scripts/diagnose-windows-build.mjs",
-    "probe:cmdlets": "node scripts/probe-cmdlets.mjs"
+    "probe:cmdlets": "node scripts/probe-cmdlets.mjs",
+    "probe:support": "node scripts/probe-support-matrix.mjs"
   },
   "type": "module",
   "types": "./dist/index.d.ts",

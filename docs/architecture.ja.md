@@ -1,0 +1,103 @@
+# アーキテクチャ
+
+[English](architecture.md)（正本。内容に食い違いがある場合は英語版を優先する）
+
+pwsh-engineは、本物のPowerShell 7.6エンジン
+（`Microsoft.PowerShell.SDK`）を.NET browser-wasm上で動かし、
+小さなTypeScript制御レイヤーを付けたもの。サーバー側実行はなく、
+ユーザーコードは訪問者自身のブラウザで実行される。
+
+## そのままでは動かない理由
+
+PowerShell SDKはデスクトップ／サーバーのランタイムを前提にしている。
+`engine/Program.cs` と `engine/PwshEngine.csproj` にある回避策を、
+当たった順に挙げる。
+
+1. SDKの `contentFiles`（参照アセンブリ）が型を重複させ、
+   wasm publishを壊す。`ExcludeAssets` で除外している。
+2. PowerShellのアセンブリは `runtimes/unix|win` 配下にしか
+   入っていないため、browser-wasm publishでは黙って落ちる。
+   unixビルドを明示参照して強制的に含めている。
+3. `InitialSessionState.CreateDefault2()` は、browser-wasmでは
+   `Assembly.Location` が空のため失敗する（`PSSnapInInfo` 構築時に
+   `applicationBase is null`）。代わりに合成したapplication baseで
+   `PSSnapInInfo` を作り、各snap-in（Core、Utility、Management、
+   Security、Host）を `CreateDefault2` と同じ内部の
+   `ImportPSSnapIn` 経路でimportして、コマンドレットとproviderの
+   一式（225件）を登録している。組み込み変数・関数・エイリアスは
+   内部の `BuiltIn*` エントリから追加し、ネイティブコマンドとの
+   衝突を避けるためUnixビルドで除外されているUnix風エイリアス
+   （`ls`、`cat` 等）も追加している。
+4. snap-in identityは見た目ではなく実質的に効いている。
+   コマンドレットはモジュール修飾provider名を検査するため
+   （`PathUtils.ResolveFilePath` は
+   `Microsoft.PowerShell.Core\FileSystem` を要求する）、snap-inなしで
+   手登録したエントリでは `Out-File`、`Export/Import-Csv`、
+   `Export/Import-Clixml`、リダイレクション、`Select-String -Path`
+   が壊れる。
+5. Runspaceを開くと、遅延生成されるsyslogログプロバイダが
+   `libpsl-native` へP/Invokeする。プロバイダキャッシュを空の
+   コレクションで事前に埋めてプロバイダ自体を作らせず、
+   unmanaged DLL解決ハンドラをPowerShell自身のものより先に
+   登録している。
+6. `Microsoft.Management.Infrastructure`（CIM）は、CIM
+   コマンドレットが非対応でも、無いと `PSObject` の型初期化が
+   失敗するため必須。
+7. パイプラインは現在のスレッドで実行する必要がある
+   （`PSThreadOptions.UseCurrentThread`）。browser-wasmは
+   シングルスレッドのため。
+8. セッションはメモリ内ファイルシステムの `/work` から始まる。
+9. `libpsl-native` へのP/Invokeには結び付くネイティブ
+   ライブラリが無いため、`engine/native/libpsl-native.c` で
+   entry point（stat系、シンボリック／ハードリンク、スレッドID、
+   syslogとプロセスのスタブ）を実装し、`NativeFileReference` と
+   `WasmBuildNative` でwasmモジュールにリンクしている。これで
+   `Write-Host`、`Write-Information`、`Copy-Item`、`Remove-Item`
+   が動く。`ManagedToNativeGenerator` は
+   `Microsoft.Management.Infrastructure` のdelegate型のスキャンで
+   クラッシュするため、プロジェクト側でP/Invokeスキャン中だけ
+   そのアセンブリを隠して後で戻している。アセンブリ自体は
+   ランタイムに必須。
+
+## Web Worker実行
+
+`createPwshWorkerEngine()` は直接実行エンジンを専用のmodule worker
+（`dist/worker.js`）内で動かし、非同期クライアントを公開する。
+操作はキューに入って1件ずつ実行され、呼び出し間でRunspaceの
+セッションが保持される。
+
+PowerShellの実行自体はWorker内でも同期処理のまま。任意の
+ユーザーコードへの協調的な割り込みは無いため、実行中操作の
+AbortやタイムアウトはWorker全体を終了させる。クライアントは
+保留中の操作をrejectし、セッション状態は失われ、再利用には
+`restart()` で新しいWorkerを作る必要がある。キュー待ち操作の
+Abortは、その操作をキューから取り除くだけ。
+
+低レベルな `createPwshEngine()` APIは独自ホスティング用に残してある。
+`execute()` を呼んだスレッドをブロックする。
+
+## 対応範囲
+
+- 対応: 言語コア、パイプライン、実行をまたいだセッション状態、
+  PowerShell SDKコマンドレット一式（225件、組み込み関数含め
+  237コマンド。プローブ実測で177件verified、50件error、6件crash、
+  4件not-supported。[cmdlets.ja.md](cmdlets.ja.md) と
+  [support-matrix.ja.md](support-matrix.ja.md) を参照）、
+  組み込みエイリアスとprovider、メモリ内ファイルシステム、
+  ファイルシステムから読み込むスクリプトモジュール（`Import-Module`）。
+- `Compress-Archive` / `Expand-Archive` はエンジン側
+  （`engine/ExtraCmdlets.cs`）で `System.IO.Compression` の上に
+  実装している。Microsoft.PowerShell.Archiveはpwsh配布物の
+  スクリプトモジュールで、SDKには含まれないため。
+- `Invoke-RestMethod` / `Invoke-WebRequest` はエンジン側の置き換え。
+  SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
+  オプションで `HttpClient` を構成する。置き換え版はJSレイヤー経由で
+  同期XMLHttpRequestを呼ぶ（`globalThis.__pwshHttpSync`、
+  `src/core.ts` が設置）。Web Worker内で許可され、CORS制約を受ける。
+  JSONとXMLのレスポンスはオブジェクト化される。XMLHttpRequestが
+  無いホストは、エンジン作成前に独自ブリッジを設置できる。
+- 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
+  OS依存操作。これらのコマンドレットは登録されているが実行時に
+  失敗する（`Get-Process`、`Start-Job` 等）。SDKアセンブリ外の
+  モジュール（CimCmdlets、NetAdapter、ScheduledTasks等）は
+  含まれない。

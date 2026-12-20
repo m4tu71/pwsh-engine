@@ -1,5 +1,7 @@
 # Architecture
 
+[日本語版](architecture.ja.md)
+
 pwsh-engine runs the real PowerShell 7.6 engine
 (`Microsoft.PowerShell.SDK`) on .NET browser-wasm, with a small
 TypeScript control layer. There is no server-side execution: user code
@@ -76,8 +78,9 @@ hosting. It blocks whichever thread calls `execute()`.
 
 - Supported: core language, pipelines, session state across executions,
   the full PowerShell SDK cmdlet set (225 cmdlets, 237 commands with
-  built-in functions; 114 verified by probe, see
-  [cmdlets.md](cmdlets.md)), built-in aliases and
+  built-in functions; 177 verified, 50 error, 6 crash,
+  4 not-supported by probe, see [cmdlets.md](cmdlets.md) and
+  [support-matrix.md](support-matrix.md)), built-in aliases and
   providers, in-memory file system, script modules loaded from the
   file system (`Import-Module`).
 - `Compress-Archive` / `Expand-Archive` are implemented in the

@@ -2,6 +2,27 @@
 
 [日本語版](CHANGELOG.ja.md)
 
+## Unreleased
+
+- Documentation is now bilingual where readers need it: Japanese
+  versions of the architecture document and of the generated support
+  tables (introduction, legend, and headings localized; table rows
+  shared), plus a documentation index (`docs/README.md` /
+  `docs/README.ja.md`). The preview procedure stays English-only.
+  Generated tables can be re-rendered from `docs/probe-results.json`
+  with `npm run probe:support -- --render-only`.
+
+- Measured support matrix: every registered command (237) plus
+  language, .NET, provider/environment, and boundary probes (127) are
+  now probed in isolated processes and classified as verified /
+  error / crash / not-supported in `docs/cmdlets.md` and
+  `docs/support-matrix.md` (177 verified, 50 error, 6 crash,
+  4 not-supported for commands; regenerate with
+  `npm run probe:support -- --write`). Newly measured crashes include
+  remoting session cmdlets, `Set-ExecutionPolicy`,
+  `System.Text.Json.JsonDocument`, `MemoryStream.WriteByte`,
+  `GZipStream`, and reflection method enumeration.
+
 ## 0.1.4 (2026-12-18)
 
 - Engine crashes (wasm traps that escape PowerShell error handling,
