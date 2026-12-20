@@ -52,7 +52,9 @@ await engine.reset();
   Export/Import-Csv・Clixml含む）、
   組み込みエイリアスとプロバイダー（FileSystem、Alias、Env、
   Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
-  実測対応表は [docs/cmdlets.md](docs/cmdlets.md)。
+  実測対応表は [docs/cmdlets.md](docs/cmdlets.md)、言語／.NET／環境の対応表は
+  [docs/support-matrix.md](docs/support-matrix.md)（237コマンド中177件verified、
+  50件error、6件crash、4件not-supported。2026-12-20実測）。
 - `Compress-Archive` / `Expand-Archive` はエンジン実装
   （ArchiveモジュールはSDKに無い）。`Invoke-RestMethod` /
   `Invoke-WebRequest` は同期XMLHttpRequestを使うエンジン側の
@@ -86,6 +88,7 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `examples/basic/` — 最小のブラウザ例
 - `docs/architecture.md` — 回避策の理由と対応範囲
 - `docs/cmdlets.md` — 対応コマンドレット表（実測プローブで生成）
+- `docs/support-matrix.md` — 言語／.NET／環境の対応表（`npm run probe:support -- --write`）
 - `CHANGELOG.ja.md` — 変更履歴（[English](CHANGELOG.md)）
 
 ## ライセンス

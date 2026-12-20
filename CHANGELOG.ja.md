@@ -2,6 +2,19 @@
 
 [English](CHANGELOG.md)
 
+## 未リリース
+
+- 対応表を実測で全面更新。登録済み237コマンド全件と、言語／.NET／
+  provider・環境／境界条件のプローブ127件を隔離プロセスで実行し、
+  verified／error／crash／not-supported に分類して
+  `docs/cmdlets.md` と `docs/support-matrix.md` にまとめた
+  （コマンドは177件verified、50件error、6件crash、4件not-supported。
+  再生成は `npm run probe:support -- --write`）。新たに実測した
+  クラッシュ: リモーティングのセッション系コマンドレット、
+  `Set-ExecutionPolicy`、`System.Text.Json.JsonDocument`、
+  `MemoryStream.WriteByte`、`GZipStream`、リフレクションの
+  メソッド列挙。
+
 ## 0.1.4 (2026-12-18)
 
 - エンジン自体のクラッシュ（`PSObject.Properties` 列挙などで起きる、
