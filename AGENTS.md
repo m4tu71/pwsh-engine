@@ -60,7 +60,7 @@ Check `package.json` for the probe scripts available on the current branch.
 ## Pull requests and previews
 
 - Work on a topic branch and submit changes through a pull request.
-  Write the title in English and the description in Japanese. Include
+  Write the PR title in English and the body in Japanese or English. Include
   the change, its rationale, verification and remaining limitations.
 - Only m4tu71 merges pull requests, using squash merge. Never merge as an agent.
 - The GitHub Pages preview is shared. Before an authorized preview deployment,
