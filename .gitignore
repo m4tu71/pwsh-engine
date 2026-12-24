@@ -6,4 +6,9 @@ engine/obj/
 engine/publish/
 .DS_Store
 _diag/
-AGENTS.md
+
+
+# Local AI agent settings
+.codex/
+.claude/
+AGENTS.override.md
