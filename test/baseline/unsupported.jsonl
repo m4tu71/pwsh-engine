@@ -1,0 +1,13 @@
+{"name":"Find-Module","registered":false}
+{"name":"Get-CimInstance","registered":false}
+{"name":"Get-ComputerInfo","registered":false}
+{"name":"Get-Disk","registered":false}
+{"name":"Get-NetAdapter","registered":false}
+{"name":"Get-ScheduledTask","registered":false}
+{"name":"Get-Service","registered":false}
+{"name":"Get-Volume","registered":false}
+{"name":"Get-WinEvent","registered":false}
+{"name":"Install-Module","registered":false}
+{"name":"New-SelfSignedCertificate","registered":false}
+{"name":"Resolve-DnsName","registered":false}
+{"name":"Start-ThreadJob","registered":false}

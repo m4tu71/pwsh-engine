@@ -1,0 +1,12 @@
+{
+  "exports": {
+    ".": {
+      "default": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./worker.js": "./dist/worker.js",
+    "./framework/*": "./dist/framework/*"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

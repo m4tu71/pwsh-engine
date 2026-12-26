@@ -1,0 +1,21 @@
+{
+  "engineVersion": "0.1.4",
+  "psVersion": "7.6.11",
+  "registeredCommands": 237,
+  "aliases": 130,
+  "cmdlet": {
+    "total": 237,
+    "verified": 177,
+    "error": 50,
+    "crash": 6,
+    "notSupported": 4,
+    "untested": 0
+  },
+  "extra": {
+    "total": 127,
+    "verified": 93,
+    "error": 22,
+    "crash": 12,
+    "notSupported": 0
+  }
+}

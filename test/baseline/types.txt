@@ -1,0 +1,190 @@
+// dist/core.d.ts
+/**
+ * pwsh-engine: PowerShell 7.6 running in the browser via .NET WebAssembly.
+ *
+ * The engine (C# + Microsoft.PowerShell.SDK) is published to
+ * `dist/framework/`; this module is the JS/TS control layer on top of it.
+ */
+/** Structured detail for one PowerShell error record. */
+export interface PwshErrorDetail {
+    message: string;
+    /** ErrorCategory name, e.g. "ObjectNotFound", "ParserError". */
+    category?: string;
+    fullyQualifiedErrorId?: string;
+    exceptionType?: string;
+    activity?: string;
+    reason?: string;
+    targetName?: string;
+    targetType?: string;
+    commandName?: string;
+    /** 1-based line in the submitted code, when known. */
+    line?: number;
+    /** 1-based column in the submitted code, when known. */
+    column?: number;
+    /** pwsh-style position text ("At line:1 char:1\n+ ..."). */
+    positionMessage?: string;
+    scriptStackTrace?: string;
+    recommendedAction?: string;
+}
+export interface ExecuteResult {
+    /** Formatted pipeline output (Out-String, width 120) plus information stream. */
+    output: string;
+    /** Error stream contents, empty when there were no errors. */
+    errors: string;
+    /** Warning stream contents. */
+    warnings: string;
+    hadErrors: boolean;
+    /** Structured errors, in the order they occurred. Empty when none. */
+    errorDetails: PwshErrorDetail[];
+    /**
+     * True when the engine itself crashed (e.g. a wasm trap) instead of
+     * returning a PowerShell error. The session is unusable afterwards;
+     * with the worker API the worker is replaced automatically, with the
+     * direct API create a new engine. `errors` carries the message.
+     */
+    crashed?: boolean;
+}
+export interface PwshEngine {
+    /** Engine package version, e.g. "0.1.0". */
+    readonly version: string;
+    /**
+     * Runs PowerShell code in the persistent runspace.
+     * Variables and location survive between calls until reset().
+     * Synchronous: long-running code blocks the calling thread. Use
+     * createPwshWorkerEngine() when the UI must stay responsive or when
+     * execution may need to be terminated.
+     */
+    execute(code: string): ExecuteResult;
+    /** Disposes the runspace; the next execute() creates a fresh one. */
+    reset(): void;
+}
+export interface CreatePwshEngineOptions {
+    /**
+     * URL of the directory containing `_framework/dotnet.js`,
+     * i.e. where the package's `dist/framework/` contents are served from.
+     * Defaults to `./framework/` relative to this module.
+     */
+    frameworkUrl?: string | URL;
+}
+export declare function createPwshEngine(options?: CreatePwshEngineOptions): Promise<PwshEngine>;
+
+// dist/index.d.ts
+export * from "./core.js";
+export * from "./worker-client.js";
+
+// dist/worker-client.d.ts
+import type { CreatePwshEngineOptions, ExecuteResult } from "./core.js";
+export interface CreatePwshWorkerEngineOptions extends CreatePwshEngineOptions {
+    /**
+     * URL of the worker entry module. Defaults to `./worker.js` relative to
+     * this module. Set this when a bundler or static host serves the worker
+     * entry from a different location.
+     */
+    workerUrl?: string | URL;
+    /** Worker name shown in browser developer tools. */
+    name?: string;
+}
+export interface PwshWorkerExecuteOptions {
+    /**
+     * Aborts this operation. Aborting a queued operation removes it from the
+     * queue. Aborting the active operation terminates the worker, because
+     * synchronous PowerShell execution cannot be interrupted cooperatively;
+     * the session is lost and restart() is required before further use.
+     */
+    signal?: AbortSignal;
+    /**
+     * Maximum time for the active operation, excluding time spent queued.
+     * On timeout the worker is terminated and the session is lost.
+     */
+    timeoutMs?: number;
+}
+export interface PwshWorkerEngine {
+    /** Engine package version, e.g. "0.1.2". */
+    readonly version: string;
+    /** Whether the worker has been terminated or has failed. */
+    readonly terminated: boolean;
+    /**
+     * Runs PowerShell code in the worker's persistent runspace. Calls are
+     * queued and executed one at a time; variables and location persist
+     * until reset(), terminate(), abort, or timeout.
+     */
+    execute(code: string, options?: PwshWorkerExecuteOptions): Promise<ExecuteResult>;
+    /** Disposes the runspace; the next execute() creates a fresh one. */
+    reset(options?: PwshWorkerExecuteOptions): Promise<void>;
+    /**
+     * Terminates the current worker and starts a fresh one. Pending
+     * operations are rejected and session state is lost.
+     */
+    restart(): Promise<void>;
+    /**
+     * Immediately terminates the worker. Pending operations are rejected.
+     * Call restart() before using the engine again.
+     */
+    terminate(): void;
+}
+export declare class PwshWorkerTerminatedError extends Error {
+    constructor(message?: string);
+}
+/**
+ * The engine crashed inside the worker (e.g. a wasm trap that PowerShell
+ * error handling cannot catch). The crashing operation rejects with this
+ * error, the session is lost, and a fresh worker is started automatically
+ * so subsequent operations work again.
+ */
+export declare class PwshEngineCrashError extends Error {
+    constructor(message: string);
+}
+export declare class PwshWorkerTimeoutError extends Error {
+    readonly timeoutMs: number;
+    constructor(timeoutMs: number);
+}
+/**
+ * Creates a PowerShell engine running in a dedicated Web Worker.
+ *
+ * Execution is asynchronous and queued one operation at a time, so the
+ * calling thread stays responsive. Aborting or timing out the active
+ * operation terminates the worker and loses session state; call restart()
+ * to create a fresh worker.
+ */
+export declare function createPwshWorkerEngine(options?: CreatePwshWorkerEngineOptions): Promise<PwshWorkerEngine>;
+
+// dist/worker-protocol.d.ts
+import type { ExecuteResult } from "./core.js";
+export type PwshWorkerRequest = {
+    id: number;
+    type: "init";
+    frameworkUrl: string;
+} | {
+    id: number;
+    type: "execute";
+    code: string;
+} | {
+    id: number;
+    type: "reset";
+};
+export interface PwshWorkerErrorData {
+    name: string;
+    message: string;
+    stack?: string;
+    /** True when the engine crashed and the worker must be replaced. */
+    fatal?: boolean;
+}
+export type PwshWorkerResponse = {
+    id: number;
+    type: "ready";
+    version: string;
+} | {
+    id: number;
+    type: "result";
+    result: ExecuteResult;
+} | {
+    id: number;
+    type: "reset-complete";
+} | {
+    id: number;
+    type: "error";
+    error: PwshWorkerErrorData;
+};
+
+// dist/worker.d.ts
+export {};
