@@ -84,7 +84,8 @@ deployment and verification procedure.
 ## Layout
 
 - `engine/` — C# engine (browser-wasm + PowerShell SDK)
-- `src/core.ts` — direct TypeScript control layer
+- `src/core.ts` — public types and direct execution API
+- `src/runtime.ts` — .NET startup and execution shared by the direct API and Worker
 - `src/worker-client.ts` — asynchronous Web Worker client
 - `src/worker.ts` — Web Worker entry point
 - `scripts/` — build scripts

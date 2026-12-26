@@ -6,7 +6,7 @@ import { createPwshEngine } from "../dist/index.js";
 
 // Node has no XMLHttpRequest; provide the engine's synchronous HTTP
 // bridge via curl so the web cmdlet probes can run. In the browser
-// the bridge is a synchronous XMLHttpRequest (see src/core.ts).
+// the bridge is a synchronous XMLHttpRequest (see src/runtime.ts).
 if (typeof globalThis.__pwshHttpSync !== "function") {
   globalThis.__pwshHttpSync = (requestJson) => {
     const req = JSON.parse(requestJson);

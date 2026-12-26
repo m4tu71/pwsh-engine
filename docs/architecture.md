@@ -91,7 +91,7 @@ hosting. It blocks whichever thread calls `execute()`.
   The SDK versions configure an `HttpClient` with options that throw
   `PlatformNotSupportedException` in browser-wasm. The replacements
   call a synchronous XMLHttpRequest through the JS layer
-  (`globalThis.__pwshHttpSync`, installed by `src/core.ts`), which is
+  (`globalThis.__pwshHttpSync`, installed by `src/runtime.ts`), which is
   allowed in Web Workers and subject to CORS. JSON and XML responses
   are parsed into objects. Hosts without XMLHttpRequest can install
   their own bridge before creating the engine.
