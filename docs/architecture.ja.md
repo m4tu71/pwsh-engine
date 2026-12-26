@@ -93,7 +93,7 @@ Abortは、その操作をキューから取り除くだけ。
   SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
   オプションで `HttpClient` を構成する。置き換え版はJSレイヤー経由で
   同期XMLHttpRequestを呼ぶ（`globalThis.__pwshHttpSync`、
-  `src/core.ts` が設置）。Web Worker内で許可され、CORS制約を受ける。
+  `src/runtime.ts` が設置）。Web Worker内で許可され、CORS制約を受ける。
   JSONとXMLのレスポンスはオブジェクト化される。XMLHttpRequestが
   無いホストは、エンジン作成前に独自ブリッジを設置できる。
 - 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
