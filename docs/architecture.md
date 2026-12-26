@@ -10,7 +10,8 @@ runs in the visitor's own browser.
 ## Why it does not work out of the box
 
 The PowerShell SDK assumes a desktop/server runtime. The workarounds in
-`engine/Program.cs` and `engine/PwshEngine.csproj`, in the order they
+`engine/WasmBootstrap.cs`, `engine/PowerShellBootstrap.cs`,
+`engine/RunspaceSession.cs` and `engine/PwshEngine.csproj`, in the order they
 were hit:
 
 1. The SDK's `contentFiles` (reference assemblies) duplicate types and
