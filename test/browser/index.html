@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pwsh-engine compatibility checks</title>
+<pre id="result">Running…</pre>
+<script type="module">
+  const result = document.querySelector("#result");
+  const report = {};
+  let worker;
+  try {
+    const { createPwshEngine, createPwshWorkerEngine } = await import("../../dist/index.js");
+    const { checkRuntime } = await import("./runtime.mjs");
+    const { checkWorker } = await import("./worker.mjs");
+    report.direct = await checkRuntime(await createPwshEngine());
+    worker = await createPwshWorkerEngine({
+      frameworkUrl: new URL("../../dist/framework/", import.meta.url),
+    });
+    report.worker = await checkRuntime(worker);
+    report.recovery = await checkWorker(worker);
+    const expected = await (await fetch("./expected.json")).json();
+    if (JSON.stringify(report) !== JSON.stringify(expected)) {
+      throw new Error("Compare the report above with test/browser/expected.json");
+    }
+    result.textContent = JSON.stringify(report, null, 2);
+    result.dataset.status = "passed";
+    document.title = "PASS — " + document.title;
+  } catch (error) {
+    document.title = "FAIL — " + document.title;
+    result.textContent = JSON.stringify(report, null, 2) + "\n" + (error?.stack ?? error);
+    result.dataset.status = "failed";
+  } finally {
+    worker?.terminate();
+  }
+</script>

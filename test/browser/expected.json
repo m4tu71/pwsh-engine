@@ -1,0 +1,170 @@
+{
+  "direct": {
+    "output": {
+      "output": "ready\n42\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "retained": {
+      "output": "42\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "registration": {
+      "output": "Invoke-RestMethod Microsoft.PowerShell.Utility ExtraCmdlets.InvokeRestMethodCommand\nInvoke-WebRequest Microsoft.PowerShell.Utility ExtraCmdlets.InvokeWebRequestCommand\nCompress-Archive Microsoft.PowerShell.Archive ExtraCmdlets.CompressArchiveCommand\nExpand-Archive Microsoft.PowerShell.Archive ExtraCmdlets.ExpandArchiveCommand\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "error": {
+      "output": "",
+      "errors": "baseline-error\nAt line:2 char:3\n+   throw 'baseline-error'\n+   ~~~~~~~~~~~~~~~~~~~~~~\n",
+      "warnings": "",
+      "hadErrors": true,
+      "errorDetails": [
+        {
+          "message": "baseline-error",
+          "category": "OperationStopped",
+          "fullyQualifiedErrorId": "baseline-error",
+          "exceptionType": "System.Management.Automation.RuntimeException",
+          "reason": "RuntimeException",
+          "targetName": "baseline-error",
+          "targetType": "String",
+          "positionMessage": "At line:2 char:3\n+   throw 'baseline-error'\n+   ~~~~~~~~~~~~~~~~~~~~~~",
+          "scriptStackTrace": "at <ScriptBlock>, <No file>: line 2",
+          "line": 2,
+          "column": 3
+        }
+      ]
+    },
+    "reset": {
+      "output": "True\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "registrationAfterReset": {
+      "output": "Invoke-RestMethod Microsoft.PowerShell.Utility ExtraCmdlets.InvokeRestMethodCommand\nInvoke-WebRequest Microsoft.PowerShell.Utility ExtraCmdlets.InvokeWebRequestCommand\nCompress-Archive Microsoft.PowerShell.Archive ExtraCmdlets.CompressArchiveCommand\nExpand-Archive Microsoft.PowerShell.Archive ExtraCmdlets.ExpandArchiveCommand\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "redirection": {
+      "output": "redirected\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "csv": {
+      "output": "one,two\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    }
+  },
+  "worker": {
+    "output": {
+      "output": "ready\n42\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "retained": {
+      "output": "42\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "registration": {
+      "output": "Invoke-RestMethod Microsoft.PowerShell.Utility ExtraCmdlets.InvokeRestMethodCommand\nInvoke-WebRequest Microsoft.PowerShell.Utility ExtraCmdlets.InvokeWebRequestCommand\nCompress-Archive Microsoft.PowerShell.Archive ExtraCmdlets.CompressArchiveCommand\nExpand-Archive Microsoft.PowerShell.Archive ExtraCmdlets.ExpandArchiveCommand\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "error": {
+      "output": "",
+      "errors": "baseline-error\nAt line:2 char:3\n+   throw 'baseline-error'\n+   ~~~~~~~~~~~~~~~~~~~~~~\n",
+      "warnings": "",
+      "hadErrors": true,
+      "errorDetails": [
+        {
+          "message": "baseline-error",
+          "category": "OperationStopped",
+          "fullyQualifiedErrorId": "baseline-error",
+          "exceptionType": "System.Management.Automation.RuntimeException",
+          "reason": "RuntimeException",
+          "targetName": "baseline-error",
+          "targetType": "String",
+          "positionMessage": "At line:2 char:3\n+   throw 'baseline-error'\n+   ~~~~~~~~~~~~~~~~~~~~~~",
+          "scriptStackTrace": "at <ScriptBlock>, <No file>: line 2",
+          "line": 2,
+          "column": 3
+        }
+      ]
+    },
+    "reset": {
+      "output": "True\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "registrationAfterReset": {
+      "output": "Invoke-RestMethod Microsoft.PowerShell.Utility ExtraCmdlets.InvokeRestMethodCommand\nInvoke-WebRequest Microsoft.PowerShell.Utility ExtraCmdlets.InvokeWebRequestCommand\nCompress-Archive Microsoft.PowerShell.Archive ExtraCmdlets.CompressArchiveCommand\nExpand-Archive Microsoft.PowerShell.Archive ExtraCmdlets.ExpandArchiveCommand\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "redirection": {
+      "output": "redirected\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    },
+    "csv": {
+      "output": "one,two\n",
+      "errors": "",
+      "warnings": "",
+      "hadErrors": false,
+      "errorDetails": []
+    }
+  },
+  "recovery": {
+    "queuedAbort": {
+      "before": "42",
+      "error": "AbortError",
+      "after": "42"
+    },
+    "activeAbort": {
+      "before": "42",
+      "error": "AbortError",
+      "queuedError": "PwshWorkerTerminatedError",
+      "afterRestart": "absent"
+    },
+    "timeout": {
+      "before": "42",
+      "error": "PwshWorkerTimeoutError",
+      "queuedError": "PwshWorkerTerminatedError",
+      "afterRestart": "absent"
+    },
+    "crash": {
+      "before": "42",
+      "error": "PwshEngineCrashError",
+      "queuedAfterRecovery": "absent"
+    }
+  }
+}
