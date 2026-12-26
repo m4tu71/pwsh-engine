@@ -10,7 +10,8 @@ pwsh-engineは、本物のPowerShell 7.6エンジン
 ## そのままでは動かない理由
 
 PowerShell SDKはデスクトップ／サーバーのランタイムを前提にしている。
-`engine/Program.cs` と `engine/PwshEngine.csproj` にある回避策を、
+`engine/WasmBootstrap.cs`、`engine/PowerShellBootstrap.cs`、
+`engine/RunspaceSession.cs` と `engine/PwshEngine.csproj` にある回避策を、
 当たった順に挙げる。
 
 1. SDKの `contentFiles`（参照アセンブリ）が型を重複させ、
