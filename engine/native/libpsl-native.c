@@ -194,7 +194,7 @@ const char *GetGrGid(int id) {
     return NULL;
 }
 
-// Syslog provider entry points. Logging is disabled in Program.cs;
+// Syslog provider entry points. Logging is disabled in WasmBootstrap.cs;
 // these exist so the P/Invoke table links.
 void Native_OpenLog(const char *ident, int option, int facility) {
     (void)ident;
