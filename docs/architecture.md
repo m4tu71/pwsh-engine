@@ -85,10 +85,11 @@ hosting. It blocks whichever thread calls `execute()`.
   providers, in-memory file system, script modules loaded from the
   file system (`Import-Module`).
 - `Compress-Archive` / `Expand-Archive` are implemented in the
-  engine (`engine/ExtraCmdlets.cs`) on `System.IO.Compression`,
+  engine (`engine/ArchiveCmdlets.cs`) on `System.IO.Compression`,
   since Microsoft.PowerShell.Archive is a script module in the pwsh
   distribution, not part of the SDK.
-- `Invoke-RestMethod` / `Invoke-WebRequest` are engine replacements.
+- `Invoke-RestMethod` / `Invoke-WebRequest` are replaced by
+  `engine/WebCmdlets.cs`.
   The SDK versions configure an `HttpClient` with options that throw
   `PlatformNotSupportedException` in browser-wasm. The replacements
   call a synchronous XMLHttpRequest through the JS layer
