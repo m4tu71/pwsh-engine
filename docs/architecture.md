@@ -92,11 +92,20 @@ hosting. It blocks whichever thread calls `execute()`.
   `engine/WebCmdlets.cs`.
   The SDK versions configure an `HttpClient` with options that throw
   `PlatformNotSupportedException` in browser-wasm. The replacements
-  call a synchronous XMLHttpRequest through the JS layer
-  (`globalThis.__pwshHttpSync`, installed by `src/runtime.ts`), which is
-  allowed in Web Workers and subject to CORS. JSON and XML responses
-  are parsed into objects. Hosts without XMLHttpRequest can install
-  their own bridge before creating the engine.
+  call synchronous XMLHttpRequest via `globalThis.__pwshHttpSync`.
+  Synchronous XHR is allowed in
+  Web Workers and subject to CORS. JSON and XML responses are parsed
+  into objects. The default bridge re-encodes `responseText` as UTF-8,
+  so arbitrary binary responses may change.
+
+  Before each `dotnet.create()`, `src/runtime.ts` calls
+  `installHttpSync()` from `src/web.ts`. It keeps any existing function.
+  Hosts can set a synchronous JSON-string-to-JSON-string function before
+  engine creation in the same global scope. A page override does not
+  cross into a Worker. Use a custom Worker entry for that scope.
+  Reset only disposes the runspace. Direct execution has no teardown
+  hook to remove the global, even if startup fails. Terminating a Worker
+  discards its global scope and restarting runs installation again.
 - Not supported: external processes, threading/jobs, remoting, and
   OS-specific operations. Those cmdlets are registered but fail at
   runtime (`Get-Process`, `Start-Job`, ...). Modules outside the SDK

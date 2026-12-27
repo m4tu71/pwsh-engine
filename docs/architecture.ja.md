@@ -93,11 +93,20 @@ Abortは、その操作をキューから取り除くだけ。
 - `Invoke-RestMethod` / `Invoke-WebRequest` は
   `engine/WebCmdlets.cs` で置き換える。
   SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
-  オプションで `HttpClient` を構成する。置き換え版はJSレイヤー経由で
-  同期XMLHttpRequestを呼ぶ（`globalThis.__pwshHttpSync`、
-  `src/runtime.ts` が設置）。Web Worker内で許可され、CORS制約を受ける。
-  JSONとXMLのレスポンスはオブジェクト化される。XMLHttpRequestが
-  無いホストは、エンジン作成前に独自ブリッジを設置できる。
+  オプションで `HttpClient` を構成する。置き換え版は
+  `globalThis.__pwshHttpSync` から同期 XMLHttpRequest を呼ぶ。
+  Web Worker 内で許可され、CORS 制約を受ける。JSON と XML の応答は
+  オブジェクト化される。既定の実装は `responseText` を UTF-8 に
+  再符号化するため、任意のバイナリ応答をそのまま保持できるとは限らない。
+
+  `src/runtime.ts` は `dotnet.create()` の直前に毎回 `src/web.ts` の
+  `installHttpSync()` を呼び、既存の関数があれば維持する。ホストは
+  エンジン作成前に同じグローバルスコープで、JSON 文字列を受け取り
+  JSON 文字列を同期的に返す関数を設定できる。ページ側の設定は Worker に
+  引き継がれないため、Worker 側では独自のエントリで設定する。
+  リセットは Runspace のみを破棄する。直接実行では初期化失敗時も含め、
+  グローバルの関数を解除する処理はない。Worker 終了時にはスコープごと
+  破棄され、再起動時には改めて登録処理が走る。
 - 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
   OS依存操作。これらのコマンドレットは登録されているが実行時に
   失敗する（`Get-Process`、`Start-Job` 等）。SDKアセンブリ外の

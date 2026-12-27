@@ -21,6 +21,29 @@ async function rejection(operation, expected) {
   throw new Error(`Expected ${expected}, operation succeeded`);
 }
 
+async function checkHttp(engine) {
+  const uri = new URL("./http.json", import.meta.url);
+  await output(engine.execute(`(Invoke-RestMethod '${uri}').message`), "hello");
+}
+
+async function checkHostHttp() {
+  const engine = await createPwshWorkerEngine({
+    workerUrl: new URL("./http-host.mjs", import.meta.url),
+  });
+  try {
+    await output(engine.execute(`
+      Invoke-WebRequest https://fixture.invalid/bytes -Method Post -Body abc -ContentType text/plain -TimeoutSec 2 -OutFile /work/http.bin
+      (Get-Content /work/http.bin -AsByteStream -Raw) -join ','
+    `), "0,255,128");
+    const result = await engine.execute("Invoke-RestMethod https://fixture.invalid/error");
+    if (!result.hadErrors || result.crashed || !result.errors.includes("Network request failed: fixture offline")) {
+      throw new Error(`Expected a network error, got ${JSON.stringify(result)}`);
+    }
+  } finally {
+    engine.terminate();
+  }
+}
+
 async function checkQueuedAbort(engine) {
   const controller = new AbortController();
   // Both calls run in the same task, before the first reply can be delivered.
@@ -47,6 +70,7 @@ async function checkTermination(engine, timeout) {
   if (!engine.terminated) throw new Error(`${error} did not terminate the worker`);
   await engine.restart();
   const afterRestart = await output(engine.execute(read), "absent");
+  await checkHttp(engine);
   return { before, error, queuedError, afterRestart };
 }
 
@@ -67,6 +91,8 @@ async function checkCrash() {
 }
 
 export async function checkWorker(engine) {
+  await checkHttp(engine);
+  await checkHostHttp();
   return {
     queuedAbort: await checkQueuedAbort(engine),
     activeAbort: await checkTermination(engine, false),

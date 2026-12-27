@@ -86,6 +86,7 @@ npm run dev   # http://localhost:8080/examples/basic/
 - `engine/` — C# エンジン（browser-wasm + PowerShell SDK）
 - `src/core.ts` — 公開型と直接実行用API
 - `src/runtime.ts` — 直接実行とWorkerで共通の.NET起動・実行処理
+- `src/web.ts` — Web コマンドレット用の同期 HTTP ブリッジ
 - `src/worker-client.ts` — 非同期Web Workerクライアント
 - `src/worker.ts` — Web Workerエントリ
 - `scripts/` — ビルドスクリプト
