@@ -87,10 +87,11 @@ Abortは、その操作をキューから取り除くだけ。
   組み込みエイリアスとprovider、メモリ内ファイルシステム、
   ファイルシステムから読み込むスクリプトモジュール（`Import-Module`）。
 - `Compress-Archive` / `Expand-Archive` はエンジン側
-  （`engine/ExtraCmdlets.cs`）で `System.IO.Compression` の上に
+  （`engine/ArchiveCmdlets.cs`）で `System.IO.Compression` の上に
   実装している。Microsoft.PowerShell.Archiveはpwsh配布物の
   スクリプトモジュールで、SDKには含まれないため。
-- `Invoke-RestMethod` / `Invoke-WebRequest` はエンジン側の置き換え。
+- `Invoke-RestMethod` / `Invoke-WebRequest` は
+  `engine/WebCmdlets.cs` で置き換える。
   SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
   オプションで `HttpClient` を構成する。置き換え版はJSレイヤー経由で
   同期XMLHttpRequestを呼ぶ（`globalThis.__pwshHttpSync`、

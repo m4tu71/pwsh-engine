@@ -16,6 +16,7 @@ Run in PowerShell 7.4+ (native redirection preserves JSON bytes).
 npm ci
 npm run build
 npm test
+node test/compatibility-cmdlets.mjs
 New-Item -ItemType Directory -Force _diag
 npm pack --dry-run --json > _diag/pack.json
 npm run probe:support -- --write
@@ -32,6 +33,10 @@ under test/baseline preserve this run independently of future table updates.
 Only measurement date and elapsed milliseconds are omitted from probe data.
 The existing generator limits output to 500 characters. Compare the browser
 report separately below.
+
+The separate Web and Archive check was added after the original measurement.
+It runs the built engine with a fixed HTTP response and compares the file
+contents after a ZIP round trip.
 
 ## Node and distribution
 
