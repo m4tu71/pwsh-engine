@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <!-- Keep the variant-specific intermediate path out of the DLL's debug directory. -->
+    <PathMap Condition="'$(ArtifactsPath)' != ''">$(ArtifactsPath)=/_/artifacts</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management.Automation" Version="7.6.11" PrivateAssets="all" />
+    <InternalsVisibleTo Include="PwshEngine" />
+    <InternalsVisibleTo Include="Registration" />
+  </ItemGroup>
+</Project>

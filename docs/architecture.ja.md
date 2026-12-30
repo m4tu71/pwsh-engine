@@ -10,8 +10,8 @@ pwsh-engineは、本物のPowerShell 7.6エンジン
 ## そのままでは動かない理由
 
 PowerShell SDKはデスクトップ／サーバーのランタイムを前提にしている。
-`engine/WasmBootstrap.cs`、`engine/PowerShellBootstrap.cs`、
-`engine/RunspaceSession.cs` と `engine/PwshEngine.csproj` にある回避策を、
+`engine/Host/WasmBootstrap.cs`、`engine/Host/PowerShellBootstrap.cs`、
+`engine/Host/RunspaceSession.cs` と `engine/PwshEngine.csproj` にある回避策を、
 当たった順に挙げる。
 
 1. SDKの `contentFiles`（参照アセンブリ）が型を重複させ、
@@ -77,6 +77,28 @@ Abortは、その操作をキューから取り除くだけ。
 低レベルな `createPwshEngine()` APIは独自ホスティング用に残してある。
 `execute()` を呼んだスレッドをブロックする。
 
+## Archive の同梱切り替え
+
+ブラウザの起動アセンブリ（`PwshEngine`）は JS エクスポート、Web、機能選択を担当し、
+Runspace の初期化と実行を `PwshEngine.Host` に委ねる。`PwshEngine.Archive` は
+Host の登録 API に依存する。Host はどちらの機能の実装も参照しない。
+
+内部検証では、同じ作業ツリーで次の順に実行する（POSIX シェルの場合）。
+ビルドごとに `dist/framework` が置き換わるので、切り替え前にブラウザで確認する。
+
+1. `IncludeArchive=false npm run build` と `npm run dev` を実行し、
+   `/test/browser/features.html?defaults=Web` を開く。開発者ツールのネットワーク欄で
+   `PwshEngine.Archive.wasm` の要求がないことを確認する。
+2. `npm run build` で既定構成に戻す。同じページを
+   `?defaults=Web&defaults=Archive` で開いて ZIP の圧縮・展開を確認し、
+   `?feature=Web` で同梱したまま登録だけを無効にする。
+3. `node test/archive-build.mjs` で `engine/obj/{with-archive,without-archive}`
+   内の変換前の Host DLL の SHA-256 を比較し、起動アセンブリの参照と
+   `engine/publish` 内の配布用 Webcil を確認する。ローダーと起動アセンブリは構成により異なる。
+
+`IncludeArchive` がプロジェクト参照と起動コードの `INCLUDE_ARCHIVE` を制御する。
+Host では中間出力先を共通のデバッグ用パスに対応付け、DLL 内の PDB 参照を揃えている。
+
 ## コマンドレットの登録
 
 `engine/Program.cs` の `Bundled` に同梱する機能の登録処理と JS の依存先を定義する。
@@ -113,7 +135,7 @@ Worker のクライアントは再起動用に最初の指定を保持する。�
   組み込みエイリアスとprovider、メモリ内ファイルシステム、
   ファイルシステムから読み込むスクリプトモジュール（`Import-Module`）。
 - `Compress-Archive` / `Expand-Archive` はエンジン側
-  （`engine/ArchiveCmdlets.cs`）で `System.IO.Compression` の上に
+  （`engine/Archive/ArchiveCmdlets.cs`）で `System.IO.Compression` の上に
   実装している。Microsoft.PowerShell.Archiveはpwsh配布物の
   スクリプトモジュールで、SDKには含まれないため。
 - `Invoke-RestMethod` / `Invoke-WebRequest` は

@@ -4,9 +4,9 @@ using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Reflection;
 
-internal sealed record CmdletFeature(string Id, Action<CmdletRegistration> Register);
+public sealed record CmdletFeature(string Id, Action<CmdletRegistration> Register);
 
-internal sealed class CmdletRegistration(InitialSessionState state, string featureId)
+public sealed class CmdletRegistration(InitialSessionState state, string featureId)
 {
     internal static void Apply(InitialSessionState state, CmdletFeature[] features)
     {
@@ -20,14 +20,14 @@ internal sealed class CmdletRegistration(InitialSessionState state, string featu
         }
     }
 
-    internal void Add(string name, Type type, string module)
+    public void Add(string name, Type type, string module)
     {
         if (state.Commands[name].Count != 0)
             throw new InvalidOperationException($"{featureId}: command '{name}' already exists.");
         state.Commands.Add(CreateEntry(name, type, module));
     }
 
-    internal void Replace(string name, Type expected, Type replacement, string module)
+    public void Replace(string name, Type expected, Type replacement, string module)
     {
         var matches = state.Commands[name];
         var current = matches.Count == 1 ? matches[0] as SessionStateCmdletEntry : null;

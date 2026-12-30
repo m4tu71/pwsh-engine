@@ -10,8 +10,8 @@ runs in the visitor's own browser.
 ## Why it does not work out of the box
 
 The PowerShell SDK assumes a desktop/server runtime. The workarounds in
-`engine/WasmBootstrap.cs`, `engine/PowerShellBootstrap.cs`,
-`engine/RunspaceSession.cs` and `engine/PwshEngine.csproj`, in the order they
+`engine/Host/WasmBootstrap.cs`, `engine/Host/PowerShellBootstrap.cs`,
+`engine/Host/RunspaceSession.cs` and `engine/PwshEngine.csproj`, in the order they
 were hit:
 
 1. The SDK's `contentFiles` (reference assemblies) duplicate types and
@@ -75,6 +75,31 @@ removes that operation from the queue.
 The direct `createPwshEngine()` API remains available for custom
 hosting. It blocks whichever thread calls `execute()`.
 
+## Archive packaging
+
+The browser entry assembly (`PwshEngine`) owns JS exports, Web and feature
+selection. It references `PwshEngine.Host` for runspace setup and execution.
+`PwshEngine.Archive` depends on the host registration contract. The host has
+no reference to either feature implementation.
+
+For internal verification, run these commands from one checkout (POSIX shell).
+Each build replaces `dist/framework`. Check the browser before switching builds.
+
+1. Run `IncludeArchive=false npm run build` and `npm run dev`. Open
+   `/test/browser/features.html?defaults=Web`. Check that the Network panel
+   shows no request for `PwshEngine.Archive.wasm`.
+2. Restore the default with `npm run build`. Open the same page with
+   `?defaults=Web&defaults=Archive` to test a ZIP round trip, then
+   `?feature=Web` to disable registration while keeping the assembly.
+3. Run `node test/archive-build.mjs`. It compares SHA-256 of the original
+   Host DLLs under `engine/obj/{with-archive,without-archive}` and checks
+   entry assembly references and published Webcil assets under
+   `engine/publish`. The loader and entry assembly vary by design.
+
+`IncludeArchive` controls both the project reference and the
+`INCLUDE_ARCHIVE` startup code. The Host project maps the intermediate
+directory to a common debug path so its PDB reference stays identical.
+
 ## Cmdlet registration
 
 `Bundled` in `engine/Program.cs` lists the available registrations and their
@@ -113,7 +138,7 @@ selected IDs and sets `#result[data-status="passed"]`.
   providers, in-memory file system, script modules loaded from the
   file system (`Import-Module`).
 - `Compress-Archive` / `Expand-Archive` are implemented in the
-  engine (`engine/ArchiveCmdlets.cs`) on `System.IO.Compression`,
+  engine (`engine/Archive/ArchiveCmdlets.cs`) on `System.IO.Compression`,
   since Microsoft.PowerShell.Archive is a script module in the pwsh
   distribution, not part of the SDK.
 - `Invoke-RestMethod` / `Invoke-WebRequest` are replaced by

@@ -19,7 +19,9 @@ public partial class PwshEngine
     // Only startup knows which cmdlets ship and which JS services they need.
     private static readonly (CmdletFeature Feature, string? Service)[] Bundled =
     [
+#if INCLUDE_ARCHIVE
         (ExtraCmdlets.ArchiveCmdlets.Feature, null),
+#endif
         (ExtraCmdlets.WebCmdlets.Feature, "httpSync"),
     ];
 

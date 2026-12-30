@@ -8,9 +8,9 @@ using System.Management.Automation;
 namespace ExtraCmdlets
 {
     // Microsoft.PowerShell.Archive ships as a script module outside the SDK.
-    internal static class ArchiveCmdlets
+    public static class ArchiveCmdlets
     {
-        internal static readonly CmdletFeature Feature = new("Archive", commands =>
+        public static readonly CmdletFeature Feature = new("Archive", commands =>
         {
             const string module = "Microsoft.PowerShell.Archive";
             commands.Add("Compress-Archive", typeof(CompressArchiveCommand), module);

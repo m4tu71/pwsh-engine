@@ -1,8 +1,8 @@
 node_modules/
 dist/
 _site/
-engine/bin/
-engine/obj/
+engine/**/bin/
+engine/**/obj/
 engine/publish/
 test/registration/bin/
 test/registration/obj/

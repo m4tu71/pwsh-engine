@@ -7,7 +7,10 @@
   import { createPwshEngine, createPwshWorkerEngine } from "../../dist/index.js";
 
   // Use a fresh page per selection to isolate the Wasm runtime and global bridge.
-  const enabled = new URLSearchParams(location.search).getAll("feature");
+  const query = new URLSearchParams(location.search);
+  // "defaults" describes the expected bundle without overriding startup.
+  const defaults = query.has("defaults");
+  const enabled = query.getAll(defaults ? "defaults" : "feature");
   const web = enabled.includes("Web");
   const archive = enabled.includes("Archive");
   const result = document.querySelector("#result");
@@ -30,6 +33,17 @@
     if (registration.hadErrors || registration.output.trim() !== expected) {
       throw new Error(JSON.stringify(registration));
     }
+    if (archive) {
+      const roundTrip = await engine.execute(`
+        Set-Content /work/input.txt 'archive-ok'
+        Compress-Archive /work/input.txt /work/check.zip -Force
+        Expand-Archive /work/check.zip /work/extracted -Force
+        Get-Content /work/extracted/input.txt
+      `);
+      if (roundTrip.hadErrors || roundTrip.output.trim() !== "archive-ok") {
+        throw new Error(JSON.stringify(roundTrip));
+      }
+    }
     if (web) {
       const uri = new URL("./http.json", location.href);
       const response = await engine.execute(`(Invoke-RestMethod '${uri}').message`);
@@ -41,7 +55,7 @@
 
   let worker;
   try {
-    startup.enabled = enabled;
+    startup.enabled = defaults ? null : enabled;
     worker = await createPwshWorkerEngine();
     const direct = await createPwshEngine();
     startup.enabled = null;
