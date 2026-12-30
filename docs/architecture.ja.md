@@ -112,9 +112,25 @@ Abortは、その操作をキューから取り除くだけ。
   SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
   オプションで `HttpClient` を構成する。置き換え版は
   `globalThis.__pwshHttpSync` から同期 XMLHttpRequest を呼ぶ。
-  Web Worker 内で許可され、CORS 制約を受ける。JSON と XML の応答は
-  オブジェクト化される。既定の実装は `responseText` を UTF-8 に
-  再符号化するため、任意のバイナリ応答をそのまま保持できるとは限らない。
+  ブラウザのリクエストは CORS 制約を受ける。Worker の既定のブリッジは
+  `arraybuffer` で応答を受け取り、バイト列をそのまま Base64 に変換する。
+  どちらのコマンドレットも `-OutFile` で ZIP や画像などのバイト列を
+  そのまま保存できる。テキストの文字コードは UTF-8 または UTF-16 の BOM、
+  HTTP の `charset`（Shift_JIS など）、XML メディア型の場合は XML 宣言の
+  順に判定し、既定値は UTF-8 とする。文字コードの変換や BOM の除去が
+  必要な場合、ブリッジは任意の文字列フィールド `decodedText` も返す。
+  両コマンドレットはこの文字列をテキストの表示や JSON・XML の解析に使う。
+  `bodyBase64` だけを返すホスト独自のブリッジは従来どおり UTF-8 として扱う。
+  `-OutFile -PassThru` でも保存内容と `RawContentLength` には BOM を含める。
+
+  メインスレッドの同期 XHR では `responseType` を設定できない。
+  直接実行（`createPwshEngine()`）の既定のブリッジは `responseText` を
+  UTF-8 に再符号化し、応答 JSON に `textOnly: true` を付ける。
+  リクエスト自体は実行されるが、どちらのコマンドレットもテキストを含む
+  すべての応答で `-OutFile` によるファイル作成・上書きの前にエラーを返す。
+  保存には Worker か、元のバイト列を `bodyBase64` で返すホスト独自の
+  ブリッジを使う。このフラグは省略可能で、既存のホストがフラグを付けずに
+  返す応答は従来どおりバイト列として扱う。
 
   `src/runtime.ts` は `dotnet.create()` の直前に毎回 `src/web.ts` の
   `installHttpSync()` を呼び、既存の関数があれば維持する。ホストは

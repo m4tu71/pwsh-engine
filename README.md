@@ -63,6 +63,9 @@ await engine.reset();
   `Invoke-WebRequest` are engine replacements backed by a synchronous
   XMLHttpRequest, so they work subject to CORS; the SDK versions
   throw `PlatformNotSupportedException` in browser-wasm.
+  Use `createPwshWorkerEngine()` for `-OutFile` to preserve response bytes.
+  The default bridge on the main thread supports text, JSON and XML but
+  rejects `-OutFile` before writing.
 - Not supported: external processes, threading/jobs, remoting, and
   OS-specific operations (the cmdlets are registered but fail at
   runtime).

@@ -35,6 +35,9 @@ namespace ExtraCmdlets
         public int Status;
         public string StatusText = "";
         public Dictionary<string, string> Headers = new();
+        internal bool TextOnly;
+        internal string? DecodedText;
+        internal string Content => DecodedText ?? Encoding.UTF8.GetString(Body);
         public byte[] Body = Array.Empty<byte>();
     }
 
@@ -88,6 +91,10 @@ namespace ExtraCmdlets
 
             var result = new HttpResult
             {
+                DecodedText = root.TryGetProperty("decodedText", out var text) &&
+                              text.ValueKind == JsonValueKind.String ? text.GetString() : null,
+                TextOnly = root.TryGetProperty("textOnly", out var textOnly) &&
+                           textOnly.ValueKind == JsonValueKind.True,
                 Status = root.GetProperty("status").GetInt32(),
                 StatusText = root.TryGetProperty("statusText", out var st)
                     ? st.GetString() ?? "" : "",
@@ -136,7 +143,7 @@ namespace ExtraCmdlets
 
         public static object? ParseContent(HttpResult result)
         {
-            var text = Encoding.UTF8.GetString(result.Body);
+            var text = result.Content;
             var contentType = "";
             foreach (var kv in result.Headers)
             {
@@ -282,6 +289,11 @@ namespace ExtraCmdlets
             {
                 return false;
             }
+            if (result.TextOnly)
+            {
+                throw new InvalidOperationException(
+                    "Synchronous XHR on the main thread cannot preserve response bytes. Use a Worker for -OutFile.");
+            }
             var path = SessionState.Path.GetUnresolvedProviderPathFromPSPath(OutFile);
             File.WriteAllBytes(path, result.Body);
             return !PassThru;
@@ -314,7 +326,7 @@ namespace ExtraCmdlets
             {
                 return;
             }
-            var content = Encoding.UTF8.GetString(result.Body);
+            var content = result.Content;
             var headers = new Hashtable();
             foreach (var kv in result.Headers)
             {

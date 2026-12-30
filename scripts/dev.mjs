@@ -16,6 +16,8 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".wasm": "application/wasm",
   ".map": "application/json; charset=utf-8",
+  ".sjis": "text/plain; charset=Shift_JIS",
+  ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/plain; charset=utf-8",
 };

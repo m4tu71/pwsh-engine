@@ -110,10 +110,25 @@ and registration errors without making network requests.
   The SDK versions configure an `HttpClient` with options that throw
   `PlatformNotSupportedException` in browser-wasm. The replacements
   call synchronous XMLHttpRequest via `globalThis.__pwshHttpSync`.
-  Synchronous XHR is allowed in
-  Web Workers and subject to CORS. JSON and XML responses are parsed
-  into objects. The default bridge re-encodes `responseText` as UTF-8,
-  so arbitrary binary responses may change.
+  Browser requests are subject to CORS. In a Worker, the default bridge
+  requests an `arraybuffer` and Base64-encodes the response bytes directly.
+  Both cmdlets write those bytes with `-OutFile`, including ZIPs and images.
+  For text, the Worker checks the UTF-8 or UTF-16 BOM first, then the
+  HTTP `charset` (including Shift_JIS), then the XML encoding declaration
+  for XML media types. The fallback is UTF-8. When decoding requires a
+  different encoding or BOM removal, the bridge also returns an optional
+  `decodedText` string. Both cmdlets use it for text and JSON/XML parsing.
+  Host bridges that only return `bodyBase64` keep their existing UTF-8
+  behavior. With `-OutFile -PassThru`, the saved bytes and
+  `RawContentLength` still include any BOM.
+
+  On the main thread, synchronous XHR forbids setting `responseType`.
+  With direct execution (`createPwshEngine()`), the default bridge encodes
+  `responseText` as UTF-8 and marks the JSON response with `textOnly: true`.
+  The request still runs, but both cmdlets reject `-OutFile` before creating
+  or overwriting a file, even for text. Use a Worker or a host bridge that
+  supplies the original bytes in `bodyBase64`. The flag is optional and
+  existing host responses without it retain byte semantics.
 
   Before each `dotnet.create()`, `src/runtime.ts` calls
   `installHttpSync()` from `src/web.ts`. It keeps any existing function.

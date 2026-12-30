@@ -9,8 +9,10 @@
   try {
     const { createPwshEngine, createPwshWorkerEngine } = await import("../../dist/index.js");
     const { checkRuntime } = await import("./runtime.mjs");
-    const { checkWorker } = await import("./worker.mjs");
-    report.direct = await checkRuntime(await createPwshEngine());
+    const { checkWorker, checkHttp } = await import("./worker.mjs");
+    const direct = await createPwshEngine();
+    report.direct = await checkRuntime(direct);
+    await checkHttp(direct, true);
     worker = await createPwshWorkerEngine({
       frameworkUrl: new URL("../../dist/framework/", import.meta.url),
     });

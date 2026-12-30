@@ -21,9 +21,58 @@ async function rejection(operation, expected) {
   throw new Error(`Expected ${expected}, operation succeeded`);
 }
 
-async function checkHttp(engine) {
+async function checkEncodedResponses(engine, direct) {
+  for (const [file, text, property, parsed] of [
+    ["hello.sjis", "日本語", "", "日本語"],
+    ["utf16.xml", "<root><message>猫</message></root>", ".root.message", "猫"],
+    ["bom.json", '{"message":"猫"}', ".message", "猫"],
+  ]) {
+    const uri = new URL(file, import.meta.url);
+    await output(engine.execute(`(Invoke-RestMethod '${uri}')${property}`), parsed);
+    if (direct) {
+      await output(engine.execute(`(Invoke-WebRequest '${uri}').Content`), text);
+      continue;
+    }
+
+    // PassThru must expose decoded text and save the original bytes
+    // (including any BOM) from the same response.
+    const bytes = new Uint8Array(await (await fetch(uri)).arrayBuffer());
+    await output(engine.execute(`
+      $response = Invoke-WebRequest '${uri}' -OutFile /work/${file} -PassThru
+      $response.Content
+      $response.RawContent
+      $response.RawContentLength
+      (Get-Content /work/${file} -AsByteStream -Raw) -join ','
+    `), [text, text, bytes.length, bytes.join(",")].join("\n"));
+  }
+}
+
+export async function checkHttp(engine, direct = false) {
   const uri = new URL("./http.json", import.meta.url);
   await output(engine.execute(`(Invoke-RestMethod '${uri}').message`), "hello");
+  const xml = new URL("./http.xml", import.meta.url);
+  await output(engine.execute(`(Invoke-RestMethod '${xml}').root.message`), "猫");
+  await output(engine.execute(`(Invoke-WebRequest '${xml}').Content.Trim()`),
+    "<root><message>猫</message></root>");
+
+  await checkEncodedResponses(engine, direct);
+
+  const binary = new URL("./fixture.bin", import.meta.url);
+  const save = `Invoke-WebRequest '${binary}' -OutFile /work/fixture.bin`;
+  if (direct) {
+    const result = await engine.execute(save);
+    if (!result.hadErrors || result.crashed || !result.errors.includes("Use a Worker for -OutFile")) {
+      throw new Error(`Expected a main-thread download error, got ${JSON.stringify(result)}`);
+    }
+    await output(engine.execute("Test-Path /work/fixture.bin"), "False");
+  } else {
+    await output(engine.execute(`
+      ${save}
+      $bytes = Get-Content /work/fixture.bin -AsByteStream -Raw
+      $bytes.Length
+      $bytes -join ','
+    `), "3\n0,255,128");
+  }
 }
 
 async function checkHostHttp() {

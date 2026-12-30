@@ -60,6 +60,9 @@ await engine.reset();
   `Invoke-WebRequest` は同期XMLHttpRequestを使うエンジン側の
   置き換えで、CORSの範囲で動く。SDK版はbrowser-wasmで
   `PlatformNotSupportedException` になる。
+  応答をバイト単位で保持するには `createPwshWorkerEngine()` で
+  `-OutFile` を使う。メインスレッドの既定のブリッジではテキスト、
+  JSON、XML を読み取れるが、`-OutFile` は書き込み前にエラーになる。
 - 非対応: 外部プロセス、スレッド／ジョブ、リモーティング、
   OS依存操作（コマンドレットは登録されているが実行時に
   失敗する）。詳細は
