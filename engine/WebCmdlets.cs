@@ -3,9 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Management.Automation;
-using System.Management.Automation.Runspaces;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text;
 using System.Text.Json;
@@ -16,24 +14,14 @@ namespace ExtraCmdlets
     // browser-wasm. Replace them with commands that use the JS bridge.
     internal static class WebCmdlets
     {
-        internal static void Replace(InitialSessionState iss)
+        internal static readonly CmdletFeature Feature = new("Web", commands =>
         {
-            foreach (var (name, type) in new[]
-            {
-                ("Invoke-RestMethod", typeof(InvokeRestMethodCommand)),
-                ("Invoke-WebRequest", typeof(InvokeWebRequestCommand)),
-            })
-            {
-                foreach (var entry in iss.Commands[name].ToArray())
-                {
-                    if (entry is SessionStateCmdletEntry)
-                    {
-                        iss.Commands.Remove(name, entry);
-                    }
-                }
-                CmdletRegistration.Add(iss, name, type, "Microsoft.PowerShell.Utility");
-            }
-        }
+            const string module = "Microsoft.PowerShell.Utility";
+            commands.Replace("Invoke-RestMethod", typeof(Microsoft.PowerShell.Commands.InvokeRestMethodCommand),
+                typeof(InvokeRestMethodCommand), module);
+            commands.Replace("Invoke-WebRequest", typeof(Microsoft.PowerShell.Commands.InvokeWebRequestCommand),
+                typeof(InvokeWebRequestCommand), module);
+        });
     }
 
     internal static partial class HttpBridge

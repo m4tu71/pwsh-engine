@@ -4,6 +4,8 @@ _site/
 engine/bin/
 engine/obj/
 engine/publish/
+test/registration/bin/
+test/registration/obj/
 .DS_Store
 _diag/
 

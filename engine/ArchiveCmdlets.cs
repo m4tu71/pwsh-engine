@@ -4,19 +4,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Management.Automation;
-using System.Management.Automation.Runspaces;
 
 namespace ExtraCmdlets
 {
     // Microsoft.PowerShell.Archive ships as a script module outside the SDK.
     internal static class ArchiveCmdlets
     {
-        internal static void Add(InitialSessionState iss)
+        internal static readonly CmdletFeature Feature = new("Archive", commands =>
         {
             const string module = "Microsoft.PowerShell.Archive";
-            CmdletRegistration.Add(iss, "Compress-Archive", typeof(CompressArchiveCommand), module);
-            CmdletRegistration.Add(iss, "Expand-Archive", typeof(ExpandArchiveCommand), module);
-        }
+            commands.Add("Compress-Archive", typeof(CompressArchiveCommand), module);
+            commands.Add("Expand-Archive", typeof(ExpandArchiveCommand), module);
+        });
     }
 
     public enum ArchiveCompressionLevel

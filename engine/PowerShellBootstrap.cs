@@ -4,7 +4,7 @@ using System.Management.Automation.Runspaces;
 
 internal static class PowerShellBootstrap
 {
-    internal static InitialSessionState CreateSessionState()
+    internal static InitialSessionState CreateSessionState(params CmdletFeature[] features)
     {
         Environment.SetEnvironmentVariable("PSHOME", "/");
         var iss = InitialSessionState.Create();
@@ -12,8 +12,7 @@ internal static class PowerShellBootstrap
         WasmBootstrap.DisableMshLog();
         RegisterBuiltIns(iss);
         ImportSnapIns(iss);
-        ExtraCmdlets.ArchiveCmdlets.Add(iss);
-        ExtraCmdlets.WebCmdlets.Replace(iss);
+        CmdletRegistration.Apply(iss, features);
         return iss;
     }
 
@@ -91,19 +90,7 @@ internal static class PowerShellBootstrap
         {
             try
             {
-                var snapInType = typeof(PowerShell).Assembly.GetType(
-                    "System.Management.Automation.PSSnapInInfo");
-                var empty = new System.Collections.ObjectModel.Collection<string>();
-                var snapIn = Activator.CreateInstance(
-                    snapInType!,
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
-                    null,
-                    new object?[]
-                    {
-                        module, true, "/", assembly, module,
-                        new Version(7, 6), new Version(7, 6), empty, empty, null, null,
-                    },
-                    null);
+                var snapIn = CmdletRegistration.CreateSnapIn(module, assembly);
                 var args = new object?[] { snapIn, null };
                 import?.Invoke(iss, args);
             }

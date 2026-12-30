@@ -1,14 +1,14 @@
 using System.Management.Automation.Runspaces;
 
-internal static class RunspaceSession
+internal sealed class RunspaceSession(params CmdletFeature[] features)
 {
-    private static Runspace? _runspace;
+    private Runspace? _runspace;
 
-    internal static Runspace GetRunspace()
+    internal Runspace GetRunspace()
     {
         if (_runspace == null)
         {
-            var iss = PowerShellBootstrap.CreateSessionState();
+            var iss = PowerShellBootstrap.CreateSessionState(features);
             _runspace = RunspaceFactory.CreateRunspace(iss);
             // Browser-wasm is single-threaded; pipelines must run on the
             // current thread instead of spawning a worker thread.
@@ -24,7 +24,7 @@ internal static class RunspaceSession
         return _runspace;
     }
 
-    internal static void Reset()
+    internal void Reset()
     {
         _runspace?.Dispose();
         _runspace = null;

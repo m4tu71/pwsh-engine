@@ -14,6 +14,8 @@ while (true)
 
 public partial class PwshEngine
 {
+    private static readonly RunspaceSession Session = new(
+        ExtraCmdlets.ArchiveCmdlets.Feature, ExtraCmdlets.WebCmdlets.Feature);
     private static bool _started;
 
     internal static void MarkStarted() => _started = true;
@@ -22,7 +24,7 @@ public partial class PwshEngine
     internal static bool IsStarted() => _started;
 
     [JSExport]
-    internal static string Execute(string code) => ScriptExecutor.Execute(code);
+    internal static string Execute(string code) => ScriptExecutor.Execute(Session, code);
 
     [JSExport]
     internal static string Initialize()
@@ -36,5 +38,5 @@ public partial class PwshEngine
     internal const string EngineVersion = "0.1.4";
 
     [JSExport]
-    internal static void Reset() => RunspaceSession.Reset();
+    internal static void Reset() => Session.Reset();
 }

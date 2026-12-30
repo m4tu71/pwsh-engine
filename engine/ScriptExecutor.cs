@@ -5,7 +5,7 @@ using System.Text;
 
 internal static class ScriptExecutor
 {
-    internal static string Execute(string code)
+    internal static string Execute(RunspaceSession session, string code)
     {
         var output = new StringBuilder();
         var errors = new StringBuilder();
@@ -23,7 +23,7 @@ internal static class ScriptExecutor
         try
         {
             using var ps = PowerShell.Create();
-            ps.Runspace = RunspaceSession.GetRunspace();
+            ps.Runspace = session.GetRunspace();
             ps.AddScript(code);
             ps.AddCommand("Out-String").AddParameter("Width", 120);
 

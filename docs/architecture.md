@@ -75,6 +75,23 @@ removes that operation from the queue.
 The direct `createPwshEngine()` API remains available for custom
 hosting. It blocks whichever thread calls `execute()`.
 
+## Cmdlet registration
+
+`engine/Program.cs` selects Archive and Web for the default session.
+After the SDK snap-ins load and before the runspace opens, the host applies
+each `CmdletFeature` to the new session state. Reset keeps the selection
+and rebuilds the registrations on the next execution.
+
+To add a feature, give it a unique ID and a registration callback, then
+pass it to `RunspaceSession` at startup. Use `Add` for a new name or
+`Replace` for a single cmdlet with the expected type and snap-in.
+A conflict fails initialization. Omitting Archive leaves both archive
+commands absent. Omitting Web keeps the SDK commands registered, with
+their browser networking limitations.
+
+Run `dotnet run --project test/registration` to check all four combinations
+and registration errors without making network requests.
+
 ## Scope
 
 - Supported: core language, pipelines, session state across executions,
