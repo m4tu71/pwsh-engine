@@ -214,3 +214,19 @@ test("engine crash rejects with PwshEngineCrashError and auto-restarts", async (
 
   engine.terminate();
 });
+
+test("restart reuses the original serializable feature selection", async (t) => {
+  resetFakeWorker();
+  const { startup } = await import("../dist/features.js");
+  const selection = ["Archive"];
+  startup.enabled = selection;
+  t.after(() => { startup.enabled = null; });
+  const engine = await createPwshWorkerEngine();
+  t.after(() => engine.terminate());
+  selection.push("Web");
+  startup.enabled = null;
+  await engine.restart();
+  assert.deepEqual(FakeWorker.instances.map(worker =>
+    structuredClone(worker.messages[0]).features
+  ), [["Archive"], ["Archive"]]);
+});

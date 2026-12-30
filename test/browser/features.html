@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Startup feature checks</title>
+<pre id="result">Running…</pre>
+<script type="module">
+  import { startup } from "../../dist/features.js";
+  import { createPwshEngine, createPwshWorkerEngine } from "../../dist/index.js";
+
+  // Use a fresh page per selection to isolate the Wasm runtime and global bridge.
+  const enabled = new URLSearchParams(location.search).getAll("feature");
+  const web = enabled.includes("Web");
+  const archive = enabled.includes("Archive");
+  const result = document.querySelector("#result");
+  const script = `
+    if ($global:previousSession) { throw 'session survived' }
+    $global:previousSession = 1
+    foreach ($name in 'Invoke-WebRequest','Invoke-RestMethod','Compress-Archive','Expand-Archive') {
+      Get-Command -CommandType Cmdlet -Name "$name*" | Where-Object Name -eq $name |
+        ForEach-Object { $_.ImplementingType.FullName }
+    }
+  `;
+  const prefix = web ? "ExtraCmdlets" : "Microsoft.PowerShell.Commands";
+  const expected = [
+    `${prefix}.InvokeWebRequestCommand`, `${prefix}.InvokeRestMethodCommand`,
+    ...(archive ? ["ExtraCmdlets.CompressArchiveCommand", "ExtraCmdlets.ExpandArchiveCommand"] : []),
+  ].join("\n");
+
+  async function check(engine) {
+    const registration = await engine.execute(script);
+    if (registration.hadErrors || registration.output.trim() !== expected) {
+      throw new Error(JSON.stringify(registration));
+    }
+    if (web) {
+      const uri = new URL("./http.json", location.href);
+      const response = await engine.execute(`(Invoke-RestMethod '${uri}').message`);
+      if (response.hadErrors || response.output.trim() !== "hello") {
+        throw new Error(JSON.stringify(response));
+      }
+    }
+  }
+
+  let worker;
+  try {
+    startup.enabled = enabled;
+    worker = await createPwshWorkerEngine();
+    const direct = await createPwshEngine();
+    startup.enabled = null;
+    if ((typeof globalThis.__pwshHttpSync === "function") !== web) {
+      throw new Error("Unexpected HTTP bridge state");
+    }
+    for (const engine of [direct, worker]) {
+      await check(engine);
+      await engine.reset();
+      await check(engine);
+    }
+    await worker.restart();
+    await check(worker);
+    result.textContent = JSON.stringify(enabled);
+    result.dataset.status = "passed";
+  } catch (error) {
+    result.textContent = error.stack ?? String(error);
+    result.dataset.status = "failed";
+  } finally {
+    worker?.terminate();
+  }
+</script>

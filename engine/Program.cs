@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Text.Json;
 using System.Runtime.InteropServices.JavaScript;
 using System.Threading.Tasks;
 
@@ -14,8 +16,20 @@ while (true)
 
 public partial class PwshEngine
 {
-    private static readonly RunspaceSession Session = new(
-        ExtraCmdlets.ArchiveCmdlets.Feature, ExtraCmdlets.WebCmdlets.Feature);
+    // Only startup knows which cmdlets ship and which JS services they need.
+    private static readonly (CmdletFeature Feature, string? Service)[] Bundled =
+    [
+        (ExtraCmdlets.ArchiveCmdlets.Feature, null),
+        (ExtraCmdlets.WebCmdlets.Feature, "httpSync"),
+    ];
+
+    [JSExport]
+    internal static string GetFeatures() =>
+        JsonSerializer.Serialize(Bundled.ToDictionary(item => item.Feature.Id, item => item.Service));
+
+    private static RunspaceSession? _session;
+    private static RunspaceSession Session =>
+        _session ?? throw new InvalidOperationException("Engine is not initialized.");
     private static bool _started;
 
     internal static void MarkStarted() => _started = true;
@@ -27,8 +41,12 @@ public partial class PwshEngine
     internal static string Execute(string code) => ScriptExecutor.Execute(Session, code);
 
     [JSExport]
-    internal static string Initialize()
+    internal static string Initialize(string[] enabled)
     {
+        var features = enabled.Select(id =>
+            Bundled.FirstOrDefault(item => item.Feature.Id == id).Feature
+                ?? throw new InvalidOperationException($"{id}: feature is not bundled.")).ToArray();
+        _session = new RunspaceSession(features);
         // NOTE: warming up the runspace here (executing a pipeline during
         // startup) freezes the page in real browsers. The first user
         // execution pays the initialization cost instead.

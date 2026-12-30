@@ -1,3 +1,4 @@
+import { selectFeatures } from "./features.js";
 import type {
   CreatePwshEngineOptions,
   ExecuteResult,
@@ -142,6 +143,7 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
   #nextId = 1;
   #queue: Operation[] = [];
   #active: Operation | undefined;
+  readonly #features = selectFeatures();
   #init: InitOperation | undefined;
   #restarting: Promise<void> | undefined;
   #failure: Error | undefined;
@@ -270,7 +272,7 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     const ready = new Promise<string>((resolve, reject) => {
       this.#init = { id, resolve, reject };
     });
-    this.#post({ id, type: "init", frameworkUrl: this.#frameworkUrl });
+    this.#post({ id, type: "init", frameworkUrl: this.#frameworkUrl, features: this.#features });
 
     try {
       this.#version = await ready;

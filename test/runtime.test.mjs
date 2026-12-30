@@ -22,7 +22,9 @@ async function loadEngine(t, overrides) {
       ready = true;
       return false;
     },
-    Initialize() {
+    GetFeatures: () => JSON.stringify({ Archive: null, Web: "httpSync" }),
+    Initialize(enabled) {
+      assert.deepEqual(enabled, ["Archive", "Web"]);
       calls.push("Initialize");
       return "test-version";
     },
@@ -83,4 +85,25 @@ test("direct engine reports a reset failure on the next execution", async (t) =>
   const crash = engine.execute("after");
   assert.equal(crash.crashed, true);
   assert.match(crash.errors, /pwsh-engine crashed: Error: reset failed/);
+});
+
+test("unbundled selection fails before initialization", async (t) => {
+  const { startup } = await import("../dist/features.js");
+  startup.enabled = ["Missing"];
+  t.after(() => { startup.enabled = null; });
+  await assert.rejects(loadEngine(t, {}), /Missing: feature is not bundled/);
+});
+
+test("Web requires a working HTTP implementation before initialization", async (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "__pwshHttpSync");
+  Object.defineProperty(globalThis, "__pwshHttpSync", {
+    configurable: true,
+    get: () => undefined,
+    set() {},
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "__pwshHttpSync", previous);
+    else delete globalThis.__pwshHttpSync;
+  });
+  await assert.rejects(loadEngine(t, {}), /Web: .*httpSync.*HTTP implementation is missing/);
 });

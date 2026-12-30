@@ -1,10 +1,11 @@
 import type { ExecuteResult, PwshEngine } from "./core.js";
-import { installHttpSync } from "./web.js";
+import { prepareFeatures, selectFeatures } from "./features.js";
 
 interface DotnetExports {
   PwshEngine: {
     IsStarted(): boolean;
-    Initialize(): string;
+    GetFeatures(): string;
+    Initialize(enabled: string[]): string;
     Execute(code: string): string;
     Reset(): void;
   };
@@ -23,7 +24,6 @@ async function loadRuntime(frameworkUrl: URL): Promise<DotnetExports["PwshEngine
     };
   };
 
-  installHttpSync();
   const { getAssemblyExports, getConfig, runMain } = await dotnet.create();
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
   // Main() keeps the runtime alive with an idle loop; do not await it.
@@ -37,12 +37,15 @@ async function loadRuntime(frameworkUrl: URL): Promise<DotnetExports["PwshEngine
   return exports.PwshEngine;
 }
 
-export async function createRuntime(frameworkUrl: URL): Promise<PwshEngine> {
+export async function createRuntime(
+  frameworkUrl: URL,
+  requested = selectFeatures(),
+): Promise<PwshEngine> {
   const engine = await loadRuntime(frameworkUrl);
 
-  // Create the runspace and warm up formatting so the first user
-  // execution does not pay the multi-second initialization cost.
-  const version = engine.Initialize();
+  // Resolve services in this realm before the first execution opens a runspace.
+  const enabled = prepareFeatures(JSON.parse(engine.GetFeatures()), requested);
+  const version = engine.Initialize(enabled);
 
   // A wasm trap (e.g. "null function or function signature mismatch")
   // escapes the C# try/catch and leaves the runspace with a pipeline

@@ -1,4 +1,5 @@
-import { createPwshEngine, type PwshEngine } from "./core.js";
+import { createRuntime } from "./runtime.js";
+import type { PwshEngine } from "./core.js";
 import type {
   PwshWorkerErrorData,
   PwshWorkerRequest,
@@ -35,9 +36,7 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
   try {
     switch (request.type) {
       case "init": {
-        initializing ??= createPwshEngine({
-          frameworkUrl: request.frameworkUrl,
-        });
+        initializing ??= createRuntime(new URL(request.frameworkUrl), request.features);
         engine = await initializing;
         scope.postMessage({
           id: request.id,

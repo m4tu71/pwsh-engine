@@ -77,13 +77,18 @@ hosting. It blocks whichever thread calls `execute()`.
 
 ## Cmdlet registration
 
-`engine/Program.cs` selects Archive and Web for the default session.
+`Bundled` in `engine/Program.cs` lists the available registrations and their
+JS dependencies. By default both Archive (no JS dependency) and Web
+(`httpSync`) are enabled. Direct and Worker startup use `src/features.ts`
+to check the requested IDs and install services in the executing realm
+before passing the enabled IDs to C#. The Worker client retains the
+original request for restarts. Selection is internal to the package.
 After the SDK snap-ins load and before the runspace opens, the host applies
 each `CmdletFeature` to the new session state. Reset keeps the selection
 and rebuilds the registrations on the next execution.
 
 To add a feature, give it a unique ID and a registration callback, then
-pass it to `RunspaceSession` at startup. Use `Add` for a new name or
+list it with its JS dependency in `Bundled`. Use `Add` for a new name or
 `Replace` for a single cmdlet with the expected type and snap-in.
 A conflict fails initialization. Omitting Archive leaves both archive
 commands absent. Omitting Web keeps the SDK commands registered, with
@@ -91,6 +96,12 @@ their browser networking limitations.
 
 Run `dotnet run --project test/registration` to check all four combinations
 and registration errors without making network requests.
+
+After `npm run build` and `npm run dev`, open `/test/browser/features.html`
+with no query, `?feature=Web`, `?feature=Archive` and
+`?feature=Web&feature=Archive`. Each page checks both APIs, reset and
+Worker restart using the same build. A successful page displays the
+selected IDs and sets `#result[data-status="passed"]`.
 
 ## Scope
 

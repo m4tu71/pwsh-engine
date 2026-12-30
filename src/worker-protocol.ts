@@ -5,6 +5,7 @@ export type PwshWorkerRequest =
       id: number;
       type: "init";
       frameworkUrl: string;
+      features: string[] | null;
     }
   | {
       id: number;

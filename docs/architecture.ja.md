@@ -79,13 +79,17 @@ Abortは、その操作をキューから取り除くだけ。
 
 ## コマンドレットの登録
 
-既定では `engine/Program.cs` が Archive と Web を選択する。
+`engine/Program.cs` の `Bundled` に同梱する機能の登録処理と JS の依存先を定義する。
+既定では Archive（JS 依存なし）と Web（`httpSync` に依存）の両方を有効にする。
+直接実行と Worker はともに `src/features.ts` で指定された ID を検証し、
+実行先で必要な JS 実装を初期化してから、有効な ID を C# に渡す。
+Worker のクライアントは再起動用に最初の指定を保持する。機能の選択は内部検証用に限る。
 ホストは SDK の snap-in を読み込んだ後、Runspace を開く前に、選択した
 各 `CmdletFeature` を新しいセッション状態に登録する。リセット後も
 機能の選択は維持され、次の実行時に再登録される。
 
-機能を追加するには、一意の ID と登録処理を定義し、起動時に
-`RunspaceSession` に渡す。新しい名前には `Add` を使う。`Replace` は
+機能を追加するには、一意の ID と登録処理を定義し、JS の依存先とともに
+`Bundled` に加える。新しい名前には `Add` を使う。`Replace` は
 同名のコマンドが1件で、コマンドレットの実装型と snap-in が想定どおりの場合に使える。
 競合があれば初期化に失敗する。Archive を外すとアーカイブ用の2コマンドは
 追加されない。Web を外すと SDK 標準の2コマンドが残り、ブラウザでの通信には
@@ -93,6 +97,11 @@ Abortは、その操作をキューから取り除くだけ。
 
 `dotnet run --project test/registration` で、HTTP 通信を行わずに
 全4構成の登録状態と登録エラーを確認できる。
+
+`npm run build` と `npm run dev` の後、`/test/browser/features.html` を
+クエリなし、`?feature=Web`、`?feature=Archive`、`?feature=Web&feature=Archive`
+の各条件で開く。同じビルドで両 API、リセット、Worker 再起動を検証する。
+成功すると選択した ID が表示され、`#result` の `data-status` が `passed` になる。
 
 ## 対応範囲
 
