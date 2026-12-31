@@ -82,7 +82,8 @@ Abortは、その操作をキューから取り除くだけ。
 起動アセンブリ（`PwshEngine`）が JS エクスポートと機能選択を担当する。
 `PwshEngine.Web` と `PwshEngine.Archive` は `PwshEngine.Host` の登録 API に依存する。
 Host はどちらの実装も参照せず、Runspace の初期化と実行を担当する。
-各ビルド設定でプロジェクト参照と `Program.cs` での登録を同時に切り替える。
+`IncludeWeb` と `IncludeArchive` はビルド時に各プロジェクトの参照と
+`Program.cs` の `Bundled` に含める機能を切り替え、起動時に選べる機能を決める。
 `IncludeWeb` は `scripts/build-js.mjs` が生成するサービス一覧にも適用する。
 Web を除外すると一覧から import が消え、配布物に `web.js` と `web.d.ts` は入らない。
 
@@ -94,8 +95,9 @@ Host の中間出力先は共通のデバッグ用パスに対応付け、PDB �
 
 実ブラウザでは別の端末で `npm run dev` を起動し、各ビルド後に表のクエリでページを開く
 （POSIX シェルの場合）。ネットワーク欄で除外したアセンブリや `web.js` の要求がないことを確認する。
-ページでは直接実行と Worker、リセット、再起動に加え、同梱時は ZIP 操作と
-独自の Worker ブリッジへの差し替えを含む HTTP 処理を検証する。
+`defaults` は同梱機能の期待値を示し、起動時の選択は既定のままにする。
+直接実行と Worker、リセット、再起動を検証する。Archive が有効なら ZIP 操作、
+Web が有効なら独自の Worker ブリッジへの差し替えを含む HTTP 処理も検証する。
 
 | ビルド | `/test/browser/features.html` |
 | --- | --- |
@@ -104,36 +106,144 @@ Host の中間出力先は共通のデバッグ用パスに対応付け、PDB �
 | `IncludeArchive=false npm run build` | `?defaults=Web` |
 | `npm run build` | `?defaults=Web&defaults=Archive` |
 
-## コマンドレットの登録
+## 初期化とコマンドレットの登録
 
-`engine/Program.cs` の `Bundled` に同梱する機能の登録処理と JS の依存先を定義する。
-既定では Archive（JS 依存なし）と Web（`httpSync` に依存）の両方を有効にする。
-直接実行と Worker はともに `src/features.ts` で指定された ID を検証し、
-実行先で必要な JS 実装を初期化してから、有効な ID を C# に渡す。
-Worker のクライアントは再起動用に最初の指定を保持する。機能の選択は内部検証用に限る。
-ホストは SDK の snap-in を読み込んだ後、Runspace を開く前に、選択した
-各 `CmdletFeature` を新しいセッション状態に登録する。リセット後も
-機能の選択は維持され、次の実行時に再登録される。
+1. 直接実行では呼び出し元、Worker では専用スレッドで `src/runtime.ts` が
+   .NET を起動する。`Program.cs` が `WasmBootstrap.Configure()` を終えて
+   `IsStarted()` が真になるまで待つ。
+2. `GetFeatures()` は `Bundled` から機能 ID と必要な JS サービスを返す。
+   `src/features.ts` は起動時に同梱機能のうち有効にするものを選ぶ。
+   内部設定 `startup.enabled` が既定の `null` ならすべて、配列なら指定した ID だけを
+   有効にする。`[]` ではどちらも無効になる。Web が有効なときだけ実行先で
+   `httpSync` を準備する。Archive に JS 依存はない。未同梱の ID やサービスの
+   欠落は起動エラーになる。Worker は再起動時も最初の指定を使う。
+3. `Initialize` は選択した機能を `RunspaceSession` に保持する。初回実行時に
+   Host が組み込み項目、SDK の snap-in、選択した機能の順に登録してから
+   Runspace を開く。リセットは Runspace を破棄し、次の実行時に同じ選択で作り直す。
 
-機能を追加するには、一意の ID と登録処理を定義し、JS の依存先とともに
-`Bundled` に加える。新しい名前には `Add` を使う。`Replace` は
-同名のコマンドが1件で、コマンドレットの実装型と snap-in が想定どおりの場合に使える。
-競合があれば初期化に失敗する。Archive を外すとアーカイブ用の2コマンドは
-追加されない。Web を外すと SDK 標準の2コマンドが残り、ブラウザでの通信には
-引き続き制約がある。
+`(Get-Command Invoke-WebRequest).ImplementingType.FullName` で実装を確認できる。
+`Invoke-RestMethod` も同様に、Web が有効なら名前空間は `ExtraCmdlets`、
+無効なら SDK 標準の `Microsoft.PowerShell.Commands` になる。どちらもモジュール名は
+`Microsoft.PowerShell.Utility` で、SDK 版にはブラウザの通信制約が残る。
+Archive が有効なときだけ `Microsoft.PowerShell.Archive` に `ExtraCmdlets` の
+`Compress-Archive` と `Expand-Archive` が加わる。同梱していても起動時に選ばなければ、
+Web の2コマンドは SDK 標準のままで、Archive の2コマンドは登録されない。
+
+### 内部検証用の機能を追加・除外する
+
+1. `engine/` に Host を参照する別プロジェクトを作り、機能固有の依存をそこに置く。
+   Host と Archive は `System.Management.Automation`、Web は置換元の型を含む
+   `Microsoft.PowerShell.Commands.Utility` を参照する。
+2. 一意の ID と登録処理を持つ `CmdletFeature` を定義する。新規名には `Add`、
+   既存の1件の型と snap-in が想定どおりなら `Replace` を使う。競合は登録時に失敗する。
+3. `engine/PwshEngine.csproj` で機能のディレクトリを既定のコンパイル対象から外す。
+   条件付きプロジェクト参照とコンパイル定数を追加し、同じ条件で
+   `Program.cs` の `Bundled` に機能とサービス名（不要なら `null`）を加える。
+4. `scripts/build-options.mjs` のフラグと構成別出力先、`build-engine.mjs` の
+   MSBuild 引数を揃える。JS が必要なら `build-js.mjs` でサービス表を生成し、
+   除外時には import と生成済みの JS・型宣言も取り除く。
+5. 登録・配布物・ブラウザのテストに有効時と無効時を追加する。除外には上表の
+   ビルド設定を使う。起動時の選択だけでは配布物は変わらない。
+   いずれも内部検証用で、公開プロファイルや利用者向け API ではない。
 
 `dotnet run --project test/registration` で、HTTP 通信を行わずに
 全4構成の登録状態と登録エラーを確認できる。
 
 `npm run build` と `npm run dev` の後、`/test/browser/features.html` を
 クエリなし、`?feature=Web`、`?feature=Archive`、`?feature=Web&feature=Archive`
-の各条件で開く。同じビルドで両 API、リセット、Worker 再起動を検証する。
+の各条件で開く。このテストページでは順に、両方無効、Web のみ有効、Archive のみ有効、
+両方有効を指定する。同じビルドで両 API、リセット、Worker 再起動を検証する。
 成功すると選択した ID が表示され、`#result` の `data-status` が `passed` になる。
+
+## [#6](https://github.com/m4tu71/pwsh-engine/issues/6) の回帰検証
+
+2026-12-31 に [6bd6e88](https://github.com/m4tu71/pwsh-engine/commit/6bd6e886016e08778bf85e04c335d0f4f56d5522)
+（ソース上のバージョンは 0.1.4）を [0e7e501 の基準](compatibility-baseline.md) と比較した。
+実行環境は macOS 26.6.2 arm64、Node 26.15.0（en-US）、npm 11.21.3、
+TypeScript 5.9.3、.NET SDK 10.0.300、wasm-tools 10.0.108/10.0.100。
+**Windows 実機での検証は別途実施予定で、今回は未検証。**
+
+### 既定配布物と Node
+
+再検証にはクリーンな作業コピーで基準文書の手順を使う。全面プローブで生成表が
+書き換わるため、作業コピーを破棄する前に比較用ファイルをすべて確認する。
+
+- `npm run build` と `npm pack --dry-run --json` で既存の1,001パスをすべて確認した。
+  内部用7件（`features`、`runtime`、`web` の JS と型宣言、`services.js`）と
+  framework 配下の9件（`PwshEngine.{Host,Web,Archive}.wasm` と各 Brotli・gzip 版）
+  が加わり、計1,017件になった。パッケージの exports、main、types、index と
+  直接実行・Worker の公開型は一致した。内部の Worker 初期化メッセージには
+  `features` が加わった。
+- `npm test` は19件すべて成功。`node test/compatibility-cmdlets.mjs` で
+  固定 HTTP 応答と ZIP の往復も確認した。
+- Node 22.23.4（ja-JP、npm 10.9.10）と Node 26 の両方でビルド、テスト、全面比較を
+  実施した。237コマンドの一覧とモジュール、エイリアス数130、非対応一覧、
+  全364件の分類が一致した。コマンドは成功177、エラー50、クラッシュ6、明示的な
+  スキップ4件。追加プローブは成功93、エラー22、クラッシュ12件。
+- Node 22 では `Trace-Command` の時刻のみが変わった。Node 26 ではさらに
+  `Save-Help` の言語が ja-JP から en-US に、既知のトラップ18件のエラー文言が
+  `null function or function signature mismatch` から `function signature mismatch`
+  に変わった。記録された出力とエラーにほかの差分はない。クラッシュは失敗として扱う。
+
+### 実ブラウザ
+
+ヘッドレス Google Chrome 159.0.8154.113（en-US）で basic example の8項目が成功し、
+`test/browser/expected.json` とも一致した。直接実行と Worker の両方で変数の保持、
+例外位置（2行3列）、リセット後の変数消去と再登録、リダイレクト、CSV を確認した。
+待機中の中断では値42を保持した。実行中の中断とタイムアウトでは待機要求も拒否され、
+手動再起動後に値は消えた。既知の `PSObject.Properties` トラップでは自動復旧し、
+待機中の読み取りは新しいセッションで完了した。basic example で `Start-Sleep` 中に
+Stop を押した場合も変数が消え、続く `6*7` は42を返した。
+
+基準以降に [PR #8](https://github.com/m4tu71/pwsh-engine/pull/8) で既定の HTTP
+ブリッジの仕様が変わった。ローカルのテストデータで Worker のバイナリ保存と文字列の
+デコード、メインスレッドの直接実行での `-OutFile` 拒否、独自 Worker ブリッジを確認した。
+クロスオリジン通信は未検証。
+
+### 4構成と SDK の出所
+
+上表の4構成で配布物と .NET の登録テストが成功した。Chrome では両 API の
+リセット前後と Worker 再起動後に登録を確認し、除外した資産への要求はなかった。
+Archive 有効時は ZIP 往復、Web 有効時は HTTP も成功した。既定ビルドでは
+起動時の選択4通りも成功した。
+
+| 同梱機能（既定の起動時にすべて有効） | `dist` 内のファイル数 | Web の2コマンド | Archive の2コマンド |
+| --- | ---: | --- | --- |
+| なし | 1,005 | SDK 標準 | なし |
+| Archive | 1,008 | SDK 標準 | 追加 |
+| Web | 1,010 | 互換実装に置換 | なし |
+| 両方 | 1,013 | 互換実装に置換 | 追加 |
+
+各機能で圧縮版を含む Webcil 3件、Web ではさらにブリッジ2件が加わる。
+起動アセンブリ、ローダー、ネイティブ Wasm、機能別アセンブリ、サービス表の内容は
+構成によって変わる。同一の作業コピー内で Host の各成果物の SHA-256 が4構成すべてで一致した。
+別の作業コピーでは異なる値になったため、同じディレクトリで構成間を比較する。
+起動アセンブリと配布物全体は同一性の判定対象外とする。
+
+- `PwshEngine.Host.dll` — `b8c4b916c614fc953601aadcc912620e8b116c4a7028c09beaf17256aac774bb`
+- `PwshEngine.Host.wasm` — `c71563a454819cf4c6c7ee657b026c1d6e575c8f5a524a0d2aa5022cff28e4b4`
+
+`scripts/build-engine.mjs` は `PublishTrimmed=false` を指定する。DLL の再検証には
+`engine/obj/<variant>/obj/PwshEngine/project.assets.json` の NuGet パッケージ保存先を
+使い、`engine/PwshEngine.csproj` の各 `HintPath` を解決する。各パッケージの
+`.nupkg.metadata` で取得元を確認し、キャッシュの `.nupkg` 内の Unix 用 DLL、
+展開したファイル、`engine/obj/<variant>/bin/PwshEngine/release/` 内のコピーを
+バイト単位で比較する。
+
+取得元はすべて nuget.org で、全4構成で7本すべてが一致した。PowerShell 7.6.11 は
+System.Management.Automation と Microsoft.PowerShell.{SDK, Commands.Management,
+Commands.Utility, Security, ConsoleHost} の6本、別途参照する CIM は
+Microsoft.Management.Infrastructure 3.0.0。対応する Webcil 7件も構成間で一致した。
+元の DLL との照合は Webcil 変換前まで。NuGet キャッシュ自体の独立した真正性検証と、変換後の
+SDK 資産と元の DLL の同等性検証は行っていない。
 
 ## 対応範囲
 
+以下は Web と Archive を両方同梱し、起動時に両方を有効にした既定構成での説明。
+
 - 対応: 言語コア、パイプライン、実行をまたいだセッション状態、
-  PowerShell SDKコマンドレット一式（225件、組み込み関数含め
+  登録コマンドレット227件（snap-in 由来の225件のうち Web の2件を置換し、
+  Archive の2件を追加。組み込み関数を含め
   237コマンド。プローブ実測で177件verified、50件error、6件crash、
   4件not-supported。[cmdlets.ja.md](cmdlets.ja.md) と
   [support-matrix.ja.md](support-matrix.ja.md) を参照）、
