@@ -2,22 +2,22 @@
   "summary": {
     "engineVersion": "0.1.4",
     "psVersion": "7.6.11",
-    "date": "2026-12-20",
+    "date": "2026-12-31",
     "registeredCommands": 237,
     "aliases": 130,
     "cmdlet": {
       "total": 237,
       "verified": 177,
-      "error": 50,
-      "crash": 6,
+      "error": 56,
+      "crash": 0,
       "notSupported": 4,
       "untested": 0
     },
     "extra": {
       "total": 127,
-      "verified": 93,
-      "error": 22,
-      "crash": 12,
+      "verified": 104,
+      "error": 23,
+      "crash": 0,
       "notSupported": 0
     }
   },
@@ -1274,7 +1274,7 @@
       "status": "verified",
       "output": "2\n4\n6",
       "errors": "",
-      "ms": 10878,
+      "ms": 2732,
       "version": "0.1.4"
     },
     {
@@ -1288,7 +1288,7 @@
       "status": "verified",
       "output": "2\n4",
       "errors": "",
-      "ms": 9589,
+      "ms": 2518,
       "version": "0.1.4"
     },
     {
@@ -1302,7 +1302,7 @@
       "status": "verified",
       "output": "a\nb",
       "errors": "",
-      "ms": 11110,
+      "ms": 2336,
       "version": "0.1.4"
     },
     {
@@ -1316,7 +1316,7 @@
       "status": "verified",
       "output": "1\n2\n3",
       "errors": "",
-      "ms": 10297,
+      "ms": 2398,
       "version": "0.1.4"
     },
     {
@@ -1330,7 +1330,7 @@
       "status": "verified",
       "output": "6",
       "errors": "",
-      "ms": 10402,
+      "ms": 2546,
       "version": "0.1.4"
     },
     {
@@ -1344,7 +1344,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 10979,
+      "ms": 2634,
       "version": "0.1.4"
     },
     {
@@ -1358,7 +1358,7 @@
       "status": "verified",
       "output": "1,2",
       "errors": "",
-      "ms": 8838,
+      "ms": 3320,
       "version": "0.1.4"
     },
     {
@@ -1372,7 +1372,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 9890,
+      "ms": 3417,
       "version": "0.1.4"
     },
     {
@@ -1386,7 +1386,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 10292,
+      "ms": 3475,
       "version": "0.1.4"
     },
     {
@@ -1400,7 +1400,7 @@
       "status": "verified",
       "output": "Length",
       "errors": "",
-      "ms": 11589,
+      "ms": 3191,
       "version": "0.1.4"
     },
     {
@@ -1414,7 +1414,7 @@
       "status": "verified",
       "output": "Get-ChildItem",
       "errors": "",
-      "ms": 8655,
+      "ms": 3487,
       "version": "0.1.4"
     },
     {
@@ -1428,7 +1428,7 @@
       "status": "verified",
       "output": "1,2",
       "errors": "",
-      "ms": 8684,
+      "ms": 3250,
       "version": "0.1.4"
     },
     {
@@ -1442,7 +1442,7 @@
       "status": "verified",
       "output": "probe",
       "errors": "",
-      "ms": 10500,
+      "ms": 3064,
       "version": "0.1.4"
     },
     {
@@ -1456,7 +1456,7 @@
       "status": "verified",
       "output": "A\n-\n1",
       "errors": "",
-      "ms": 9517,
+      "ms": 2683,
       "version": "0.1.4"
     },
     {
@@ -1470,7 +1470,7 @@
       "status": "verified",
       "output": "A : 1",
       "errors": "",
-      "ms": 9370,
+      "ms": 2574,
       "version": "0.1.4"
     },
     {
@@ -1484,7 +1484,7 @@
       "status": "verified",
       "output": "hello-host",
       "errors": "",
-      "ms": 10191,
+      "ms": 2391,
       "version": "0.1.4"
     },
     {
@@ -1498,7 +1498,7 @@
       "status": "verified",
       "output": "hello-output",
       "errors": "",
-      "ms": 9000,
+      "ms": 2310,
       "version": "0.1.4"
     },
     {
@@ -1525,7 +1525,7 @@
       "status": "verified",
       "output": "{\"a\":1}",
       "errors": "",
-      "ms": 12297,
+      "ms": 2561,
       "version": "0.1.4"
     },
     {
@@ -1539,7 +1539,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 10810,
+      "ms": 2480,
       "version": "0.1.4"
     },
     {
@@ -1553,7 +1553,7 @@
       "status": "verified",
       "output": "\"A\"\n\"1\"",
       "errors": "",
-      "ms": 10320,
+      "ms": 2750,
       "version": "0.1.4"
     },
     {
@@ -1567,7 +1567,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 9808,
+      "ms": 2737,
       "version": "0.1.4"
     },
     {
@@ -1581,7 +1581,7 @@
       "status": "verified",
       "output": "2026",
       "errors": "",
-      "ms": 10413,
+      "ms": 2548,
       "version": "0.1.4"
     },
     {
@@ -1595,7 +1595,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 8874,
+      "ms": 2603,
       "version": "0.1.4"
     },
     {
@@ -1609,7 +1609,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 11006,
+      "ms": 2786,
       "version": "0.1.4"
     },
     {
@@ -1623,7 +1623,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 10915,
+      "ms": 2754,
       "version": "0.1.4"
     },
     {
@@ -1637,7 +1637,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 10898,
+      "ms": 3558,
       "version": "0.1.4"
     },
     {
@@ -1651,7 +1651,7 @@
       "status": "verified",
       "output": "7",
       "errors": "",
-      "ms": 12187,
+      "ms": 3194,
       "version": "0.1.4"
     },
     {
@@ -1665,7 +1665,7 @@
       "status": "verified",
       "output": "Get-Date",
       "errors": "",
-      "ms": 12216,
+      "ms": 3505,
       "version": "0.1.4"
     },
     {
@@ -1679,7 +1679,7 @@
       "status": "verified",
       "output": "2026",
       "errors": "",
-      "ms": 10777,
+      "ms": 3303,
       "version": "0.1.4"
     },
     {
@@ -1693,7 +1693,7 @@
       "status": "verified",
       "output": "Default Host",
       "errors": "",
-      "ms": 11487,
+      "ms": 3055,
       "version": "0.1.4"
     },
     {
@@ -1707,7 +1707,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10314,
+      "ms": 2934,
       "version": "0.1.4"
     },
     {
@@ -1721,7 +1721,7 @@
       "status": "verified",
       "output": "work",
       "errors": "",
-      "ms": 12395,
+      "ms": 2307,
       "version": "0.1.4"
     },
     {
@@ -1735,7 +1735,7 @@
       "status": "verified",
       "output": "probe-new.txt",
       "errors": "",
-      "ms": 10595,
+      "ms": 2161,
       "version": "0.1.4"
     },
     {
@@ -1749,7 +1749,7 @@
       "status": "verified",
       "output": "False",
       "errors": "",
-      "ms": 11728,
+      "ms": 2319,
       "version": "0.1.4"
     },
     {
@@ -1763,7 +1763,7 @@
       "status": "verified",
       "output": "hello-content",
       "errors": "",
-      "ms": 10531,
+      "ms": 2260,
       "version": "0.1.4"
     },
     {
@@ -1777,7 +1777,7 @@
       "status": "verified",
       "output": "set-value",
       "errors": "",
-      "ms": 9717,
+      "ms": 1980,
       "version": "0.1.4"
     },
     {
@@ -1791,7 +1791,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10069,
+      "ms": 1633,
       "version": "0.1.4"
     },
     {
@@ -1805,7 +1805,7 @@
       "status": "verified",
       "output": "/work",
       "errors": "",
-      "ms": 8501,
+      "ms": 1963,
       "version": "0.1.4"
     },
     {
@@ -1819,7 +1819,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 10814,
+      "ms": 2087,
       "version": "0.1.4"
     },
     {
@@ -1833,7 +1833,7 @@
       "status": "verified",
       "output": "/work/a.txt",
       "errors": "",
-      "ms": 9809,
+      "ms": 1806,
       "version": "0.1.4"
     },
     {
@@ -1847,7 +1847,7 @@
       "status": "verified",
       "output": "a.txt",
       "errors": "",
-      "ms": 12174,
+      "ms": 1781,
       "version": "0.1.4"
     },
     {
@@ -1861,7 +1861,7 @@
       "status": "verified",
       "output": "/work",
       "errors": "",
-      "ms": 11898,
+      "ms": 1954,
       "version": "0.1.4"
     },
     {
@@ -1875,7 +1875,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10007,
+      "ms": 1730,
       "version": "0.1.4"
     },
     {
@@ -1889,7 +1889,7 @@
       "status": "verified",
       "output": "Falsemove-value",
       "errors": "",
-      "ms": 11300,
+      "ms": 1848,
       "version": "0.1.4"
     },
     {
@@ -1903,7 +1903,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9114,
+      "ms": 1667,
       "version": "0.1.4"
     },
     {
@@ -1917,7 +1917,7 @@
       "status": "verified",
       "output": "a,b",
       "errors": "",
-      "ms": 10794,
+      "ms": 1670,
       "version": "0.1.4"
     },
     {
@@ -1931,7 +1931,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 8883,
+      "ms": 1685,
       "version": "0.1.4"
     },
     {
@@ -1945,7 +1945,7 @@
       "status": "verified",
       "output": "hello world",
       "errors": "",
-      "ms": 9810,
+      "ms": 1728,
       "version": "0.1.4"
     },
     {
@@ -1959,7 +1959,7 @@
       "status": "verified",
       "output": "FullyQualifiedWarningId Message    InvocationInfo                              PipelineIterationInfo\n----------------------- -------    --------------                              ---------------------\n                        warn-value System.Management.Automation.InvocationInfo {0, 0, 0}",
       "errors": "warnings: warn-value",
-      "ms": 12124,
+      "ms": 1694,
       "version": "0.1.4"
     },
     {
@@ -1973,7 +1973,7 @@
       "status": "verified",
       "output": "verbose-value",
       "errors": "",
-      "ms": 9410,
+      "ms": 1553,
       "version": "0.1.4"
     },
     {
@@ -1987,7 +1987,7 @@
       "status": "verified",
       "output": "debug-value",
       "errors": "",
-      "ms": 8596,
+      "ms": 1859,
       "version": "0.1.4"
     },
     {
@@ -2001,7 +2001,7 @@
       "status": "verified",
       "output": "error-value",
       "errors": "",
-      "ms": 8535,
+      "ms": 1918,
       "version": "0.1.4"
     },
     {
@@ -2015,7 +2015,7 @@
       "status": "verified",
       "output": "slept",
       "errors": "",
-      "ms": 8711,
+      "ms": 1885,
       "version": "0.1.4"
     },
     {
@@ -2029,7 +2029,7 @@
       "status": "verified",
       "output": "64",
       "errors": "",
-      "ms": 10028,
+      "ms": 1883,
       "version": "0.1.4"
     },
     {
@@ -2043,7 +2043,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10805,
+      "ms": 1743,
       "version": "0.1.4"
     },
     {
@@ -2057,7 +2057,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 11476,
+      "ms": 1712,
       "version": "0.1.4"
     },
     {
@@ -2071,7 +2071,7 @@
       "status": "verified",
       "output": "/work",
       "errors": "",
-      "ms": 10197,
+      "ms": 1875,
       "version": "0.1.4"
     },
     {
@@ -2085,7 +2085,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 11481,
+      "ms": 2057,
       "version": "0.1.4"
     },
     {
@@ -2099,7 +2099,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10084,
+      "ms": 1869,
       "version": "0.1.4"
     },
     {
@@ -2113,7 +2113,7 @@
       "status": "verified",
       "output": "<table>\n<colgroup><col/></colgroup>\n<tr><th>A</th></tr>\n<tr><td>1</td></tr>\n</table>",
       "errors": "",
-      "ms": 9619,
+      "ms": 1972,
       "version": "0.1.4"
     },
     {
@@ -2127,7 +2127,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 9874,
+      "ms": 1890,
       "version": "0.1.4"
     },
     {
@@ -2141,7 +2141,7 @@
       "status": "verified",
       "output": "strict",
       "errors": "",
-      "ms": 10027,
+      "ms": 1772,
       "version": "0.1.4"
     },
     {
@@ -2155,7 +2155,7 @@
       "status": "verified",
       "output": "Get",
       "errors": "",
-      "ms": 10295,
+      "ms": 1785,
       "version": "0.1.4"
     },
     {
@@ -2169,7 +2169,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10593,
+      "ms": 1773,
       "version": "0.1.4"
     },
     {
@@ -2183,7 +2183,7 @@
       "status": "verified",
       "output": "work",
       "errors": "",
-      "ms": 8231,
+      "ms": 1696,
       "version": "0.1.4"
     },
     {
@@ -2197,7 +2197,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11373,
+      "ms": 1810,
       "version": "0.1.4"
     },
     {
@@ -2211,7 +2211,7 @@
       "status": "verified",
       "output": "file-value",
       "errors": "",
-      "ms": 9302,
+      "ms": 1738,
       "version": "0.1.4"
     },
     {
@@ -2225,7 +2225,7 @@
       "status": "verified",
       "output": "\"A\"\n\"1\"",
       "errors": "",
-      "ms": 10808,
+      "ms": 1907,
       "version": "0.1.4"
     },
     {
@@ -2239,7 +2239,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 11813,
+      "ms": 1809,
       "version": "0.1.4"
     },
     {
@@ -2253,7 +2253,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9979,
+      "ms": 1835,
       "version": "0.1.4"
     },
     {
@@ -2267,7 +2267,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 11319,
+      "ms": 2003,
       "version": "0.1.4"
     },
     {
@@ -2281,7 +2281,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9584,
+      "ms": 1578,
       "version": "0.1.4"
     },
     {
@@ -2295,7 +2295,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 10222,
+      "ms": 1970,
       "version": "0.1.4"
     },
     {
@@ -2309,7 +2309,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 11700,
+      "ms": 1821,
       "version": "0.1.4"
     },
     {
@@ -2323,7 +2323,7 @@
       "status": "verified",
       "output": "FileSystem",
       "errors": "",
-      "ms": 10218,
+      "ms": 1763,
       "version": "0.1.4"
     },
     {
@@ -2337,7 +2337,7 @@
       "status": "verified",
       "output": "drive-value",
       "errors": "",
-      "ms": 10198,
+      "ms": 1750,
       "version": "0.1.4"
     },
     {
@@ -2351,7 +2351,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 12599,
+      "ms": 1854,
       "version": "0.1.4"
     },
     {
@@ -2365,7 +2365,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10400,
+      "ms": 1638,
       "version": "0.1.4"
     },
     {
@@ -2379,7 +2379,7 @@
       "status": "verified",
       "output": "info-value",
       "errors": "",
-      "ms": 10213,
+      "ms": 1377,
       "version": "0.1.4"
     },
     {
@@ -2393,7 +2393,7 @@
       "status": "verified",
       "output": "Get-ChildItem",
       "errors": "",
-      "ms": 10683,
+      "ms": 1822,
       "version": "0.1.4"
     },
     {
@@ -2407,7 +2407,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10711,
+      "ms": 1694,
       "version": "0.1.4"
     },
     {
@@ -2421,7 +2421,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 9184,
+      "ms": 1746,
       "version": "0.1.4"
     },
     {
@@ -2435,7 +2435,7 @@
       "status": "verified",
       "output": "36",
       "errors": "",
-      "ms": 10184,
+      "ms": 1757,
       "version": "0.1.4"
     },
     {
@@ -2449,7 +2449,7 @@
       "status": "verified",
       "output": "1,2,3",
       "errors": "",
-      "ms": 8805,
+      "ms": 1930,
       "version": "0.1.4"
     },
     {
@@ -2463,7 +2463,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10894,
+      "ms": 1883,
       "version": "0.1.4"
     },
     {
@@ -2477,7 +2477,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10384,
+      "ms": 1774,
       "version": "0.1.4"
     },
     {
@@ -2491,7 +2491,7 @@
       "status": "verified",
       "output": "",
       "errors": "",
-      "ms": 9587,
+      "ms": 1809,
       "version": "0.1.4"
     },
     {
@@ -2505,7 +2505,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10301,
+      "ms": 2196,
       "version": "0.1.4"
     },
     {
@@ -2519,7 +2519,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10669,
+      "ms": 2149,
       "version": "0.1.4"
     },
     {
@@ -2533,7 +2533,7 @@
       "status": "verified",
       "output": "1\n2\n3",
       "errors": "",
-      "ms": 8874,
+      "ms": 1877,
       "version": "0.1.4"
     },
     {
@@ -2547,7 +2547,7 @@
       "status": "verified",
       "output": "class PSCustomObject\n{\n  A = 1\n}",
       "errors": "",
-      "ms": 11223,
+      "ms": 2033,
       "version": "0.1.4"
     },
     {
@@ -2561,7 +2561,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9207,
+      "ms": 1971,
       "version": "0.1.4"
     },
     {
@@ -2575,7 +2575,7 @@
       "status": "verified",
       "output": "5",
       "errors": "",
-      "ms": 10722,
+      "ms": 1755,
       "version": "0.1.4"
     },
     {
@@ -2589,7 +2589,7 @@
       "status": "verified",
       "output": "False",
       "errors": "",
-      "ms": 10079,
+      "ms": 1748,
       "version": "0.1.4"
     },
     {
@@ -2603,7 +2603,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10401,
+      "ms": 1701,
       "version": "0.1.4"
     },
     {
@@ -2617,7 +2617,7 @@
       "status": "verified",
       "output": "1.5",
       "errors": "",
-      "ms": 10298,
+      "ms": 1687,
       "version": "0.1.4"
     },
     {
@@ -2631,7 +2631,7 @@
       "status": "verified",
       "output": "/work",
       "errors": "",
-      "ms": 8796,
+      "ms": 1855,
       "version": "0.1.4"
     },
     {
@@ -2645,7 +2645,7 @@
       "status": "verified",
       "output": "work",
       "errors": "",
-      "ms": 10508,
+      "ms": 1745,
       "version": "0.1.4"
     },
     {
@@ -2659,7 +2659,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10809,
+      "ms": 1574,
       "version": "0.1.4"
     },
     {
@@ -2673,7 +2673,7 @@
       "status": "verified",
       "output": "6",
       "errors": "",
-      "ms": 10486,
+      "ms": 1375,
       "version": "0.1.4"
     },
     {
@@ -2687,7 +2687,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 10082,
+      "ms": 1364,
       "version": "0.1.4"
     },
     {
@@ -2701,7 +2701,7 @@
       "status": "verified",
       "output": "started",
       "errors": "",
-      "ms": 10001,
+      "ms": 1418,
       "version": "0.1.4"
     },
     {
@@ -2715,7 +2715,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11300,
+      "ms": 2385,
       "version": "0.1.4"
     },
     {
@@ -2729,7 +2729,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10597,
+      "ms": 1388,
       "version": "0.1.4"
     },
     {
@@ -2743,7 +2743,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11090,
+      "ms": 1435,
       "version": "0.1.4"
     },
     {
@@ -2757,7 +2757,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 8693,
+      "ms": 1271,
       "version": "0.1.4"
     },
     {
@@ -2771,7 +2771,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12005,
+      "ms": 1216,
       "version": "0.1.4"
     },
     {
@@ -2785,7 +2785,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10305,
+      "ms": 1362,
       "version": "0.1.4"
     },
     {
@@ -2799,7 +2799,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 13572,
+      "ms": 1231,
       "version": "0.1.4"
     },
     {
@@ -2813,7 +2813,7 @@
       "status": "verified",
       "output": "hello",
       "errors": "",
-      "ms": 10971,
+      "ms": 1251,
       "version": "0.1.4"
     },
     {
@@ -2827,7 +2827,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11706,
+      "ms": 1252,
       "version": "0.1.4"
     },
     {
@@ -2841,7 +2841,7 @@
       "status": "verified",
       "output": "arc-value",
       "errors": "",
-      "ms": 12576,
+      "ms": 1256,
       "version": "0.1.4"
     },
     {
@@ -2855,7 +2855,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10581,
+      "ms": 1530,
       "version": "0.1.4"
     },
     {
@@ -2869,7 +2869,7 @@
       "status": "verified",
       "output": "200",
       "errors": "",
-      "ms": 10493,
+      "ms": 1297,
       "version": "0.1.4"
     },
     {
@@ -2883,7 +2883,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 11180,
+      "ms": 989,
       "version": "0.1.4"
     },
     {
@@ -2893,11 +2893,11 @@
       "expected": "42",
       "note": "Reflection emit is unavailable in browser-wasm.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
+      "expect": "error",
+      "status": "error",
       "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 10800,
+      "errors": "Argument 'Add-Type' is not recognized as a cmdlet: Could not load type of field 'Microsoft.PowerShell.Commands.AddTypeCommand:s_autoReferencedAssemblies' (16) due to: Could not load file or assembly 'Microsoft.CodeAnalysis, Version=5.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35' or one of its dependencies.\nAt line:1 char:1\n+ Add-Type -TypeDefinition 'public class ProbeType { public static int  …\n+ ~~~~~~~~\nUnable to find type [ProbeType].\nAt line:1 char:97\n+ … pe { public static int V",
+      "ms": 1005,
       "version": "0.1.4"
     },
     {
@@ -2911,7 +2911,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 12098,
+      "ms": 1060,
       "version": "0.1.4"
     },
     {
@@ -2925,7 +2925,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 12188,
+      "ms": 1046,
       "version": "0.1.4"
     },
     {
@@ -2939,7 +2939,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 11415,
+      "ms": 1004,
       "version": "0.1.4"
     },
     {
@@ -2953,7 +2953,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9198,
+      "ms": 1151,
       "version": "0.1.4"
     },
     {
@@ -2967,7 +2967,7 @@
       "status": "error",
       "output": "caught: The expression after '&' in a pipeline element produced an object that was not valid. It must result in a command name, a script block, or a CommandInfo object.",
       "errors": "The term 'clear' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\nAt line:3 char:8\n+     & (Get-Command -CommandType Application clear | Select-Object -Fi …\n+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "ms": 11685,
+      "ms": 1182,
       "version": "0.1.4"
     },
     {
@@ -2981,7 +2981,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10901,
+      "ms": 1196,
       "version": "0.1.4"
     },
     {
@@ -2995,7 +2995,7 @@
       "status": "error",
       "output": "caught: The property cannot be cleared because the property is not supported. Only the Attributes property can be cleared.",
       "errors": "",
-      "ms": 12100,
+      "ms": 1316,
       "version": "0.1.4"
     },
     {
@@ -3009,7 +3009,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12213,
+      "ms": 1197,
       "version": "0.1.4"
     },
     {
@@ -3023,7 +3023,7 @@
       "status": "verified",
       "output": "secret",
       "errors": "",
-      "ms": 11708,
+      "ms": 1088,
       "version": "0.1.4"
     },
     {
@@ -3037,7 +3037,7 @@
       "status": "error",
       "output": "caught: Cannot use interface. The IDynamicPropertyCmdletProvider interface is not implemented by this provider.",
       "errors": "",
-      "ms": 10005,
+      "ms": 1089,
       "version": "0.1.4"
     },
     {
@@ -3051,7 +3051,7 @@
       "status": "error",
       "output": "caught: Cannot find job with id 9999.",
       "errors": "",
-      "ms": 12481,
+      "ms": 1123,
       "version": "0.1.4"
     },
     {
@@ -3065,7 +3065,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 10715,
+      "ms": 1075,
       "version": "0.1.4"
     },
     {
@@ -3079,7 +3079,7 @@
       "status": "error",
       "output": "caught: ArgumentNull_Generic Arg_ParamName_Name, No Runspace was found.",
       "errors": "",
-      "ms": 11795,
+      "ms": 1093,
       "version": "0.1.4"
     },
     {
@@ -3093,7 +3093,7 @@
       "status": "verified",
       "output": "done",
       "errors": "warnings: Enabling and disabling experimental features do not take effect until next start of PowerShell.",
-      "ms": 13307,
+      "ms": 1075,
       "version": "0.1.4"
     },
     {
@@ -3107,7 +3107,7 @@
       "status": "verified",
       "output": "False",
       "errors": "",
-      "ms": 9373,
+      "ms": 1044,
       "version": "0.1.4"
     },
     {
@@ -3121,7 +3121,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 8705,
+      "ms": 979,
       "version": "0.1.4"
     },
     {
@@ -3135,7 +3135,7 @@
       "status": "verified",
       "output": "done",
       "errors": "warnings: Enabling and disabling experimental features do not take effect until next start of PowerShell.",
-      "ms": 10788,
+      "ms": 1114,
       "version": "0.1.4"
     },
     {
@@ -3149,7 +3149,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 13819,
+      "ms": 1021,
       "version": "0.1.4"
     },
     {
@@ -3163,7 +3163,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9436,
+      "ms": 980,
       "version": "0.1.4"
     },
     {
@@ -3177,7 +3177,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 10604,
+      "ms": 1013,
       "version": "0.1.4"
     },
     {
@@ -3187,11 +3187,11 @@
       "expected": "caught",
       "note": "Remoting is unavailable.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 11515,
+      "expect": "error",
+      "status": "error",
+      "output": "caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager",
+      "errors": "",
+      "ms": 1020,
       "version": "0.1.4"
     },
     {
@@ -3205,7 +3205,7 @@
       "status": "error",
       "output": "caught: Command ' 'exec-value' ' was not found. The specified command must be an executable.",
       "errors": "",
-      "ms": 10823,
+      "ms": 1199,
       "version": "0.1.4"
     },
     {
@@ -3219,7 +3219,7 @@
       "status": "error",
       "output": "caught: Arg_NotImplementedException",
       "errors": "",
-      "ms": 11759,
+      "ms": 1143,
       "version": "0.1.4"
     },
     {
@@ -3233,7 +3233,7 @@
       "status": "error",
       "output": "caught: Arg_NotImplementedException",
       "errors": "",
-      "ms": 10100,
+      "ms": 1104,
       "version": "0.1.4"
     },
     {
@@ -3247,7 +3247,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9304,
+      "ms": 1063,
       "version": "0.1.4"
     },
     {
@@ -3261,7 +3261,7 @@
       "status": "error",
       "output": "caught: The Export-ModuleMember cmdlet can only be called from inside a module.",
       "errors": "",
-      "ms": 10202,
+      "ms": 1116,
       "version": "0.1.4"
     },
     {
@@ -3269,13 +3269,13 @@
       "name": "Export-PSSession",
       "code": "try { $s = New-PSSession -ErrorAction Stop; Export-PSSession -Session $s -OutputModule /work/probe-session -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }",
       "expected": "caught",
-      "note": "Remoting is unavailable.",
+      "note": "New-PSSession fails before the target command.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 12618,
+      "expect": "error",
+      "status": "error",
+      "output": "caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager",
+      "errors": "",
+      "ms": 1233,
       "version": "0.1.4"
     },
     {
@@ -3289,7 +3289,7 @@
       "status": "error",
       "output": "caught: WinVerifyTrust",
       "errors": "",
-      "ms": 11785,
+      "ms": 1049,
       "version": "0.1.4"
     },
     {
@@ -3303,7 +3303,7 @@
       "status": "error",
       "output": "",
       "errors": "",
-      "ms": 10931,
+      "ms": 1025,
       "version": "0.1.4"
     },
     {
@@ -3317,7 +3317,7 @@
       "status": "error",
       "output": "caught: Cannot unprotect message. The input contained no encrypted content.",
       "errors": "",
-      "ms": 10773,
+      "ms": 1098,
       "version": "0.1.4"
     },
     {
@@ -3344,7 +3344,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12075,
+      "ms": 969,
       "version": "0.1.4"
     },
     {
@@ -3358,7 +3358,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9403,
+      "ms": 1026,
       "version": "0.1.4"
     },
     {
@@ -3372,7 +3372,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11564,
+      "ms": 979,
       "version": "0.1.4"
     },
     {
@@ -3386,7 +3386,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10693,
+      "ms": 886,
       "version": "0.1.4"
     },
     {
@@ -3400,7 +3400,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 8904,
+      "ms": 994,
       "version": "0.1.4"
     },
     {
@@ -3414,7 +3414,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9207,
+      "ms": 1151,
       "version": "0.1.4"
     },
     {
@@ -3428,7 +3428,7 @@
       "status": "error",
       "output": "caught: Command cannot find any of the specified files.",
       "errors": "",
-      "ms": 10987,
+      "ms": 1135,
       "version": "0.1.4"
     },
     {
@@ -3442,7 +3442,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 9286,
+      "ms": 1234,
       "version": "0.1.4"
     },
     {
@@ -3456,7 +3456,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11094,
+      "ms": 1075,
       "version": "0.1.4"
     },
     {
@@ -3470,7 +3470,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 12113,
+      "ms": 1146,
       "version": "0.1.4"
     },
     {
@@ -3484,7 +3484,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 11706,
+      "ms": 1197,
       "version": "0.1.4"
     },
     {
@@ -3498,7 +3498,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10496,
+      "ms": 1146,
       "version": "0.1.4"
     },
     {
@@ -3512,7 +3512,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 8191,
+      "ms": 1119,
       "version": "0.1.4"
     },
     {
@@ -3526,7 +3526,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9299,
+      "ms": 1201,
       "version": "0.1.4"
     },
     {
@@ -3540,7 +3540,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11289,
+      "ms": 1176,
       "version": "0.1.4"
     },
     {
@@ -3554,7 +3554,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9906,
+      "ms": 1134,
       "version": "0.1.4"
     },
     {
@@ -3568,7 +3568,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 15309,
+      "ms": 1504,
       "version": "0.1.4"
     },
     {
@@ -3582,7 +3582,7 @@
       "status": "verified",
       "output": "Get-Date",
       "errors": "",
-      "ms": 11138,
+      "ms": 1064,
       "version": "0.1.4"
     },
     {
@@ -3590,13 +3590,13 @@
       "name": "Import-PSSession",
       "code": "try { $s = New-PSSession -ErrorAction Stop; Import-PSSession -Session $s -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }",
       "expected": "caught",
-      "note": "Remoting is unavailable.",
+      "note": "New-PSSession fails before the target command.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 10810,
+      "expect": "error",
+      "status": "error",
+      "output": "caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager",
+      "errors": "",
+      "ms": 1053,
       "version": "0.1.4"
     },
     {
@@ -3610,7 +3610,7 @@
       "status": "error",
       "output": "caught: Cannot locate the history for Id 9999.",
       "errors": "",
-      "ms": 10072,
+      "ms": 907,
       "version": "0.1.4"
     },
     {
@@ -3624,7 +3624,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 10898,
+      "ms": 882,
       "version": "0.1.4"
     },
     {
@@ -3638,7 +3638,7 @@
       "status": "error",
       "output": "caught: Cannot use interface. The IDynamicPropertyCmdletProvider interface is not implemented by this provider.",
       "errors": "",
-      "ms": 11684,
+      "ms": 875,
       "version": "0.1.4"
     },
     {
@@ -3652,7 +3652,7 @@
       "status": "verified",
       "output": "Get-Date",
       "errors": "",
-      "ms": 11715,
+      "ms": 1114,
       "version": "0.1.4"
     },
     {
@@ -3666,7 +3666,7 @@
       "status": "error",
       "output": "True",
       "errors": "",
-      "ms": 10812,
+      "ms": 1120,
       "version": "0.1.4"
     },
     {
@@ -3680,7 +3680,7 @@
       "status": "error",
       "output": "caught: Cannot use interface. The IDynamicPropertyCmdletProvider interface is not implemented by this provider.",
       "errors": "",
-      "ms": 9691,
+      "ms": 1145,
       "version": "0.1.4"
     },
     {
@@ -3694,7 +3694,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 12395,
+      "ms": 1275,
       "version": "0.1.4"
     },
     {
@@ -3708,7 +3708,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9630,
+      "ms": 1176,
       "version": "0.1.4"
     },
     {
@@ -3722,7 +3722,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9993,
+      "ms": 1022,
       "version": "0.1.4"
     },
     {
@@ -3732,11 +3732,11 @@
       "expected": "caught",
       "note": "Remoting is unavailable.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 12774,
+      "expect": "error",
+      "status": "error",
+      "output": "caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager",
+      "errors": "",
+      "ms": 1013,
       "version": "0.1.4"
     },
     {
@@ -3750,7 +3750,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11000,
+      "ms": 1041,
       "version": "0.1.4"
     },
     {
@@ -3764,7 +3764,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9516,
+      "ms": 946,
       "version": "0.1.4"
     },
     {
@@ -3778,7 +3778,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 8808,
+      "ms": 986,
       "version": "0.1.4"
     },
     {
@@ -3792,7 +3792,7 @@
       "status": "verified",
       "output": "",
       "errors": "",
-      "ms": 12585,
+      "ms": 1201,
       "version": "0.1.4"
     },
     {
@@ -3806,7 +3806,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10079,
+      "ms": 1008,
       "version": "0.1.4"
     },
     {
@@ -3820,7 +3820,7 @@
       "status": "error",
       "output": "caught: To use the Out-GridView, install Windows PowerShell ISE by using Server Manager, and then restart this application. ()",
       "errors": "",
-      "ms": 11179,
+      "ms": 1079,
       "version": "0.1.4"
     },
     {
@@ -3834,7 +3834,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10495,
+      "ms": 1006,
       "version": "0.1.4"
     },
     {
@@ -3848,7 +3848,7 @@
       "status": "error",
       "output": "caught: GetDesktopWindow",
       "errors": "",
-      "ms": 10620,
+      "ms": 1032,
       "version": "0.1.4"
     },
     {
@@ -3875,7 +3875,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 11807,
+      "ms": 1045,
       "version": "0.1.4"
     },
     {
@@ -3889,7 +3889,7 @@
       "status": "error",
       "output": "caught: Cannot process argument because the value of argument \"applicationBase\" is null. Change the value of argument \"applicationBase\" to a non-null value.",
       "errors": "",
-      "ms": 10507,
+      "ms": 990,
       "version": "0.1.4"
     },
     {
@@ -3903,7 +3903,7 @@
       "status": "error",
       "output": "caught: The command cannot find a job with the job ID 9999. Verify the value of the Id parameter and then try the command again.",
       "errors": "",
-      "ms": 10699,
+      "ms": 982,
       "version": "0.1.4"
     },
     {
@@ -3917,7 +3917,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10008,
+      "ms": 936,
       "version": "0.1.4"
     },
     {
@@ -3931,7 +3931,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 9306,
+      "ms": 1076,
       "version": "0.1.4"
     },
     {
@@ -3945,7 +3945,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 10481,
+      "ms": 1064,
       "version": "0.1.4"
     },
     {
@@ -3959,7 +3959,7 @@
       "status": "verified",
       "output": "False",
       "errors": "",
-      "ms": 10783,
+      "ms": 999,
       "version": "0.1.4"
     },
     {
@@ -3973,7 +3973,7 @@
       "status": "error",
       "output": "done",
       "errors": "",
-      "ms": 11716,
+      "ms": 1051,
       "version": "0.1.4"
     },
     {
@@ -3987,7 +3987,7 @@
       "status": "error",
       "output": "caught: Cannot use interface. The IDynamicPropertyCmdletProvider interface is not implemented by this provider.",
       "errors": "",
-      "ms": 9674,
+      "ms": 1074,
       "version": "0.1.4"
     },
     {
@@ -4001,7 +4001,7 @@
       "status": "error",
       "output": "caught: The command cannot find a job with the job ID 9999. Verify the value of the Id parameter and then try the command again.",
       "errors": "",
-      "ms": 12394,
+      "ms": 1017,
       "version": "0.1.4"
     },
     {
@@ -4015,7 +4015,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 9701,
+      "ms": 1313,
       "version": "0.1.4"
     },
     {
@@ -4029,7 +4029,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 9598,
+      "ms": 957,
       "version": "0.1.4"
     },
     {
@@ -4043,7 +4043,7 @@
       "status": "error",
       "output": "caught: The remote session with the session ID 9999 is not available.",
       "errors": "",
-      "ms": 10809,
+      "ms": 990,
       "version": "0.1.4"
     },
     {
@@ -4057,7 +4057,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9813,
+      "ms": 1004,
       "version": "0.1.4"
     },
     {
@@ -4071,7 +4071,7 @@
       "status": "error",
       "output": "caught: Cannot use interface. The IDynamicPropertyCmdletProvider interface is not implemented by this provider.",
       "errors": "",
-      "ms": 8905,
+      "ms": 1010,
       "version": "0.1.4"
     },
     {
@@ -4085,7 +4085,7 @@
       "status": "error",
       "output": "caught: The term 'shutdown' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
       "errors": "",
-      "ms": 10094,
+      "ms": 1314,
       "version": "0.1.4"
     },
     {
@@ -4099,7 +4099,7 @@
       "status": "error",
       "output": "caught: Failed to save Help for the module(s) 'Microsoft.PowerShell.Core' with UI culture(s) {en-US} : The path /work/help is not a valid directory. Make sure the directory exists and retry..\nEnglish-US help content is available and can be saved using: Save-Help -UICulture en-US.",
       "errors": "",
-      "ms": 10794,
+      "ms": 1293,
       "version": "0.1.4"
     },
     {
@@ -4113,7 +4113,7 @@
       "status": "error",
       "output": "caught: Arg_PlatformNotSupported",
       "errors": "warnings: The command 'Send-MailMessage' is obsolete. This cmdlet does not guarantee secure connections to SMTP servers. While there is no immediate replacement available in PowerShell, we recommend you do not use Send-MailMessage at this time. See https://aka.ms/SendMailMessage for more information.",
-      "ms": 11496,
+      "ms": 1158,
       "version": "0.1.4"
     },
     {
@@ -4127,7 +4127,7 @@
       "status": "error",
       "output": "caught: Cannot bind argument to parameter 'Certificate' because it is null.",
       "errors": "",
-      "ms": 10295,
+      "ms": 1042,
       "version": "0.1.4"
     },
     {
@@ -4141,7 +4141,7 @@
       "status": "error",
       "output": "",
       "errors": "",
-      "ms": 10618,
+      "ms": 983,
       "version": "0.1.4"
     },
     {
@@ -4155,7 +4155,7 @@
       "status": "error",
       "output": "caught: Operation not permitted",
       "errors": "",
-      "ms": 10101,
+      "ms": 1096,
       "version": "0.1.4"
     },
     {
@@ -4163,13 +4163,13 @@
       "name": "Set-ExecutionPolicy",
       "code": "Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; (Get-ExecutionPolicy -Scope Process).ToString()",
       "expected": "Bypass",
-      "note": "Traps the wasm engine.",
+      "note": "Changing execution policy is unavailable.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 9794,
+      "expect": "error",
+      "status": "error",
+      "output": "Unrestricted",
+      "errors": "Arg_PlatformNotSupported\nAt line:1 char:1\n+ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; (G …\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "ms": 1107,
       "version": "0.1.4"
     },
     {
@@ -4183,7 +4183,7 @@
       "status": "verified",
       "output": "after",
       "errors": "",
-      "ms": 10495,
+      "ms": 1049,
       "version": "0.1.4"
     },
     {
@@ -4197,7 +4197,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9097,
+      "ms": 1028,
       "version": "0.1.4"
     },
     {
@@ -4211,7 +4211,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12204,
+      "ms": 1239,
       "version": "0.1.4"
     },
     {
@@ -4225,7 +4225,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9525,
+      "ms": 1005,
       "version": "0.1.4"
     },
     {
@@ -4239,7 +4239,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10600,
+      "ms": 1028,
       "version": "0.1.4"
     },
     {
@@ -4253,7 +4253,7 @@
       "status": "error",
       "output": "caught: To use the Show-Command, install Windows PowerShell ISE by using Server Manager, and then restart this application. ()",
       "errors": "",
-      "ms": 10303,
+      "ms": 1049,
       "version": "0.1.4"
     },
     {
@@ -4267,7 +4267,7 @@
       "status": "verified",
       "output": "Title",
       "errors": "",
-      "ms": 11591,
+      "ms": 1088,
       "version": "0.1.4"
     },
     {
@@ -4281,7 +4281,7 @@
       "status": "error",
       "output": "caught: The pwsh executable cannot be found at \"pwsh\".\nNote that 'Start-Job' is not supported by design in scenarios where PowerShell is being hosted in other applications. Instead, usage of the 'ThreadJob' module is recommended in such scenarios.",
       "errors": "",
-      "ms": 9499,
+      "ms": 1173,
       "version": "0.1.4"
     },
     {
@@ -4295,7 +4295,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 12210,
+      "ms": 1101,
       "version": "0.1.4"
     },
     {
@@ -4309,7 +4309,7 @@
       "status": "error",
       "output": "caught: The term 'shutdown' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
       "errors": "",
-      "ms": 10228,
+      "ms": 958,
       "version": "0.1.4"
     },
     {
@@ -4323,7 +4323,7 @@
       "status": "error",
       "output": "caught: The command cannot find a job with the job ID 9999. Verify the value of the Id parameter and then try the command again.",
       "errors": "",
-      "ms": 10588,
+      "ms": 944,
       "version": "0.1.4"
     },
     {
@@ -4337,7 +4337,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 9676,
+      "ms": 1233,
       "version": "0.1.4"
     },
     {
@@ -4351,7 +4351,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10517,
+      "ms": 1065,
       "version": "0.1.4"
     },
     {
@@ -4365,7 +4365,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12692,
+      "ms": 1365,
       "version": "0.1.4"
     },
     {
@@ -4379,7 +4379,7 @@
       "status": "error",
       "output": "caught: SystemNetPing_PlatformNotSupported",
       "errors": "",
-      "ms": 12783,
+      "ms": 1132,
       "version": "0.1.4"
     },
     {
@@ -4393,7 +4393,7 @@
       "status": "verified",
       "output": "probe-test",
       "errors": "",
-      "ms": 10308,
+      "ms": 1365,
       "version": "0.1.4"
     },
     {
@@ -4405,9 +4405,9 @@
       "allowErrors": false,
       "expect": "ok",
       "status": "verified",
-      "output": "2026\ndone\n2026-12-20 06:01:23.1110 ParameterBinding Information: 0 : BIND NAMED cmd line args [Get-Date]\n2026-12-20 06:01:23.4030 ParameterBinding Information: 0 :     BIND arg [yyyy] to parameter [Format]\n2026-12-20 06:01:23.4040 ParameterBinding Information: 0 :         COERCE arg to [System.String]\n2026-12-20 06:01:23.4050 ParameterBinding Information: 0 :             Parameter and arg types the same, no coercion is needed.\n2026-12-20 06:01:23.4090 ParameterBinding Information: 0 :         BI",
+      "output": "2026\ndone\n2026-12-31 15:55:56.9380 ParameterBinding Information: 0 : BIND NAMED cmd line args [Get-Date]\n2026-12-31 15:55:56.9460 ParameterBinding Information: 0 :     BIND arg [yyyy] to parameter [Format]\n2026-12-31 15:55:56.9460 ParameterBinding Information: 0 :         COERCE arg to [System.String]\n2026-12-31 15:55:56.9470 ParameterBinding Information: 0 :             Parameter and arg types the same, no coercion is needed.\n2026-12-31 15:55:56.9470 ParameterBinding Information: 0 :         BI",
       "errors": "",
-      "ms": 11724,
+      "ms": 1258,
       "version": "0.1.4"
     },
     {
@@ -4421,7 +4421,7 @@
       "status": "error",
       "output": "caught: getxattr",
       "errors": "",
-      "ms": 10916,
+      "ms": 1649,
       "version": "0.1.4"
     },
     {
@@ -4435,7 +4435,7 @@
       "status": "error",
       "output": "caught: Cannot unprotect message. The input contained no encrypted content. Specify the '-IncludeContext' parameter if you wish to output the original content when no encrypted content is detected.",
       "errors": "",
-      "ms": 9074,
+      "ms": 1604,
       "version": "0.1.4"
     },
     {
@@ -4449,7 +4449,7 @@
       "status": "error",
       "output": "0",
       "errors": "",
-      "ms": 11310,
+      "ms": 1680,
       "version": "0.1.4"
     },
     {
@@ -4463,7 +4463,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9206,
+      "ms": 1593,
       "version": "0.1.4"
     },
     {
@@ -4477,7 +4477,7 @@
       "status": "error",
       "output": "caught: Failed to update Help for the module(s) :\n'Microsoft.PowerShell.Core'\nThe ModuleBase directory cannot be found. Verify the directory and try again.",
       "errors": "",
-      "ms": 9804,
+      "ms": 1699,
       "version": "0.1.4"
     },
     {
@@ -4491,7 +4491,7 @@
       "status": "verified",
       "output": "a,b",
       "errors": "",
-      "ms": 10009,
+      "ms": 1542,
       "version": "0.1.4"
     },
     {
@@ -4505,7 +4505,7 @@
       "status": "verified",
       "output": "note-value",
       "errors": "",
-      "ms": 10901,
+      "ms": 2544,
       "version": "0.1.4"
     },
     {
@@ -4532,7 +4532,7 @@
       "status": "error",
       "output": "False",
       "errors": "",
-      "ms": 12957,
+      "ms": 4444,
       "version": "0.1.4"
     },
     {
@@ -4546,7 +4546,7 @@
       "status": "error",
       "output": "caught: The command cannot find a job with the job ID 9999. Verify the value of the Id parameter and then try the command again.",
       "errors": "",
-      "ms": 8002,
+      "ms": 2215,
       "version": "0.1.4"
     },
     {
@@ -4560,7 +4560,7 @@
       "status": "error",
       "output": "caught: Process_PlatformNotSupported",
       "errors": "",
-      "ms": 9611,
+      "ms": 2264,
       "version": "0.1.4"
     },
     {
@@ -4574,7 +4574,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9479,
+      "ms": 2189,
       "version": "0.1.4"
     },
     {
@@ -4588,7 +4588,7 @@
       "status": "verified",
       "output": "14",
       "errors": "",
-      "ms": 11504,
+      "ms": 2225,
       "version": "0.1.4"
     },
     {
@@ -4602,7 +4602,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 10798,
+      "ms": 1891,
       "version": "0.1.4"
     },
     {
@@ -4616,7 +4616,7 @@
       "status": "verified",
       "output": "derived",
       "errors": "",
-      "ms": 11505,
+      "ms": 1884,
       "version": "0.1.4"
     },
     {
@@ -4630,7 +4630,7 @@
       "status": "verified",
       "output": "Green:2",
       "errors": "",
-      "ms": 12691,
+      "ms": 2425,
       "version": "0.1.4"
     },
     {
@@ -4644,7 +4644,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 10975,
+      "ms": 1896,
       "version": "0.1.4"
     },
     {
@@ -4658,7 +4658,7 @@
       "status": "verified",
       "output": "11",
       "errors": "",
-      "ms": 9004,
+      "ms": 1810,
       "version": "0.1.4"
     },
     {
@@ -4672,7 +4672,7 @@
       "status": "verified",
       "output": "caught",
       "errors": "",
-      "ms": 8894,
+      "ms": 1584,
       "version": "0.1.4"
     },
     {
@@ -4686,7 +4686,7 @@
       "status": "verified",
       "output": "trapped\nafter",
       "errors": "",
-      "ms": 11013,
+      "ms": 1740,
       "version": "0.1.4"
     },
     {
@@ -4700,7 +4700,7 @@
       "status": "verified",
       "output": "hello probe 5",
       "errors": "",
-      "ms": 10101,
+      "ms": 1711,
       "version": "0.1.4"
     },
     {
@@ -4714,7 +4714,7 @@
       "status": "verified",
       "output": "line1\nline2",
       "errors": "",
-      "ms": 9328,
+      "ms": 1578,
       "version": "0.1.4"
     },
     {
@@ -4728,7 +4728,7 @@
       "status": "verified",
       "output": "3,1,1024",
       "errors": "",
-      "ms": 12482,
+      "ms": 1774,
       "version": "0.1.4"
     },
     {
@@ -4742,7 +4742,7 @@
       "status": "verified",
       "output": "TrueTrueTrue",
       "errors": "",
-      "ms": 10640,
+      "ms": 1548,
       "version": "0.1.4"
     },
     {
@@ -4756,7 +4756,7 @@
       "status": "verified",
       "output": "yesfallback",
       "errors": "",
-      "ms": 8425,
+      "ms": 1370,
       "version": "0.1.4"
     },
     {
@@ -4770,7 +4770,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 8381,
+      "ms": 2945,
       "version": "0.1.4"
     },
     {
@@ -4784,7 +4784,7 @@
       "status": "verified",
       "output": "two",
       "errors": "",
-      "ms": 10187,
+      "ms": 2695,
       "version": "0.1.4"
     },
     {
@@ -4798,7 +4798,7 @@
       "status": "verified",
       "output": "6,3",
       "errors": "",
-      "ms": 10988,
+      "ms": 2937,
       "version": "0.1.4"
     },
     {
@@ -4812,7 +4812,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 9682,
+      "ms": 3102,
       "version": "0.1.4"
     },
     {
@@ -4826,7 +4826,7 @@
       "status": "verified",
       "output": "12",
       "errors": "",
-      "ms": 10669,
+      "ms": 3871,
       "version": "0.1.4"
     },
     {
@@ -4840,7 +4840,7 @@
       "status": "verified",
       "output": "/work/a.txt",
       "errors": "",
-      "ms": 12095,
+      "ms": 3268,
       "version": "0.1.4"
     },
     {
@@ -4854,7 +4854,7 @@
       "status": "verified",
       "output": "a,b",
       "errors": "",
-      "ms": 9777,
+      "ms": 2822,
       "version": "0.1.4"
     },
     {
@@ -4868,7 +4868,7 @@
       "status": "verified",
       "output": "52,3",
       "errors": "",
-      "ms": 10792,
+      "ms": 2971,
       "version": "0.1.4"
     },
     {
@@ -4882,7 +4882,7 @@
       "status": "verified",
       "output": "42.5",
       "errors": "",
-      "ms": 8932,
+      "ms": 2846,
       "version": "0.1.4"
     },
     {
@@ -4896,7 +4896,7 @@
       "status": "verified",
       "output": "a#b#2",
       "errors": "",
-      "ms": 10417,
+      "ms": 2752,
       "version": "0.1.4"
     },
     {
@@ -4910,7 +4910,7 @@
       "status": "verified",
       "output": "007-x",
       "errors": "",
-      "ms": 8100,
+      "ms": 1927,
       "version": "0.1.4"
     },
     {
@@ -4924,7 +4924,7 @@
       "status": "verified",
       "output": "redir-value",
       "errors": "",
-      "ms": 10982,
+      "ms": 2444,
       "version": "0.1.4"
     },
     {
@@ -4938,7 +4938,7 @@
       "status": "verified",
       "output": "a,b",
       "errors": "",
-      "ms": 9723,
+      "ms": 2841,
       "version": "0.1.4"
     },
     {
@@ -4952,7 +4952,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9698,
+      "ms": 2816,
       "version": "0.1.4"
     },
     {
@@ -4966,7 +4966,7 @@
       "status": "error",
       "output": "caught: ParseException",
       "errors": "",
-      "ms": 10098,
+      "ms": 2790,
       "version": "0.1.4"
     },
     {
@@ -4980,7 +4980,7 @@
       "status": "error",
       "output": "caught: Arg_DivideByZero",
       "errors": "",
-      "ms": 12116,
+      "ms": 2652,
       "version": "0.1.4"
     },
     {
@@ -4994,7 +4994,7 @@
       "status": "error",
       "output": "caught: CommandNotFoundException",
       "errors": "",
-      "ms": 8289,
+      "ms": 2851,
       "version": "0.1.4"
     },
     {
@@ -5008,7 +5008,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 9570,
+      "ms": 3141,
       "version": "0.1.4"
     },
     {
@@ -5022,7 +5022,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 8328,
+      "ms": 2951,
       "version": "0.1.4"
     },
     {
@@ -5030,27 +5030,27 @@
       "name": "PSObject.Properties enumeration",
       "code": "$x = [pscustomobject]@{ Name = 'a' }; $x.PSObject.Properties.Name",
       "expected": "Name",
-      "note": "Known wasm trap in member resolution.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 7499,
+      "expect": "ok",
+      "status": "verified",
+      "output": "Name",
+      "errors": "",
+      "ms": 3237,
       "version": "0.1.4"
     },
     {
       "category": "language",
       "name": "PSObject.Methods enumeration",
-      "code": "'x'.PSObject.Methods.Name | Select-Object -First 1",
-      "expected": null,
-      "note": "Known wasm trap in member resolution.",
+      "code": "'x'.PSObject.Methods.Name -contains 'ToString'",
+      "expected": "True",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 11199,
+      "expect": "ok",
+      "status": "verified",
+      "output": "True",
+      "errors": "",
+      "ms": 3586,
       "version": "0.1.4"
     },
     {
@@ -5064,7 +5064,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 11777,
+      "ms": 3314,
       "version": "0.1.4"
     },
     {
@@ -5078,7 +5078,7 @@
       "status": "verified",
       "output": "6",
       "errors": "",
-      "ms": 10009,
+      "ms": 2845,
       "version": "0.1.4"
     },
     {
@@ -5092,7 +5092,7 @@
       "status": "verified",
       "output": "3",
       "errors": "",
-      "ms": 8269,
+      "ms": 2780,
       "version": "0.1.4"
     },
     {
@@ -5106,7 +5106,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 9802,
+      "ms": 2450,
       "version": "0.1.4"
     },
     {
@@ -5120,7 +5120,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 10295,
+      "ms": 2399,
       "version": "0.1.4"
     },
     {
@@ -5134,7 +5134,7 @@
       "status": "verified",
       "output": "50005000",
       "errors": "",
-      "ms": 12868,
+      "ms": 2938,
       "version": "0.1.4"
     },
     {
@@ -5148,7 +5148,7 @@
       "status": "verified",
       "output": "610",
       "errors": "",
-      "ms": 20017,
+      "ms": 3378,
       "version": "0.1.4"
     },
     {
@@ -5162,7 +5162,7 @@
       "status": "verified",
       "output": "6:2",
       "errors": "",
-      "ms": 9489,
+      "ms": 2158,
       "version": "0.1.4"
     },
     {
@@ -5176,7 +5176,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 9411,
+      "ms": 1575,
       "version": "0.1.4"
     },
     {
@@ -5190,7 +5190,7 @@
       "status": "verified",
       "output": "12:3.14",
       "errors": "",
-      "ms": 9714,
+      "ms": 1188,
       "version": "0.1.4"
     },
     {
@@ -5204,7 +5204,7 @@
       "status": "verified",
       "output": "2026-01-02:90",
       "errors": "",
-      "ms": 12690,
+      "ms": 1173,
       "version": "0.1.4"
     },
     {
@@ -5218,7 +5218,7 @@
       "status": "verified",
       "output": "1,3",
       "errors": "",
-      "ms": 9114,
+      "ms": 1217,
       "version": "0.1.4"
     },
     {
@@ -5232,7 +5232,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 11186,
+      "ms": 1100,
       "version": "0.1.4"
     },
     {
@@ -5246,7 +5246,7 @@
       "status": "verified",
       "output": "ab",
       "errors": "",
-      "ms": 9097,
+      "ms": 1130,
       "version": "0.1.4"
     },
     {
@@ -5260,7 +5260,7 @@
       "status": "verified",
       "output": "9",
       "errors": "",
-      "ms": 9682,
+      "ms": 1384,
       "version": "0.1.4"
     },
     {
@@ -5274,7 +5274,7 @@
       "status": "verified",
       "output": "cHJvYmU=",
       "errors": "",
-      "ms": 10003,
+      "ms": 1460,
       "version": "0.1.4"
     },
     {
@@ -5288,7 +5288,7 @@
       "status": "verified",
       "output": "36",
       "errors": "",
-      "ms": 9726,
+      "ms": 1406,
       "version": "0.1.4"
     },
     {
@@ -5302,7 +5302,7 @@
       "status": "verified",
       "output": "123:a#",
       "errors": "",
-      "ms": 11614,
+      "ms": 1376,
       "version": "0.1.4"
     },
     {
@@ -5316,7 +5316,7 @@
       "status": "verified",
       "output": "18446744073709551616",
       "errors": "",
-      "ms": 10714,
+      "ms": 2181,
       "version": "0.1.4"
     },
     {
@@ -5330,7 +5330,7 @@
       "status": "verified",
       "output": "6",
       "errors": "",
-      "ms": 7990,
+      "ms": 2242,
       "version": "0.1.4"
     },
     {
@@ -5344,7 +5344,7 @@
       "status": "verified",
       "output": "1",
       "errors": "",
-      "ms": 10213,
+      "ms": 2689,
       "version": "0.1.4"
     },
     {
@@ -5352,13 +5352,13 @@
       "name": "JsonDocument",
       "code": "[System.Text.Json.JsonDocument]::Parse('{\"a\": 1}').RootElement.GetProperty('a').GetInt32()",
       "expected": "1",
-      "note": "Traps the wasm engine.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 10217,
+      "expect": "ok",
+      "status": "verified",
+      "output": "1",
+      "errors": "",
+      "ms": 2676,
       "version": "0.1.4"
     },
     {
@@ -5372,7 +5372,7 @@
       "status": "error",
       "output": "caught: Cannot find an overload for \"Serialize\" and the argument count: \"1\".",
       "errors": "",
-      "ms": 8599,
+      "ms": 2659,
       "version": "0.1.4"
     },
     {
@@ -5386,7 +5386,7 @@
       "status": "verified",
       "output": "{\"a\":1}",
       "errors": "",
-      "ms": 7415,
+      "ms": 2667,
       "version": "0.1.4"
     },
     {
@@ -5400,7 +5400,7 @@
       "status": "verified",
       "output": "/work/a.txt",
       "errors": "",
-      "ms": 9615,
+      "ms": 1906,
       "version": "0.1.4"
     },
     {
@@ -5414,7 +5414,7 @@
       "status": "verified",
       "output": "io-value",
       "errors": "",
-      "ms": 10702,
+      "ms": 1592,
       "version": "0.1.4"
     },
     {
@@ -5428,7 +5428,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12104,
+      "ms": 1238,
       "version": "0.1.4"
     },
     {
@@ -5436,13 +5436,13 @@
       "name": "IO.Stream/MemoryStream",
       "code": "$ms = [System.IO.MemoryStream]::new(); $ms.WriteByte(65); $ms.Length",
       "expected": "1",
-      "note": "Traps the wasm engine.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 8991,
+      "expect": "ok",
+      "status": "verified",
+      "output": "1",
+      "errors": "",
+      "ms": 1252,
       "version": "0.1.4"
     },
     {
@@ -5456,7 +5456,7 @@
       "status": "verified",
       "output": "127.0.0.1",
       "errors": "",
-      "ms": 10740,
+      "ms": 1146,
       "version": "0.1.4"
     },
     {
@@ -5470,7 +5470,7 @@
       "status": "verified",
       "output": "example.com",
       "errors": "",
-      "ms": 10096,
+      "ms": 1148,
       "version": "0.1.4"
     },
     {
@@ -5484,7 +5484,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10223,
+      "ms": 1118,
       "version": "0.1.4"
     },
     {
@@ -5498,7 +5498,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9717,
+      "ms": 1006,
       "version": "0.1.4"
     },
     {
@@ -5512,7 +5512,7 @@
       "status": "verified",
       "output": "ja-JP",
       "errors": "",
-      "ms": 8307,
+      "ms": 1169,
       "version": "0.1.4"
     },
     {
@@ -5526,7 +5526,7 @@
       "status": "verified",
       "output": "slept",
       "errors": "",
-      "ms": 9519,
+      "ms": 1287,
       "version": "0.1.4"
     },
     {
@@ -5540,7 +5540,7 @@
       "status": "error",
       "output": "caught: Exception calling \"Wait\" with \"0\" argument(s): \"Cannot wait on monitors on this runtime.\"",
       "errors": "",
-      "ms": 9400,
+      "ms": 1321,
       "version": "0.1.4"
     },
     {
@@ -5554,7 +5554,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 9884,
+      "ms": 1221,
       "version": "0.1.4"
     },
     {
@@ -5562,13 +5562,13 @@
       "name": "SHA256.HashData",
       "code": "[System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes('x'))).Length",
       "expected": "64",
-      "note": "Known wasm trap.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 8636,
+      "expect": "ok",
+      "status": "verified",
+      "output": "64",
+      "errors": "",
+      "ms": 1243,
       "version": "0.1.4"
     },
     {
@@ -5576,13 +5576,13 @@
       "name": "SHA256.Create ComputeHash",
       "code": "$h = [System.Security.Cryptography.SHA256]::Create(); $h.ComputeHash([System.Text.Encoding]::UTF8.GetBytes('x')).Length",
       "expected": "32",
-      "note": "Known wasm trap. Get-FileHash works (different path).",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 11827,
+      "expect": "ok",
+      "status": "verified",
+      "output": "32",
+      "errors": "",
+      "ms": 1229,
       "version": "0.1.4"
     },
     {
@@ -5590,13 +5590,13 @@
       "name": "RandomNumberGenerator.GetBytes",
       "code": "[System.Security.Cryptography.RandomNumberGenerator]::GetBytes(16).Length",
       "expected": "16",
-      "note": "Known wasm trap. Get-SecureRandom works.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 8986,
+      "expect": "ok",
+      "status": "verified",
+      "output": "16",
+      "errors": "",
+      "ms": 1637,
       "version": "0.1.4"
     },
     {
@@ -5610,7 +5610,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 7698,
+      "ms": 1542,
       "version": "0.1.4"
     },
     {
@@ -5618,13 +5618,13 @@
       "name": "ZipArchive construct",
       "code": "$ms = [System.IO.MemoryStream]::new(); $z = [System.IO.Compression.ZipArchive]::new($ms, [System.IO.Compression.ZipArchiveMode]::Create); $z.Dispose(); 'done'",
       "expected": "done",
-      "note": "Known wasm trap. Compress-Archive works (engine implementation).",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 7999,
+      "expect": "ok",
+      "status": "verified",
+      "output": "done",
+      "errors": "",
+      "ms": 1529,
       "version": "0.1.4"
     },
     {
@@ -5632,27 +5632,27 @@
       "name": "TarWriter construct",
       "code": "$ms = [System.IO.MemoryStream]::new(); $t = [System.Formats.Tar.TarWriter]::new($ms); $t.Dispose(); 'done'",
       "expected": "done",
-      "note": "Known wasm trap.",
+      "note": "TarWriter construction fails.",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 9226,
+      "expect": "error",
+      "status": "error",
+      "output": "done",
+      "errors": "Exception calling \".ctor\" with \"1\" argument(s): \"PlatformNotSupported_SystemFormatsTar\"\nAt line:1 char:40\n+ … Stream]::new(); $t = [System.Formats.Tar.TarWriter]::new($ms); $t.Dis …\n+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nYou cannot call a method on a null-valued expression.\nAt line:1 char:87\n+ … ; $t = [System.Formats.Tar.TarWriter]::new($ms); $t.Dispose(); 'done'\n+                                                    ~~~~~~~~~~~~",
+      "ms": 1527,
       "version": "0.1.4"
     },
     {
       "category": "dotnet",
       "name": "GZipStream",
-      "code": "$ms = [System.IO.MemoryStream]::new(); $gz = [System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Compress); $b = [System.Text.Encoding]::UTF8.GetBytes('probe'); $gz.Write($b, 0, $b.Length); $gz.Dispose(); $ms.Length -gt 0",
+      "code": "$ms = [System.IO.MemoryStream]::new(); $gz = [System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Compress, $true); $b = [System.Text.Encoding]::UTF8.GetBytes('probe'); $gz.Write($b, 0, $b.Length); $gz.Dispose(); $ms.Position = 0; $reader = [System.IO.StreamReader]::new([System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Decompress)); try { $reader.ReadToEnd() -ceq 'probe' } finally { $reader.Dispose() }",
       "expected": "True",
-      "note": "Traps the wasm engine.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 10402,
+      "expect": "ok",
+      "status": "verified",
+      "output": "True",
+      "errors": "",
+      "ms": 1419,
       "version": "0.1.4"
     },
     {
@@ -5666,7 +5666,7 @@
       "status": "error",
       "output": "caught: MethodInvocationException",
       "errors": "",
-      "ms": 10892,
+      "ms": 1392,
       "version": "0.1.4"
     },
     {
@@ -5674,13 +5674,13 @@
       "name": "reflection over loaded types",
       "code": "[System.String].GetMethods().Count -gt 0",
       "expected": "True",
-      "note": "Traps the wasm engine.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 9626,
+      "expect": "ok",
+      "status": "verified",
+      "output": "True",
+      "errors": "",
+      "ms": 1646,
       "version": "0.1.4"
     },
     {
@@ -5688,13 +5688,13 @@
       "name": "generic method via reflection",
       "code": "$m = [System.Linq.Enumerable].GetMethods() | Where-Object Name -eq 'Count' | Select-Object -First 1; $null -ne $m",
       "expected": "True",
-      "note": "Traps the wasm engine.",
+      "note": "",
       "allowErrors": false,
-      "expect": "crash",
-      "status": "crash",
-      "output": "",
-      "errors": "pwsh-engine crashed: RuntimeError: null function or function signature mismatch\nThe session was lost. Create a new engine (the worker API restarts automatically).",
-      "ms": 9516,
+      "expect": "ok",
+      "status": "verified",
+      "output": "True",
+      "errors": "",
+      "ms": 1679,
       "version": "0.1.4"
     },
     {
@@ -5708,7 +5708,7 @@
       "status": "error",
       "output": "caught: Exception calling \"Start\" with \"2\" argument(s): \"Process_PlatformNotSupported\"",
       "errors": "",
-      "ms": 12205,
+      "ms": 1681,
       "version": "0.1.4"
     },
     {
@@ -5722,7 +5722,7 @@
       "status": "error",
       "output": "caught: Exception calling \".ctor\" with \"0\" argument(s): \"SystemNetSockets_PlatformNotSupported\"",
       "errors": "",
-      "ms": 9891,
+      "ms": 1537,
       "version": "0.1.4"
     },
     {
@@ -5736,7 +5736,7 @@
       "status": "verified",
       "output": "caught: Exception calling \"GetHostEntry\" with \"1\" argument(s): \"SystemNetNameResolution_PlatformNotSupported\"",
       "errors": "",
-      "ms": 8513,
+      "ms": 1791,
       "version": "0.1.4"
     },
     {
@@ -5750,7 +5750,7 @@
       "status": "verified",
       "output": "caught: Exception calling \".ctor\" with \"1\" argument(s): \"FileSystemWatcher_PlatformNotSupported\"",
       "errors": "",
-      "ms": 10632,
+      "ms": 1484,
       "version": "0.1.4"
     },
     {
@@ -5764,7 +5764,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 9804,
+      "ms": 1247,
       "version": "0.1.4"
     },
     {
@@ -5778,7 +5778,7 @@
       "status": "verified",
       "output": "0.3",
       "errors": "",
-      "ms": 10192,
+      "ms": 1207,
       "version": "0.1.4"
     },
     {
@@ -5792,7 +5792,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 8713,
+      "ms": 1200,
       "version": "0.1.4"
     },
     {
@@ -5806,7 +5806,7 @@
       "status": "verified",
       "output": "/",
       "errors": "",
-      "ms": 10721,
+      "ms": 1123,
       "version": "0.1.4"
     },
     {
@@ -5820,7 +5820,7 @@
       "status": "verified",
       "output": "temp-value",
       "errors": "",
-      "ms": 10401,
+      "ms": 1397,
       "version": "0.1.4"
     },
     {
@@ -5834,7 +5834,7 @@
       "status": "verified",
       "output": "env-value",
       "errors": "",
-      "ms": 8808,
+      "ms": 1450,
       "version": "0.1.4"
     },
     {
@@ -5848,7 +5848,7 @@
       "status": "verified",
       "output": "42",
       "errors": "",
-      "ms": 11270,
+      "ms": 1215,
       "version": "0.1.4"
     },
     {
@@ -5862,7 +5862,7 @@
       "status": "verified",
       "output": "Get-ProbeFn",
       "errors": "",
-      "ms": 9524,
+      "ms": 1181,
       "version": "0.1.4"
     },
     {
@@ -5876,7 +5876,7 @@
       "status": "verified",
       "output": "Get-Date",
       "errors": "",
-      "ms": 9816,
+      "ms": 1165,
       "version": "0.1.4"
     },
     {
@@ -5890,7 +5890,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 11202,
+      "ms": 1122,
       "version": "0.1.4"
     },
     {
@@ -5904,7 +5904,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 9483,
+      "ms": 1084,
       "version": "0.1.4"
     },
     {
@@ -5918,7 +5918,7 @@
       "status": "verified",
       "output": "/|",
       "errors": "",
-      "ms": 9596,
+      "ms": 932,
       "version": "0.1.4"
     },
     {
@@ -5932,7 +5932,7 @@
       "status": "verified",
       "output": "/work",
       "errors": "",
-      "ms": 9326,
+      "ms": 1171,
       "version": "0.1.4"
     },
     {
@@ -5946,7 +5946,7 @@
       "status": "verified",
       "output": "link-value",
       "errors": "",
-      "ms": 8918,
+      "ms": 1193,
       "version": "0.1.4"
     },
     {
@@ -5960,7 +5960,7 @@
       "status": "error",
       "output": "caught: No such file or directory",
       "errors": "",
-      "ms": 8078,
+      "ms": 1259,
       "version": "0.1.4"
     },
     {
@@ -5974,7 +5974,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 10032,
+      "ms": 1260,
       "version": "0.1.4"
     },
     {
@@ -5988,7 +5988,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 10309,
+      "ms": 1221,
       "version": "0.1.4"
     },
     {
@@ -6002,7 +6002,7 @@
       "status": "verified",
       "output": "0,1,2,255",
       "errors": "",
-      "ms": 11402,
+      "ms": 1035,
       "version": "0.1.4"
     },
     {
@@ -6016,7 +6016,7 @@
       "status": "verified",
       "output": "1048576",
       "errors": "",
-      "ms": 8605,
+      "ms": 1168,
       "version": "0.1.4"
     },
     {
@@ -6030,7 +6030,7 @@
       "status": "verified",
       "output": "deep",
       "errors": "",
-      "ms": 9824,
+      "ms": 1093,
       "version": "0.1.4"
     },
     {
@@ -6044,7 +6044,7 @@
       "status": "verified",
       "output": "2",
       "errors": "",
-      "ms": 12320,
+      "ms": 1025,
       "version": "0.1.4"
     },
     {
@@ -6058,7 +6058,7 @@
       "status": "verified",
       "output": "rel-value",
       "errors": "",
-      "ms": 10192,
+      "ms": 963,
       "version": "0.1.4"
     },
     {
@@ -6072,7 +6072,7 @@
       "status": "error",
       "output": "caught: PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand",
       "errors": "",
-      "ms": 10683,
+      "ms": 933,
       "version": "0.1.4"
     },
     {
@@ -6086,7 +6086,7 @@
       "status": "verified",
       "output": "7.6.11|Core",
       "errors": "",
-      "ms": 10806,
+      "ms": 822,
       "version": "0.1.4"
     },
     {
@@ -6100,7 +6100,7 @@
       "status": "verified",
       "output": "False,False,False",
       "errors": "",
-      "ms": 9999,
+      "ms": 980,
       "version": "0.1.4"
     },
     {
@@ -6114,7 +6114,7 @@
       "status": "verified",
       "output": "Default Host|7.6.11",
       "errors": "",
-      "ms": 8693,
+      "ms": 957,
       "version": "0.1.4"
     },
     {
@@ -6128,7 +6128,7 @@
       "status": "verified",
       "output": "True",
       "errors": "",
-      "ms": 12472,
+      "ms": 1019,
       "version": "0.1.4"
     },
     {
@@ -6142,7 +6142,7 @@
       "status": "verified",
       "output": "cat-value",
       "errors": "",
-      "ms": 8906,
+      "ms": 952,
       "version": "0.1.4"
     },
     {
@@ -6156,7 +6156,7 @@
       "status": "verified",
       "output": "PowerShell/PowerShell",
       "errors": "",
-      "ms": 12123,
+      "ms": 1913,
       "version": "0.1.4"
     },
     {
@@ -6170,7 +6170,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 12286,
+      "ms": 1604,
       "version": "0.1.4"
     },
     {
@@ -6184,7 +6184,7 @@
       "status": "verified",
       "output": "404",
       "errors": "",
-      "ms": 8316,
+      "ms": 953,
       "version": "0.1.4"
     },
     {
@@ -6198,7 +6198,7 @@
       "status": "error",
       "output": "",
       "errors": "",
-      "ms": 9190,
+      "ms": 739,
       "version": "0.1.4"
     },
     {
@@ -6212,7 +6212,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 7612,
+      "ms": 709,
       "version": "0.1.4"
     },
     {
@@ -6226,7 +6226,7 @@
       "status": "verified",
       "output": "x\ndone",
       "errors": "",
-      "ms": 9018,
+      "ms": 747,
       "version": "0.1.4"
     },
     {
@@ -6240,7 +6240,7 @@
       "status": "verified",
       "output": "0",
       "errors": "",
-      "ms": 9500,
+      "ms": 947,
       "version": "0.1.4"
     },
     {
@@ -6254,7 +6254,7 @@
       "status": "verified",
       "output": "Double",
       "errors": "",
-      "ms": 10165,
+      "ms": 993,
       "version": "0.1.4"
     },
     {
@@ -6268,7 +6268,7 @@
       "status": "verified",
       "output": "100000",
       "errors": "",
-      "ms": 9088,
+      "ms": 1002,
       "version": "0.1.4"
     },
     {
@@ -6282,7 +6282,7 @@
       "status": "verified",
       "output": "50",
       "errors": "",
-      "ms": 10734,
+      "ms": 1163,
       "version": "0.1.4"
     },
     {
@@ -6296,7 +6296,7 @@
       "status": "verified",
       "output": "done",
       "errors": "",
-      "ms": 10781,
+      "ms": 979,
       "version": "0.1.4"
     },
     {
@@ -6310,7 +6310,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 9316,
+      "ms": 798,
       "version": "0.1.4"
     },
     {
@@ -6324,7 +6324,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 7006,
+      "ms": 669,
       "version": "0.1.4"
     },
     {
@@ -6338,7 +6338,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 6878,
+      "ms": 665,
       "version": "0.1.4"
     },
     {
@@ -6352,7 +6352,7 @@
       "status": "error",
       "output": "caught",
       "errors": "",
-      "ms": 5996,
+      "ms": 649,
       "version": "0.1.4"
     }
   ]

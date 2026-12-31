@@ -57,7 +57,7 @@ await engine.reset();
   starting at `/work`. See [docs/cmdlets.md](docs/cmdlets.md) for the
   probed per-command table and [docs/support-matrix.md](docs/support-matrix.md)
   for language/.NET/environment coverage (177 of 237 commands verified,
-  50 error, 6 crash, 4 not-supported, measured 2026-12-20).
+  56 error, 0 crash, 4 not-supported, measured 2026-12-31).
 - `Compress-Archive` / `Expand-Archive` are engine implementations
   (the Archive module is not in the SDK). `Invoke-RestMethod` /
   `Invoke-WebRequest` are engine replacements backed by a synchronous

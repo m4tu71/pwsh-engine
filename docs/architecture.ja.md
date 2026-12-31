@@ -237,6 +237,23 @@ Microsoft.Management.Infrastructure 3.0.0。対応する Webcil 7件も構成間
 元の DLL との照合は Webcil 変換前まで。NuGet キャッシュ自体の独立した真正性検証と、変換後の
 SDK 資産と元の DLL の同等性検証は行っていない。
 
+## ネイティブ関数の引数不一致（#15）
+
+PowerShell 7.6.11 は `Native_OpenLog(ident, facility)` を呼ぶ。スタブが
+何もしなくても、C の syslog 用の option 引数が余分にあると Wasm の間接呼び出しで
+トラップが起きる。SDK 更新時は生成された `pinvoke-table.h` の21件の宣言と
+`engine/native/libpsl-native.c` を照合する。もう1件の不一致は
+`ForkAndExecProcess` で、子プロセス ID のポインターの前に `creationFlags` が
+必要だった。引き続き `ENOSYS` で失敗する。SDK と .NET ランタイムは無改変。
+
+上記のクラッシュ18件のうち、圧縮後も基底ストリームを開いたままにして
+展開結果を照合する gzip の往復を含む11件が成功した。Add-Type、
+Set-ExecutionPolicy、TarWriter、リモート操作4件はセッションを維持したまま
+PowerShell エラーになる。Import-PSSession と Export-PSSession は前段の
+New-PSSession で失敗する。ブラウザテストでは PSObject の列挙と MemoryStream
+操作後に変数の保持を確認する。別の Worker で致命的エラーの応答を模擬し、
+待機中の処理が新しいセッションで再開することも確認する。
+
 ## 対応範囲
 
 以下は Web と Archive を両方同梱し、起動時に両方を有効にした既定構成での説明。
@@ -244,7 +261,7 @@ SDK 資産と元の DLL の同等性検証は行っていない。
 - 対応: 言語コア、パイプライン、実行をまたいだセッション状態、
   登録コマンドレット227件（snap-in 由来の225件のうち Web の2件を置換し、
   Archive の2件を追加。組み込み関数を含め
-  237コマンド。プローブ実測で177件verified、50件error、6件crash、
+  237コマンド。プローブ実測で177件verified、56件error、0件crash、
   4件not-supported。[cmdlets.ja.md](cmdlets.ja.md) と
   [support-matrix.ja.md](support-matrix.ja.md) を参照）、
   組み込みエイリアスとprovider、メモリ内ファイルシステム、

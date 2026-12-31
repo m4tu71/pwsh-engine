@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- Fixed 18 Wasm traps by matching the two-argument PowerShell
+  `Native_OpenLog` import. Also restored the missing `creationFlags`
+  argument in the external process stub. External processes remain unavailable.
+
 - Documentation is now bilingual where readers need it: Japanese
   versions of the architecture document and of the generated support
   tables (introduction, legend, and headings localized; table rows

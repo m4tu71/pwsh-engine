@@ -2,7 +2,7 @@
 
 [English](support-matrix.md)
 
-pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
+pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-31実測。
 下の各プローブをビルド済みエンジンで実行した結果
 （Node、クラッシュやハングを隔離するため1プローブ1プロセス）。
 再生成は `npm run probe:support -- --write`。プローブ定義は
@@ -26,8 +26,8 @@ CORS制約を受けるため、ネットワーク系は結果が変わりうる�
 ## 集計
 
 - 登録コマンド: 237（エイリアス: 130）
-- コマンドレット／組み込み関数プローブ: 237件 — verified 177、error 50、crash 6、not-supported 4、untested 0
-- 言語／.NET／環境／境界プローブ: 127件 — verified 93、error 22、crash 12、not-supported 0
+- コマンドレット／組み込み関数プローブ: 237件 — verified 177、error 56、crash 0、not-supported 4、untested 0
+- 言語／.NET／環境／境界プローブ: 127件 — verified 104、error 23、crash 0、not-supported 0
 
 ## コマンドレットと組み込み関数
 
@@ -62,8 +62,8 @@ CORS制約を受けるため、ネットワーク系は結果が変わりうる�
 | parse error reporting | error | `try { Invoke-Expression '1 +' -ErrorAction Stop; 'no-error' } catch { 'caught: ' + $_.Exception.GetType().Name }` | Parse errors are reported, not fatal. — caught: ParseException |
 | pipeline | verified | `1..3 \| ForEach-Object { $_ * $_ } \| Measure-Object -Sum \| ForEach-Object Sum` |  |
 | PSObject.Members | verified | `@([pscustomobject]@{ A = 1 }.PSObject.Members).Count -gt 0` |  |
-| PSObject.Methods enumeration | crash | `'x'.PSObject.Methods.Name \| Select-Object -First 1` | Known wasm trap in member resolution. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
-| PSObject.Properties enumeration | crash | `$x = [pscustomobject]@{ Name = 'a' }; $x.PSObject.Properties.Name` | Known wasm trap in member resolution. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| PSObject.Methods enumeration | verified | `'x'.PSObject.Methods.Name -contains 'ToString'` |  |
+| PSObject.Properties enumeration | verified | `$x = [pscustomobject]@{ Name = 'a' }; $x.PSObject.Properties.Name` |  |
 | redirection append | verified | `'a' > /work/redir2.txt; 'b' >> /work/redir2.txt; (Get-Content /work/redir2.txt) -join ','` |  |
 | redirection to file | verified | `'redir-value' > /work/redir.txt; Get-Content /work/redir.txt` |  |
 | regex -replace/-split | verified | `('a1b2' -replace '\d', '#') + ('x,y' -split ',').Count` |  |
@@ -97,16 +97,16 @@ CORS制約を受けるため、ネットワーク系は結果が変わりうる�
 | Encoding UTF8 | verified | `[System.Text.Encoding]::UTF8.GetByteCount('日本語')` |  |
 | Environment | verified | `[System.Environment]::MachineName.Length -gt 0` |  |
 | FileSystemWatcher | verified | `try { $w = [System.IO.FileSystemWatcher]::new('/work'); $w.EnableRaisingEvents = $true; $w.Dispose(); 'done' } catch { 'caught: ' + $_.Exception.Message }` | false |
-| generic method via reflection | crash | `$m = [System.Linq.Enumerable].GetMethods() \| Where-Object Name -eq 'Count' \| Select-Object -First 1; $null -ne $m` | Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| generic method via reflection | verified | `$m = [System.Linq.Enumerable].GetMethods() \| Where-Object Name -eq 'Count' \| Select-Object -First 1; $null -ne $m` |  |
 | Guid | verified | `[guid]::NewGuid().ToString().Length` |  |
-| GZipStream | crash | `$ms = [System.IO.MemoryStream]::new(); $gz = [System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Compress); $b = [System.Text.Encoding]::UTF8.GetBytes('probe'); $gz.Write($b, 0, $b.Length); $gz.Dispose(); $ms.Length -gt 0` | Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| GZipStream | verified | `$ms = [System.IO.MemoryStream]::new(); $gz = [System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Compress, $true); $b = [System.Text.Encoding]::UTF8.GetBytes('probe'); $gz.Write($b, 0, $b.Length); $gz.Dispose(); $ms.Position = 0; $reader = [System.IO.StreamReader]::new([System.IO.Compression.GZipStream]::new($ms, [System.IO.Compression.CompressionMode]::Decompress)); try { $reader.ReadToEnd() -ceq 'probe' } finally { $reader.Dispose() }` |  |
 | HttpClient construct | verified | `$c = [System.Net.Http.HttpClient]::new(); $null -ne $c; $c.Dispose()` | Construction only; requests go through the engine web cmdlets. |
 | IO.Directory | verified | `[System.IO.File]::WriteAllText('/work/dotnet-dir.txt', 'x'); @([System.IO.Directory]::GetFiles('/work', 'dotnet-*.txt')).Count -ge 1` |  |
 | IO.File read/write | verified | `[System.IO.File]::WriteAllText('/work/dotnet-io.txt', 'io-value'); [System.IO.File]::ReadAllText('/work/dotnet-io.txt')` |  |
 | IO.Path | verified | `[System.IO.Path]::Combine('/work', 'a.txt')` |  |
-| IO.Stream/MemoryStream | crash | `$ms = [System.IO.MemoryStream]::new(); $ms.WriteByte(65); $ms.Length` | Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| IO.Stream/MemoryStream | verified | `$ms = [System.IO.MemoryStream]::new(); $ms.WriteByte(65); $ms.Length` |  |
 | IPAddress.Parse | verified | `[System.Net.IPAddress]::Parse('127.0.0.1').ToString()` |  |
-| JsonDocument | crash | `[System.Text.Json.JsonDocument]::Parse('{"a": 1}').RootElement.GetProperty('a').GetInt32()` | Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| JsonDocument | verified | `[System.Text.Json.JsonDocument]::Parse('{"a": 1}').RootElement.GetProperty('a').GetInt32()` |  |
 | JsonSerializer.Serialize | error | `try { [System.Text.Json.JsonSerializer]::Serialize(@{ a = 1 }); 'no-error' } catch { 'caught: ' + $_.Exception.Message }` | Overload resolution from PowerShell fails; ConvertTo-Json works. — caught: Cannot find an overload for "Serialize" and the argument count: "1". |
 | LINQ Enumerable | verified | `[System.Linq.Enumerable]::Sum([int[]](1,2,3))` |  |
 | List[int] | verified | `$l = [System.Collections.Generic.List[int]]::new(); $l.Add(3); $l.Add(1); $l.Sort(); $l -join ','` |  |
@@ -114,21 +114,21 @@ CORS制約を受けるため、ネットワーク系は結果が変わりうる�
 | Newtonsoft.Json | verified | `[Newtonsoft.Json.JsonConvert]::SerializeObject(@{ a = 1 })` |  |
 | Process.Start | error | `try { [System.Diagnostics.Process]::Start('echo', 'hi'); 'done' } catch { 'caught: ' + $_.Exception.Message }` | No external processes. — caught: Exception calling "Start" with "2" argument(s): "Process_PlatformNotSupported" |
 | Random (seeded) | verified | `[System.Random]::new(42).Next(1, 100) -ge 1` |  |
-| RandomNumberGenerator.GetBytes | crash | `[System.Security.Cryptography.RandomNumberGenerator]::GetBytes(16).Length` | Known wasm trap. Get-SecureRandom works. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
-| reflection over loaded types | crash | `[System.String].GetMethods().Count -gt 0` | Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| RandomNumberGenerator.GetBytes | verified | `[System.Security.Cryptography.RandomNumberGenerator]::GetBytes(16).Length` |  |
+| reflection over loaded types | verified | `[System.String].GetMethods().Count -gt 0` |  |
 | Regex | verified | `[regex]::Match('abc123', '\d+').Value + ':' + [regex]::Replace('a1', '\d', '#')` |  |
-| SHA256.Create ComputeHash | crash | `$h = [System.Security.Cryptography.SHA256]::Create(); $h.ComputeHash([System.Text.Encoding]::UTF8.GetBytes('x')).Length` | Known wasm trap. Get-FileHash works (different path). — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
-| SHA256.HashData | crash | `[System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes('x'))).Length` | Known wasm trap. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| SHA256.Create ComputeHash | verified | `$h = [System.Security.Cryptography.SHA256]::Create(); $h.ComputeHash([System.Text.Encoding]::UTF8.GetBytes('x')).Length` |  |
+| SHA256.HashData | verified | `[System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes('x'))).Length` |  |
 | Stopwatch | verified | `$sw = [System.Diagnostics.Stopwatch]::StartNew(); Start-Sleep -Milliseconds 10; $sw.Stop(); $sw.ElapsedMilliseconds -ge 0` |  |
 | StringBuilder | verified | `$sb = [System.Text.StringBuilder]::new(); [void]$sb.Append('a'); [void]$sb.Append('b'); $sb.ToString()` |  |
-| TarWriter construct | crash | `$ms = [System.IO.MemoryStream]::new(); $t = [System.Formats.Tar.TarWriter]::new($ms); $t.Dispose(); 'done'` | Known wasm trap. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| TarWriter construct | error | `$ms = [System.IO.MemoryStream]::new(); $t = [System.Formats.Tar.TarWriter]::new($ms); $t.Dispose(); 'done'` | TarWriter construction fails. — done |
 | Task.Delay Wait | error | `try { [System.Threading.Tasks.Task]::Delay(10).Wait(); 'done' } catch { 'caught: ' + $_.Exception.Message }` | Async generally does not complete on the single thread. — caught: Exception calling "Wait" with "0" argument(s): "Cannot wait on monitors on this runtime." |
 | TcpClient connect | error | `try { $t = [System.Net.Sockets.TcpClient]::new(); $t.Connect('127.0.0.1', 9); 'done' } catch { 'caught: ' + $_.Exception.Message }` | No sockets. — caught: Exception calling ".ctor" with "0" argument(s): "SystemNetSockets_PlatformNotSupported" |
 | Thread.Sleep | verified | `[System.Threading.Thread]::Sleep(1); 'slept'` | Blocks the worker thread only. |
 | Uri | verified | `([uri]'https://example.com/path?q=1').Host` |  |
 | version comparison | verified | `([version]'7.6.11' -gt [version]'7.6.0').ToString()` |  |
 | XDocument XML | verified | `[System.Xml.Linq.XDocument]::Parse('<r><a>1</a></r>').Root.Element('a').Value` |  |
-| ZipArchive construct | crash | `$ms = [System.IO.MemoryStream]::new(); $z = [System.IO.Compression.ZipArchive]::new($ms, [System.IO.Compression.ZipArchiveMode]::Create); $z.Dispose(); 'done'` | Known wasm trap. Compress-Archive works (engine implementation). — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| ZipArchive construct | verified | `$ms = [System.IO.MemoryStream]::new(); $z = [System.IO.Compression.ZipArchive]::new($ms, [System.IO.Compression.ZipArchiveMode]::Create); $z.Dispose(); 'done'` |  |
 
 ## プロバイダー、ドライブ、環境
 

@@ -5,7 +5,7 @@ const read = 'if ($null -eq $global:workerMarker) { "absent" } else { $global:wo
 
 async function output(operation, expected) {
   const result = await operation;
-  if (result.hadErrors || result.output.trim() !== expected) {
+  if (result.crashed || result.hadErrors || result.output.trim() !== expected) {
     throw new Error(`Expected ${expected}, got ${JSON.stringify(result)}`);
   }
   return result.output.trim();
@@ -123,14 +123,27 @@ async function checkTermination(engine, timeout) {
   return { before, error, queuedError, afterRestart };
 }
 
-// Run the known PSObject.Properties trap in a disposable worker only.
+export async function checkSession(engine) {
+  for (const [code, expected] of [
+    ["$x = [pscustomobject]@{ Name = 'a' }; $x.PSObject.Properties.Name", "Name"],
+    ["$ms = [System.IO.MemoryStream]::new(); $ms.WriteByte(65); $ms.Length", "1"],
+  ]) {
+    await output(engine.execute(seed), "42");
+    await output(engine.execute(code), expected);
+    await output(engine.execute(read), "42");
+    await output(engine.execute("6 * 7"), "42");
+  }
+}
+
 async function checkCrash() {
-  const engine = await createPwshWorkerEngine();
+  const engine = await createPwshWorkerEngine({
+    workerUrl: new URL("./crash-worker.mjs", import.meta.url),
+  });
   try {
     const before = await output(engine.execute(seed), "42");
     const [error, queuedAfterRecovery] = await Promise.all([
-      rejection(engine.execute("$x = [pscustomobject]@{ Name = 'a' }; $x.PSObject.Properties.Name",
-        { timeoutMs: 30000 }), "PwshEngineCrashError"),
+      rejection(engine.execute("# simulate engine crash", { timeoutMs: 30000 }),
+        "PwshEngineCrashError"),
       output(engine.execute(read), "absent"),
     ]);
     return { before, error, queuedAfterRecovery };

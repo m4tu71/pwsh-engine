@@ -9,7 +9,7 @@
   try {
     const { createPwshEngine, createPwshWorkerEngine } = await import("../../dist/index.js");
     const { checkRuntime } = await import("./runtime.mjs");
-    const { checkWorker, checkHttp } = await import("./worker.mjs");
+    const { checkWorker, checkHttp, checkSession } = await import("./worker.mjs");
     const direct = await createPwshEngine();
     report.direct = await checkRuntime(direct);
     await checkHttp(direct, true);
@@ -17,6 +17,8 @@
       frameworkUrl: new URL("../../dist/framework/", import.meta.url),
     });
     report.worker = await checkRuntime(worker);
+    await checkSession(direct);
+    await checkSession(worker);
     report.recovery = await checkWorker(worker);
     const expected = await (await fetch("./expected.json")).json();
     if (JSON.stringify(report) !== JSON.stringify(expected)) {

@@ -54,7 +54,7 @@ await engine.reset();
   Function、Variable）、メモリ内ファイルシステム（開始位置 `/work`）。
   実測対応表は [docs/cmdlets.ja.md](docs/cmdlets.ja.md)、言語／.NET／環境の対応表は
   [docs/support-matrix.ja.md](docs/support-matrix.ja.md)（237コマンド中177件verified、
-  50件error、6件crash、4件not-supported。2026-12-20実測）。
+  56件error、0件crash、4件not-supported。2026-12-31実測）。
 - `Compress-Archive` / `Expand-Archive` はエンジン実装
   （ArchiveモジュールはSDKに無い）。`Invoke-RestMethod` /
   `Invoke-WebRequest` は同期XMLHttpRequestを使うエンジン側の

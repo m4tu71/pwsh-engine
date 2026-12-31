@@ -2,7 +2,7 @@
 
 [English](cmdlets.md)
 
-pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
+pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-31実測。
 `npm run probe:support -- --write` で生成され、下の各プローブを
 ビルド済みエンジンで1プローブ1プロセスで実行する。状態の定義と
 言語／.NET／環境の表は [support-matrix.ja.md](support-matrix.ja.md) を参照。
@@ -10,14 +10,14 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 表の行（プローブコード、状態、備考／実測結果）は英語版と共通で、
 備考と実測結果は英語のまま。
 
-登録コマンド237件中、verified 177件、error 50件（エンジンは生存）、crash 6件（セッション消失、Worker APIが復旧）、not-supported 4件、untested 0件。
+登録コマンド237件中、verified 177件、error 56件（エンジンは生存）、crash 0件（セッション消失、Worker APIが復旧）、not-supported 4件、untested 0件。
 
 | コマンドレット | 状態 | プローブ | 備考／実測結果（英語） |
 |---|---|---|---|
 | Add-Content | verified | `Set-Content /work/add.txt 'a'; Add-Content /work/add.txt 'b'; (Get-Content /work/add.txt) -join ','` | Microsoft.PowerShell.Management |
 | Add-History | verified | `Add-History -InputObject (Get-History -Count 1) -ErrorAction SilentlyContinue; 'done'` | Microsoft.PowerShell.Core |
 | Add-Member | verified | `$o = [pscustomobject]@{ A = 1 }; $o \| Add-Member NoteProperty B 2; $o.B` | Microsoft.PowerShell.Utility |
-| Add-Type | crash | `Add-Type -TypeDefinition 'public class ProbeType { public static int Value() { return 42; } }'; [ProbeType]::Value()` | Microsoft.PowerShell.Utility; Reflection emit is unavailable in browser-wasm. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| Add-Type | error | `Add-Type -TypeDefinition 'public class ProbeType { public static int Value() { return 42; } }'; [ProbeType]::Value()` | Microsoft.PowerShell.Utility; Reflection emit is unavailable in browser-wasm. — Argument 'Add-Type' is not recognized as a cmdlet: Could not load type of field 'Microsoft.PowerShell.Commands.AddTypeCommand:s_autoReferencedAssemblies' (16) due to: Could not load file or assembly 'Microsoft.CodeAnalysis, Version=5.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35' or one of its dependencies. |
 | cd.. | verified | `Set-Location /work; cd..; (Get-Location).Path` |  |
 | cd\ | verified | `Set-Location /work; cd\; (Get-Location).Path` |  |
 | cd~ | verified | `cd~; (Get-Location).Path` |  |
@@ -54,7 +54,7 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 | Enable-PSBreakpoint | verified | `$bp = Set-PSBreakpoint -Variable probeBpVar2 -Mode Write; Disable-PSBreakpoint -Id $bp.Id; Enable-PSBreakpoint -Id $bp.Id; (Get-PSBreakpoint -Id $bp.Id).Enabled; Remove-PSBreakpoint -Id $bp.Id` | Microsoft.PowerShell.Utility |
 | Enable-RunspaceDebug | verified | `Enable-RunspaceDebug -Runspace (Get-Runspace \| Select-Object -First 1); Disable-RunspaceDebug -Runspace (Get-Runspace \| Select-Object -First 1); 'done'` | Microsoft.PowerShell.Utility |
 | Enter-PSHostProcess | error | `try { Enter-PSHostProcess -Id 9999 -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; No other host process exists. — caught: Process_PlatformNotSupported |
-| Enter-PSSession | crash | `try { Enter-PSSession -ComputerName localhost -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; Remoting is unavailable. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| Enter-PSSession | error | `try { Enter-PSSession -ComputerName localhost -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; Remoting is unavailable. — caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager |
 | exec | error | `try { exec { 'exec-value' } } catch { 'caught: ' + $_.Exception.Message }` | Runs an external executable; none exist. — caught: Command ' 'exec-value' ' was not found. The specified command must be an executable. |
 | Exit-PSHostProcess | error | `try { Exit-PSHostProcess -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core — caught: Arg_NotImplementedException |
 | Exit-PSSession | error | `try { Exit-PSSession -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core — caught: Arg_NotImplementedException |
@@ -64,7 +64,7 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 | Export-Csv | verified | `[pscustomobject]@{ A = 1 } \| Export-Csv /work/out.csv -NoTypeInformation; Get-Content /work/out.csv` | Microsoft.PowerShell.Utility |
 | Export-FormatData | verified | `Get-FormatData \| Export-FormatData -Path /work/format.ps1xml; Test-Path /work/format.ps1xml` | Microsoft.PowerShell.Utility |
 | Export-ModuleMember | error | `try { Export-ModuleMember -Function Get-Date -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; Only valid inside a module. — caught: The Export-ModuleMember cmdlet can only be called from inside a module. |
-| Export-PSSession | crash | `try { $s = New-PSSession -ErrorAction Stop; Export-PSSession -Session $s -OutputModule /work/probe-session -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Utility; Remoting is unavailable. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| Export-PSSession | error | `try { $s = New-PSSession -ErrorAction Stop; Export-PSSession -Session $s -OutputModule /work/probe-session -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Utility; New-PSSession fails before the target command. — caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager |
 | ForEach-Object | verified | `1..3 \| ForEach-Object { $_ * 2 }` | Microsoft.PowerShell.Core |
 | Format-Custom | verified | `[pscustomobject]@{ A = 1 } \| Format-Custom \| Out-String` | Microsoft.PowerShell.Utility |
 | Format-Hex | verified | `('AB' \| Format-Hex \| Out-String) -match '41 42'` | Microsoft.PowerShell.Utility |
@@ -128,7 +128,7 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 | Import-LocalizedData | verified | `New-Item -ItemType Directory -Path /work/en-US -Force \| Out-Null; Set-Content /work/en-US/probe.psd1 '@{ msg = "hello" }'; (Import-LocalizedData -BaseDirectory /work -FileName probe.psd1 -UICulture en-US).msg` | Microsoft.PowerShell.Utility |
 | Import-Module | verified | `Set-Content /work/probe-mod.psm1 'function Get-ProbeValue { 42 }'; Import-Module /work/probe-mod.psm1; Get-ProbeValue` | Microsoft.PowerShell.Core |
 | Import-PowerShellDataFile | verified | `Set-Content /work/data.psd1 '@{ a = 1 }'; (Import-PowerShellDataFile /work/data.psd1).a` | Microsoft.PowerShell.Utility |
-| Import-PSSession | crash | `try { $s = New-PSSession -ErrorAction Stop; Import-PSSession -Session $s -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Utility; Remoting is unavailable. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| Import-PSSession | error | `try { $s = New-PSSession -ErrorAction Stop; Import-PSSession -Session $s -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Utility; New-PSSession fails before the target command. — caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager |
 | Invoke-Command | verified | `Invoke-Command -ScriptBlock { 1 + 1 }` | Microsoft.PowerShell.Core; Local script blocks only; remoting is unavailable. |
 | Invoke-Expression | verified | `Invoke-Expression '1 + 1'` | Microsoft.PowerShell.Utility |
 | Invoke-History | error | `try { Invoke-History -Id 9999 -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core — caught: Cannot locate the history for Id 9999. |
@@ -151,7 +151,7 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 | New-Object | verified | `(New-Object System.Version '1.2').Major` | Microsoft.PowerShell.Utility |
 | New-PSDrive | verified | `$null = New-PSDrive -Name probe -PSProvider FileSystem -Root /work; Set-Content probe:drive.txt 'drive-value'; Get-Content probe:drive.txt` | Microsoft.PowerShell.Management |
 | New-PSRoleCapabilityFile | verified | `New-PSRoleCapabilityFile -Path /work/probe-role.psrc; Test-Path /work/probe-role.psrc` | Microsoft.PowerShell.Core |
-| New-PSSession | crash | `try { $s = New-PSSession -ErrorAction Stop; 'created'; Remove-PSSession $s } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; Remoting is unavailable. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| New-PSSession | error | `try { $s = New-PSSession -ErrorAction Stop; 'created'; Remove-PSSession $s } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Core; Remoting is unavailable. — caught: TypeInitialization_Type, System.Management.Automation.Remoting.Client.WSManClientSessionTransportManager |
 | New-PSSessionConfigurationFile | verified | `New-PSSessionConfigurationFile -Path /work/probe-session.pssc; Test-Path /work/probe-session.pssc` | Microsoft.PowerShell.Core |
 | New-PSSessionOption | verified | `(New-PSSessionOption).IdleTimeout -is [timespan]` | Microsoft.PowerShell.Core |
 | New-PSTransportOption | verified | `(New-PSTransportOption) -ne $null` | Microsoft.PowerShell.Core |
@@ -201,7 +201,7 @@ pwsh-engine 0.1.4 / PowerShell 7.6.11、2026-12-20実測。
 | Set-Clipboard | error | `Set-Clipboard 'probe-clip'; Get-Clipboard` | Microsoft.PowerShell.Management; No OS clipboard and the browser Clipboard API is not bridged; set is a no-op and get returns empty. |
 | Set-Content | verified | `Set-Content /work/probe-set.txt 'set-value'; Get-Content /work/probe-set.txt` | Microsoft.PowerShell.Management |
 | Set-Date | error | `try { Set-Date -Date (Get-Date) -ErrorAction Stop; 'done' } catch { 'caught: ' + $_.Exception.Message }` | Microsoft.PowerShell.Utility; Cannot set the system clock. — caught: Operation not permitted |
-| Set-ExecutionPolicy | crash | `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; (Get-ExecutionPolicy -Scope Process).ToString()` | Microsoft.PowerShell.Security; Traps the wasm engine. — pwsh-engine crashed: RuntimeError: null function or function signature mismatch |
+| Set-ExecutionPolicy | error | `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; (Get-ExecutionPolicy -Scope Process).ToString()` | Microsoft.PowerShell.Security; Changing execution policy is unavailable. — Unrestricted |
 | Set-Item | verified | `$env:PROBE_SET_ITEM = 'before'; Set-Item Env:PROBE_SET_ITEM 'after'; $env:PROBE_SET_ITEM` | Microsoft.PowerShell.Management |
 | Set-ItemProperty | verified | `Set-Content /work/prop.txt 'x'; Set-ItemProperty /work/prop.txt -Name IsReadOnly -Value $true; (Get-Item /work/prop.txt).IsReadOnly` | Microsoft.PowerShell.Management |
 | Set-Location | verified | `Set-Location /; (Get-Location).Path; Set-Location /work` | Microsoft.PowerShell.Management |

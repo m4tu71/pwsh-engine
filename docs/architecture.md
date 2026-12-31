@@ -255,6 +255,25 @@ The DLL comparison ends before Webcil conversion.
 It does not authenticate the NuGet cache independently or establish
 equivalence between the original DLLs and the converted SDK assets.
 
+## Native signature regression (#15)
+
+PowerShell 7.6.11 calls `Native_OpenLog(ident, facility)`. Adding the C
+syslog option parameter caused a Wasm indirect call trap even though the
+stub does nothing. Compare the 21 imports in the generated `pinvoke-table.h`
+with `engine/native/libpsl-native.c` when upgrading the SDK. The other
+arity mismatch was `ForkAndExecProcess`, which takes `creationFlags`
+before the child PID pointer. It still returns failure with `ENOSYS`.
+The SDK and .NET runtime are unchanged.
+
+Of the 18 crashes recorded above, 11 probes now pass, including a gzip
+round trip that keeps the underlying stream open after compression.
+Seven return PowerShell errors without losing the session: Add-Type,
+Set-ExecutionPolicy, TarWriter and four remoting probes. Import-PSSession
+and Export-PSSession stop at New-PSSession before reaching the target.
+The browser tests check variable retention after PSObject enumeration and
+MemoryStream use. A separate Worker fixture simulates a fatal reply to
+check that queued work resumes in a new session.
+
 ## Scope
 
 The following describes the default build with both Web and Archive
@@ -263,7 +282,7 @@ bundled and enabled at startup.
 - Supported: core language, pipelines, session state across executions,
   227 registered cmdlets (225 from the snap-in set including two Web
   replacements, plus two Archive additions, 237 commands with
-  built-in functions; 177 verified, 50 error, 6 crash,
+  built-in functions; 177 verified, 56 error, 0 crash,
   4 not-supported by probe, see [cmdlets.md](cmdlets.md) and
   [support-matrix.md](support-matrix.md)), built-in aliases and
   providers, in-memory file system, script modules loaded from the

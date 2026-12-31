@@ -73,9 +73,11 @@ Open http://127.0.0.1:8080/test/browser/ in a fresh tab. Wait for PASS in
 the title. If still running after 90 seconds, record a hang, inspect the
 Console and Network panels and close the tab. A failure shows the actual
 results or failing step. Compare with
-[test/browser/expected.json](../test/browser/expected.json). The page
-intentionally triggers the known PSObject.Properties trap in a dedicated
-Worker. A runtime diagnostic in the console is expected.
+[test/browser/expected.json](../test/browser/expected.json). The original run triggered a real PSObject.Properties trap. Since
+[#15](https://github.com/m4tu71/pwsh-engine/issues/15), the page checks
+that enumeration and MemoryStream preserve session state. A separate Worker
+fixture injects a fatal response to exercise automatic recovery with the
+same expected result. The historical measurements below are unchanged.
 
 Both default direct execution and explicit-URL Worker execution passed
 output, variable persistence, reset, re-registration of both Web and both

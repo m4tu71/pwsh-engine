@@ -194,11 +194,9 @@ const char *GetGrGid(int id) {
     return NULL;
 }
 
-// Syslog provider entry points. Logging is disabled in WasmBootstrap.cs;
-// these exist so the P/Invoke table links.
-void Native_OpenLog(const char *ident, int option, int facility) {
+// Syslog provider entry points. Match the SDK P/Invoke signatures exactly.
+void Native_OpenLog(const char *ident, int facility) {
     (void)ident;
-    (void)option;
     (void)facility;
 }
 
@@ -214,7 +212,8 @@ void Native_CloseLog(void) {
 int ForkAndExecProcess(const char *filename, char *const argv[],
                        char *const envp[], const char *cwd,
                        int redirectStdin, int redirectStdout,
-                       int redirectStderr, int *childPid,
+                       int redirectStderr, int creationFlags,
+                       int *childPid,
                        int *stdinFd, int *stdoutFd, int *stderrFd) {
     (void)filename;
     (void)argv;
@@ -223,6 +222,7 @@ int ForkAndExecProcess(const char *filename, char *const argv[],
     (void)redirectStdin;
     (void)redirectStdout;
     (void)redirectStderr;
+    (void)creationFlags;
     (void)childPid;
     (void)stdinFd;
     (void)stdoutFd;

@@ -28,7 +28,10 @@
     ...(archive ? ["ExtraCmdlets.CompressArchiveCommand", "ExtraCmdlets.ExpandArchiveCommand"] : []),
   ].join("\n");
 
+  import { checkSession } from "./worker.mjs";
+
   async function check(engine) {
+    await checkSession(engine);
     const registration = await engine.execute(script);
     if (registration.hadErrors || registration.output.trim() !== expected) {
       throw new Error(JSON.stringify(registration));
