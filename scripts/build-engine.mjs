@@ -3,14 +3,11 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildOptions } from "./build-options.mjs";
 import { copyTree, removeTree } from "./fs-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const includeArchive = process.env.IncludeArchive ?? "true";
-if (!["true", "false"].includes(includeArchive)) {
-  throw new Error("Expected IncludeArchive=true or false");
-}
-const variant = includeArchive === "true" ? "with-archive" : "without-archive";
+const { includeWeb, includeArchive, variant } = buildOptions();
 const artifacts = join(root, "engine", "obj", variant);
 const publishDir = join(root, "engine", "publish", variant);
 const distFramework = join(root, "dist", "framework");
@@ -32,6 +29,7 @@ try {
       publishDir,
       "--artifacts-path",
       artifacts,
+      `-p:IncludeWeb=${includeWeb}`,
       `-p:IncludeArchive=${includeArchive}`,
       "-p:PublishTrimmed=false",
     ],

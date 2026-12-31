@@ -10,7 +10,7 @@
   const query = new URLSearchParams(location.search);
   // "defaults" describes the expected bundle without overriding startup.
   const defaults = query.has("defaults");
-  const enabled = query.getAll(defaults ? "defaults" : "feature");
+  const enabled = query.getAll(defaults ? "defaults" : "feature").filter(Boolean);
   const web = enabled.includes("Web");
   const archive = enabled.includes("Archive");
   const result = document.querySelector("#result");
@@ -69,6 +69,12 @@
     }
     await worker.restart();
     await check(worker);
+    if (web) {
+      const { checkHttp, checkHostHttp } = await import("./worker.mjs");
+      await checkHttp(direct, true);
+      await checkHttp(worker);
+      await checkHostHttp();
+    }
     result.textContent = JSON.stringify(enabled);
     result.dataset.status = "passed";
   } catch (error) {

@@ -1,4 +1,4 @@
-import { installHttpSync } from "./web.js";
+import { services } from "./services.js";
 
 // Internal verification only. null enables all bundled features, [] enables none.
 export const startup: { enabled: readonly string[] | null } = { enabled: null };
@@ -17,11 +17,9 @@ export function prepareFeatures(
     const service = bundled[id];
     if (service === null) continue;
     try {
-      if (service !== "httpSync") throw new Error("unknown JS service");
-      installHttpSync();
-      if (typeof Reflect.get(globalThis, "__pwshHttpSync") !== "function") {
-        throw new Error("HTTP implementation is missing");
-      }
+      const install = services.get(service);
+      if (!install) throw new Error("unknown JS service");
+      install();
     } catch (cause) {
       throw new Error(`${id}: cannot initialize ${service}: ${cause}`, { cause });
     }

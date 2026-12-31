@@ -10,16 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 execFileSync(process.execPath, [join(root, "scripts", "build-engine.mjs")], {
   stdio: "inherit",
 });
-execFileSync(
-  process.execPath,
-  [
-    join(root, "node_modules", "typescript", "bin", "tsc"),
-    "-p",
-    join(root, "tsconfig.json"),
-  ],
-  {
-    stdio: "inherit",
-    cwd: root,
-  },
-);
+execFileSync(process.execPath, [join(root, "scripts", "build-js.mjs")], {
+  stdio: "inherit",
+});
 console.log("pwsh-engine build complete");

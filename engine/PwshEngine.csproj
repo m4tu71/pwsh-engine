@@ -12,16 +12,22 @@
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
     <!-- Link the libpsl-native stub into the wasm module. -->
     <WasmBuildNative>true</WasmBuildNative>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Host/**;Archive/**;publish/**;obj/**;bin/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Host/**;Archive/**;Web/**;publish/**;obj/**;bin/**</DefaultItemExcludes>
     <IncludeArchive Condition="'$(IncludeArchive)' == ''">true</IncludeArchive>
+    <IncludeWeb Condition="'$(IncludeWeb)' == ''">true</IncludeWeb>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="Host/PwshEngine.Host.csproj" />
     <ProjectReference Include="Archive/PwshEngine.Archive.csproj" Condition="$(IncludeArchive)" />
+    <ProjectReference Include="Web/PwshEngine.Web.csproj" Condition="$(IncludeWeb)" />
   </ItemGroup>
   <PropertyGroup Condition="$(IncludeArchive)">
     <DefineConstants>$(DefineConstants);INCLUDE_ARCHIVE</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(IncludeWeb)">
+    <DefineConstants>$(DefineConstants);INCLUDE_WEB</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,8 +1,9 @@
-// Install before dotnet.create() in each realm. Keep a host override or
+// Install before runspace initialization in each realm. Keep a host override or
 // an earlier installation for the lifetime of that realm, including reset().
 export function installHttpSync(): void {
   const g = globalThis as Record<string, unknown>;
   if (typeof g.__pwshHttpSync !== "function") g.__pwshHttpSync = httpSync;
+  if (typeof g.__pwshHttpSync !== "function") throw new Error("HTTP implementation is missing");
 }
 
 function responseCharset(contentType: string): string | undefined {

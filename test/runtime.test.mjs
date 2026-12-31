@@ -4,6 +4,12 @@ import { basename, join } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { createPwshEngine } from "../dist/index.js";
+import { buildOptions } from "../scripts/build-options.mjs";
+
+const { includeWeb, includeArchive } = buildOptions();
+const bundled = {};
+if (includeArchive) bundled.Archive = null;
+if (includeWeb) bundled.Web = "httpSync";
 
 async function loadEngine(t, overrides) {
   // Use a non-default location relative to dist/index.js, independent of cwd.
@@ -22,9 +28,9 @@ async function loadEngine(t, overrides) {
       ready = true;
       return false;
     },
-    GetFeatures: () => JSON.stringify({ Archive: null, Web: "httpSync" }),
+    GetFeatures: () => JSON.stringify(bundled),
     Initialize(enabled) {
-      assert.deepEqual(enabled, ["Archive", "Web"]);
+      assert.deepEqual(enabled, Object.keys(bundled));
       calls.push("Initialize");
       return "test-version";
     },
@@ -94,16 +100,25 @@ test("unbundled selection fails before initialization", async (t) => {
   await assert.rejects(loadEngine(t, {}), /Missing: feature is not bundled/);
 });
 
-test("Web requires a working HTTP implementation before initialization", async (t) => {
+test("startup only accesses the HTTP bridge when Web is bundled", async (t) => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, "__pwshHttpSync");
   Object.defineProperty(globalThis, "__pwshHttpSync", {
     configurable: true,
-    get: () => undefined,
-    set() {},
+    get() {
+      assert.ok(includeWeb, "unexpected HTTP bridge read");
+      return undefined;
+    },
+    set() {
+      assert.ok(includeWeb, "unexpected HTTP bridge write");
+    },
   });
   t.after(() => {
     if (previous) Object.defineProperty(globalThis, "__pwshHttpSync", previous);
     else delete globalThis.__pwshHttpSync;
   });
-  await assert.rejects(loadEngine(t, {}), /Web: .*httpSync.*HTTP implementation is missing/);
+  if (includeWeb) {
+    await assert.rejects(loadEngine(t, {}), /Web: .*httpSync.*HTTP implementation is missing/);
+  } else {
+    await loadEngine(t, {});
+  }
 });

@@ -12,9 +12,9 @@ namespace ExtraCmdlets
 {
     // The SDK web cmdlets configure HttpClient options unavailable in
     // browser-wasm. Replace them with commands that use the JS bridge.
-    internal static class WebCmdlets
+    public static class WebCmdlets
     {
-        internal static readonly CmdletFeature Feature = new("Web", commands =>
+        public static readonly CmdletFeature Feature = new("Web", commands =>
         {
             const string module = "Microsoft.PowerShell.Utility";
             commands.Replace("Invoke-RestMethod", typeof(Microsoft.PowerShell.Commands.InvokeRestMethodCommand),

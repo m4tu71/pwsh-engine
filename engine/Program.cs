@@ -22,7 +22,9 @@ public partial class PwshEngine
 #if INCLUDE_ARCHIVE
         (ExtraCmdlets.ArchiveCmdlets.Feature, null),
 #endif
+#if INCLUDE_WEB
         (ExtraCmdlets.WebCmdlets.Feature, "httpSync"),
+#endif
     ];
 
     [JSExport]

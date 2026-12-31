@@ -77,27 +77,32 @@ Abortは、その操作をキューから取り除くだけ。
 低レベルな `createPwshEngine()` APIは独自ホスティング用に残してある。
 `execute()` を呼んだスレッドをブロックする。
 
-## Archive の同梱切り替え
+## Web と Archive の同梱切り替え
 
-ブラウザの起動アセンブリ（`PwshEngine`）は JS エクスポート、Web、機能選択を担当し、
-Runspace の初期化と実行を `PwshEngine.Host` に委ねる。`PwshEngine.Archive` は
-Host の登録 API に依存する。Host はどちらの機能の実装も参照しない。
+起動アセンブリ（`PwshEngine`）が JS エクスポートと機能選択を担当する。
+`PwshEngine.Web` と `PwshEngine.Archive` は `PwshEngine.Host` の登録 API に依存する。
+Host はどちらの実装も参照せず、Runspace の初期化と実行を担当する。
+各ビルド設定でプロジェクト参照と `Program.cs` での登録を同時に切り替える。
+`IncludeWeb` は `scripts/build-js.mjs` が生成するサービス一覧にも適用する。
+Web を除外すると一覧から import が消え、配布物に `web.js` と `web.d.ts` は入らない。
 
-内部検証では、同じ作業ツリーで次の順に実行する（POSIX シェルの場合）。
-ビルドごとに `dist/framework` が置き換わるので、切り替え前にブラウザで確認する。
+内部検証には `node test/feature-build.mjs` を使う。4構成をビルドして起動アセンブリ、
+ローダー、配布資産、JS の import を調べ、Host DLL と Webcil の SHA-256 をそれぞれ比較する。
+DLL に Git のリビジョンが記録されるため、検証中はコミットを変えない。
+Host の中間出力先は共通のデバッグ用パスに対応付け、PDB 参照を揃えている。
+検証後の `dist` は既定構成になる。
 
-1. `IncludeArchive=false npm run build` と `npm run dev` を実行し、
-   `/test/browser/features.html?defaults=Web` を開く。開発者ツールのネットワーク欄で
-   `PwshEngine.Archive.wasm` の要求がないことを確認する。
-2. `npm run build` で既定構成に戻す。同じページを
-   `?defaults=Web&defaults=Archive` で開いて ZIP の圧縮・展開を確認し、
-   `?feature=Web` で同梱したまま登録だけを無効にする。
-3. `node test/archive-build.mjs` で `engine/obj/{with-archive,without-archive}`
-   内の変換前の Host DLL の SHA-256 を比較し、起動アセンブリの参照と
-   `engine/publish` 内の配布用 Webcil を確認する。ローダーと起動アセンブリは構成により異なる。
+実ブラウザでは別の端末で `npm run dev` を起動し、各ビルド後に表のクエリでページを開く
+（POSIX シェルの場合）。ネットワーク欄で除外したアセンブリや `web.js` の要求がないことを確認する。
+ページでは直接実行と Worker、リセット、再起動に加え、同梱時は ZIP 操作と
+独自の Worker ブリッジへの差し替えを含む HTTP 処理を検証する。
 
-`IncludeArchive` がプロジェクト参照と起動コードの `INCLUDE_ARCHIVE` を制御する。
-Host では中間出力先を共通のデバッグ用パスに対応付け、DLL 内の PDB 参照を揃えている。
+| ビルド | `/test/browser/features.html` |
+| --- | --- |
+| `IncludeWeb=false IncludeArchive=false npm run build` | `?defaults=` |
+| `IncludeWeb=false npm run build` | `?defaults=Archive` |
+| `IncludeArchive=false npm run build` | `?defaults=Web` |
+| `npm run build` | `?defaults=Web&defaults=Archive` |
 
 ## コマンドレットの登録
 
@@ -139,7 +144,7 @@ Worker のクライアントは再起動用に最初の指定を保持する。�
   実装している。Microsoft.PowerShell.Archiveはpwsh配布物の
   スクリプトモジュールで、SDKには含まれないため。
 - `Invoke-RestMethod` / `Invoke-WebRequest` は
-  `engine/WebCmdlets.cs` で置き換える。
+  `engine/Web/WebCmdlets.cs` で置き換える。
   SDK版はbrowser-wasmで `PlatformNotSupportedException` になる
   オプションで `HttpClient` を構成する。置き換え版は
   `globalThis.__pwshHttpSync` から同期 XMLHttpRequest を呼ぶ。
@@ -163,7 +168,7 @@ Worker のクライアントは再起動用に最初の指定を保持する。�
   ブリッジを使う。このフラグは省略可能で、既存のホストがフラグを付けずに
   返す応答は従来どおりバイト列として扱う。
 
-  `src/runtime.ts` は `dotnet.create()` の直前に毎回 `src/web.ts` の
+  Web が有効な場合は起動時に `src/web.ts` の
   `installHttpSync()` を呼び、既存の関数があれば維持する。ホストは
   エンジン作成前に同じグローバルスコープで、JSON 文字列を受け取り
   JSON 文字列を同期的に返す関数を設定できる。ページ側の設定は Worker に

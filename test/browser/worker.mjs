@@ -75,7 +75,7 @@ export async function checkHttp(engine, direct = false) {
   }
 }
 
-async function checkHostHttp() {
+export async function checkHostHttp() {
   const engine = await createPwshWorkerEngine({
     workerUrl: new URL("./http-host.mjs", import.meta.url),
   });

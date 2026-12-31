@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { httpSync, installHttpSync } from "../dist/web.js";
+import { buildOptions } from "../scripts/build-options.mjs";
+
+const { includeWeb } = buildOptions();
+const webTest = includeWeb ? test : test.skip;
+const { httpSync, installHttpSync } = includeWeb ? await import("../dist/web.js") : {};
 
 const request = JSON.stringify({
   method: "POST",
@@ -10,7 +14,7 @@ const request = JSON.stringify({
   timeoutMs: 1500,
 });
 
-test("installation preserves the default and host overrides across initialization", (t) => {
+webTest("installation preserves the default and host overrides across initialization", (t) => {
   t.after(() => delete globalThis.__pwshHttpSync);
   installHttpSync();
   assert.equal(globalThis.__pwshHttpSync, httpSync);
@@ -26,7 +30,7 @@ test("installation preserves the default and host overrides across initializatio
   assert.equal(globalThis.__pwshHttpSync, httpSync);
 });
 
-test("synchronous XHR sends bytes and returns headers and raw response bytes", (t) => {
+webTest("synchronous XHR sends bytes and returns headers and raw response bytes", (t) => {
   t.after(() => delete globalThis.XMLHttpRequest);
   const calls = [];
   globalThis.XMLHttpRequest = class {
@@ -62,7 +66,7 @@ test("synchronous XHR sends bytes and returns headers and raw response bytes", (
   });
 });
 
-test("main-thread XHR marks re-encoded text so it cannot be saved as bytes", (t) => {
+webTest("main-thread XHR marks re-encoded text so it cannot be saved as bytes", (t) => {
   globalThis.window = globalThis;
   t.after(() => {
     delete globalThis.window;
@@ -85,7 +89,7 @@ test("main-thread XHR marks re-encoded text so it cannot be saved as bytes", (t)
   assert.equal(result.bodyBase64, Buffer.from("猫\0\uFFFD").toString("base64"));
 });
 
-test("missing XHR and transport failures return synchronous JSON errors", (t) => {
+webTest("missing XHR and transport failures return synchronous JSON errors", (t) => {
   assert.deepEqual(JSON.parse(httpSync(request)), {
     error: "XMLHttpRequest is not available in this host",
   });
@@ -97,7 +101,7 @@ test("missing XHR and transport failures return synchronous JSON errors", (t) =>
   assert.deepEqual(JSON.parse(httpSync(request)), { error: "Error: offline" });
 });
 
-test("Worker text decoding preserves bodyBase64 and gives BOM priority", (t) => {
+webTest("Worker text decoding preserves bodyBase64 and gives BOM priority", (t) => {
   t.after(() => delete globalThis.XMLHttpRequest);
   const declaration = '<?xml version="1.0" encoding="Shift_JIS"?><x>';
   for (const [contentType, bytes, expected] of [

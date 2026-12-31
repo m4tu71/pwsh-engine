@@ -20,7 +20,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:engine": "node scripts/build-engine.mjs",
-    "build:js": "tsc -p tsconfig.json",
+    "build:js": "node scripts/build-js.mjs",
     "dev": "node scripts/dev.mjs",
     "prepare:pages": "node scripts/prepare-pages.mjs",
     "test": "npm run build:js && node --test test/*.test.mjs",
