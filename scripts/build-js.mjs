@@ -6,7 +6,7 @@ import { buildOptions } from "./build-options.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const { includeWeb } = buildOptions();
+const { profile, includeWeb, includeArchive, publishTrimmed } = buildOptions();
 execFileSync(
   process.execPath,
   [
@@ -29,3 +29,6 @@ if (!includeWeb) {
 writeFileSync(join(dist, "services.js"), includeWeb
   ? 'import { installHttpSync } from "./web.js";\nexport const services = new Map([["httpSync", installHttpSync]]);\n'
   : "export const services = new Map();\n");
+
+const buildInfo = { profile, includeWeb, includeArchive, publishTrimmed };
+writeFileSync(join(dist, "build-info.js"), `export const buildInfo = ${JSON.stringify(buildInfo)};\n`);

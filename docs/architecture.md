@@ -87,9 +87,23 @@ list in `Program.cs`, which determines the features available at startup.
 `scripts/build-js.mjs`. When the build excludes Web, the
 table has no imports and the package omits `web.js` and `web.d.ts`.
 
-For internal verification, run `node test/feature-build.mjs`. It builds all
-four variants, checks the entry assembly, loader, packaged assets and JS
-imports, and compares SHA-256 for the Host DLL and its Webcil counterpart.
+`npm run build` bundles Web and Archive by default. `npm run build:minimal`
+omits both compatibility implementations. Both builds keep the PowerShell
+SDK intact and disable trimming. Enabling either feature in Minimal or
+setting `PublishTrimmed=true` in any build fails before publishing.
+Use the same settings when rebuilding JS separately, for example
+`PwshBuildProfile=minimal npm test`.
+
+The internal `dist/build-info.js` module records the profile, both feature
+flags and the trimming setting. The profile is `default` for the default
+build, `minimal` for Minimal and `null` when legacy flags alone exclude
+one or both features.
+
+Run `node test/feature-build.mjs` to check all four feature combinations
+and switch from default to Minimal and back in the same `dist`. It checks
+the entry assembly, loader, packaged assets, JS imports and build metadata,
+and compares DLL and Webcil SHA-256 hashes for the Host,
+Microsoft.PowerShell.SDK and System.Management.Automation.
 Keep the same commit throughout because the DLL records the Git revision.
 The Host project maps intermediate paths to a common PDB path. The test
 leaves the default package in `dist`.
@@ -103,6 +117,7 @@ and HTTP operations including a custom Worker bridge when Web is enabled.
 
 | Build | `/test/browser/features.html` |
 | --- | --- |
+| `npm run build:minimal` | `?defaults=` |
 | `IncludeWeb=false IncludeArchive=false npm run build` | `?defaults=` |
 | `IncludeWeb=false npm run build` | `?defaults=Archive` |
 | `IncludeArchive=false npm run build` | `?defaults=Web` |

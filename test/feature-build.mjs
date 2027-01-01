@@ -10,8 +10,12 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function inspect(env) {
-  const { variant, includeWeb, includeArchive } = buildOptions(env);
+async function inspect(options, run) {
+  const { variant, ...info } = options;
+  const { includeWeb, includeArchive } = info;
+  // Bypass the module cache after rebuilding in the same dist directory.
+  const { buildInfo } = await import(`../dist/build-info.js?run=${run}`);
+  assert.deepEqual(buildInfo, info);
   const bin = join("engine", "obj", variant, "bin", "PwshEngine", "release");
   const framework = join("dist", "framework", "_framework");
   const host = readFileSync(join(bin, "PwshEngine.Host.dll"));
@@ -41,17 +45,35 @@ function inspect(env) {
     assert.equal(scripts.includes(marker), includeWeb, marker);
   }
   const hashes = { dll: sha256(host), webcil: sha256(webcil) };
+  for (const name of ["Microsoft.PowerShell.SDK", "System.Management.Automation"]) {
+    hashes[name + ".dll"] = sha256(readFileSync(join(bin, name + ".dll")));
+    hashes[name + ".wasm"] = sha256(readFileSync(join(framework, name + ".wasm")));
+  }
   console.log(variant, hashes);
   return hashes;
 }
 
+// Keep the four flag combinations and exercise both transitions without cleaning dist.
+const builds = [
+  { IncludeWeb: "true", IncludeArchive: "false" },
+  { IncludeWeb: "false", IncludeArchive: "true" },
+  { IncludeWeb: "false", IncludeArchive: "false" },
+  {},
+  { PwshBuildProfile: "minimal" },
+  {},
+];
+const baseEnv = { ...process.env };
+for (const key of ["IncludeWeb", "IncludeArchive", "PwshBuildProfile", "PublishTrimmed"]) {
+  delete baseEnv[key];
+}
+
 let baseline;
-for (const [IncludeWeb, IncludeArchive] of [
-  ["true", "false"], ["false", "true"], ["false", "false"], ["true", "true"],
-]) {
-  const env = { ...process.env, IncludeWeb, IncludeArchive };
-  execFileSync(process.execPath, ["scripts/build.mjs"], { env, stdio: "inherit" });
-  const hashes = inspect(env);
+for (const [run, { PwshBuildProfile, ...flags }] of builds.entries()) {
+  const env = { ...baseEnv, ...flags };
+  const args = ["scripts/build.mjs"];
+  if (PwshBuildProfile) args.push(PwshBuildProfile);
+  execFileSync(process.execPath, args, { env, stdio: "inherit" });
+  const hashes = await inspect(buildOptions(env, PwshBuildProfile), run);
   baseline ??= hashes;
   assert.deepEqual(hashes, baseline);
 }

@@ -19,6 +19,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:minimal": "node scripts/build.mjs minimal",
     "build:engine": "node scripts/build-engine.mjs",
     "build:js": "node scripts/build-js.mjs",
     "dev": "node scripts/dev.mjs",

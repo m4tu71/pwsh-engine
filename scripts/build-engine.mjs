@@ -7,7 +7,7 @@ import { buildOptions } from "./build-options.mjs";
 import { copyTree, removeTree } from "./fs-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { includeWeb, includeArchive, variant } = buildOptions();
+const { includeWeb, includeArchive, publishTrimmed, variant } = buildOptions();
 const artifacts = join(root, "engine", "obj", variant);
 const publishDir = join(root, "engine", "publish", variant);
 const distFramework = join(root, "dist", "framework");
@@ -31,7 +31,7 @@ try {
       artifacts,
       `-p:IncludeWeb=${includeWeb}`,
       `-p:IncludeArchive=${includeArchive}`,
-      "-p:PublishTrimmed=false",
+      `-p:PublishTrimmed=${publishTrimmed}`,
     ],
     { stdio: "inherit" },
   );

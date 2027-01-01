@@ -2,6 +2,11 @@
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildOptions } from "./build-options.mjs";
+
+if (process.argv.length > 3) throw new Error("Expected at most one build profile");
+const { profile } = buildOptions(process.env, process.argv[2]);
+if (profile === "minimal") process.env.PwshBuildProfile = profile;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 

@@ -87,8 +87,20 @@ Host はどちらの実装も参照せず、Runspace の初期化と実行を担
 `IncludeWeb` は `scripts/build-js.mjs` が生成するサービス一覧にも適用する。
 Web を除外すると一覧から import が消え、配布物に `web.js` と `web.d.ts` は入らない。
 
-内部検証には `node test/feature-build.mjs` を使う。4構成をビルドして起動アセンブリ、
-ローダー、配布資産、JS の import を調べ、Host DLL と Webcil の SHA-256 をそれぞれ比較する。
+`npm run build` は既定で Web と Archive を同梱する。`npm run build:minimal` は
+両方の互換実装を除外する。どちらも PowerShell SDK はそのままで、トリミングは無効。
+Minimal でいずれかの機能を有効にする指定や、どの構成でも `PublishTrimmed=true`
+を指定するとビルドは失敗する。JS だけを再ビルドする場合も同じ構成を指定する
+（例：`PwshBuildProfile=minimal npm test`）。
+
+内部用の `dist/build-info.js` にプロファイル名、両機能の同梱フラグとトリミング設定を出力する。
+プロファイル名は既定で `default`、Minimal で `minimal`、従来のフラグ指定だけで
+片方または両方を除外した場合は `null` となる。
+
+`node test/feature-build.mjs` は4構成と既定 → Minimal → 既定の切り替えを
+同じ `dist` で検証する。起動アセンブリ、ローダー、配布資産、JS の import、
+ビルド情報を調べ、Host、Microsoft.PowerShell.SDK、System.Management.Automation の
+DLL と Webcil の SHA-256 をそれぞれ比較する。
 DLL に Git のリビジョンが記録されるため、検証中はコミットを変えない。
 Host の中間出力先は共通のデバッグ用パスに対応付け、PDB 参照を揃えている。
 検証後の `dist` は既定構成になる。
@@ -101,6 +113,7 @@ Web が有効なら独自の Worker ブリッジへの差し替えを含む HTTP
 
 | ビルド | `/test/browser/features.html` |
 | --- | --- |
+| `npm run build:minimal` | `?defaults=` |
 | `IncludeWeb=false IncludeArchive=false npm run build` | `?defaults=` |
 | `IncludeWeb=false npm run build` | `?defaults=Archive` |
 | `IncludeArchive=false npm run build` | `?defaults=Web` |
