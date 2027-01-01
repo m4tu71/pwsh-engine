@@ -105,7 +105,7 @@ async function checkQueuedAbort(engine) {
   return { before, error, after };
 }
 
-async function checkTermination(engine, timeout) {
+async function checkTermination(engine, timeout, web) {
   const before = await output(engine.execute(seed), "42");
   const controller = new AbortController();
   const options = timeout ? { timeoutMs: 100 } : { signal: controller.signal };
@@ -119,7 +119,7 @@ async function checkTermination(engine, timeout) {
   if (!engine.terminated) throw new Error(`${error} did not terminate the worker`);
   await engine.restart();
   const afterRestart = await output(engine.execute(read), "absent");
-  await checkHttp(engine);
+  if (web) await checkHttp(engine);
   return { before, error, queuedError, afterRestart };
 }
 
@@ -152,13 +152,15 @@ async function checkCrash() {
   }
 }
 
-export async function checkWorker(engine) {
-  await checkHttp(engine);
-  await checkHostHttp();
+export async function checkWorker(engine, web = true) {
+  if (web) {
+    await checkHttp(engine);
+    await checkHostHttp();
+  }
   return {
     queuedAbort: await checkQueuedAbort(engine),
-    activeAbort: await checkTermination(engine, false),
-    timeout: await checkTermination(engine, true),
+    activeAbort: await checkTermination(engine, false, web),
+    timeout: await checkTermination(engine, true, web),
     crash: await checkCrash(),
   };
 }

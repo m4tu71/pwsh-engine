@@ -5,7 +5,12 @@ function flag(name, env, fallback) {
 }
 
 export function buildOptions(env = process.env, requested = env.PwshBuildProfile) {
-  if (requested !== undefined && requested !== "minimal") {
+  // Inbox selects individual flags and keeps the package profile null.
+  const inbox = requested === "inbox";
+  if (inbox && env.PwshBuildProfile !== undefined) {
+    throw new Error("Unset PwshBuildProfile before running build:inbox");
+  }
+  if (!inbox && requested !== undefined && requested !== "minimal") {
     throw new Error(`Unknown build profile: ${requested}`);
   }
   if (env.PwshBuildProfile !== undefined && env.PwshBuildProfile !== requested) {
@@ -13,16 +18,19 @@ export function buildOptions(env = process.env, requested = env.PwshBuildProfile
   }
 
   const minimal = requested === "minimal";
-  const includeWeb = flag("IncludeWeb", env, !minimal);
+  const includeWeb = flag("IncludeWeb", env, !minimal && !inbox);
   const includeArchive = flag("IncludeArchive", env, !minimal);
   const publishTrimmed = flag("PublishTrimmed", env, false);
   if (publishTrimmed) throw new Error("PublishTrimmed must be false");
+  if (inbox && (includeWeb || !includeArchive)) {
+    throw new Error("Inbox requires IncludeWeb=false and IncludeArchive=true");
+  }
   if (minimal && (includeWeb || includeArchive)) {
     throw new Error("Minimal requires IncludeWeb=false and IncludeArchive=false");
   }
 
   // Explicit feature switches alone do not select a named profile.
-  const profile = requested ?? (includeWeb && includeArchive ? "default" : null);
+  const profile = minimal ? "minimal" : includeWeb && includeArchive ? "default" : null;
   const variant = `${includeWeb ? "with" : "without"}-web-${includeArchive ? "with" : "without"}-archive`;
   return { profile, includeWeb, includeArchive, publishTrimmed, variant };
 }

@@ -65,7 +65,10 @@ PowerShell SDKはデスクトップ／サーバーのランタイムを前提に
 `createPwshWorkerEngine()` は直接実行エンジンを専用のmodule worker
 （`dist/worker.js`）内で動かし、非同期クライアントを公開する。
 操作はキューに入って1件ずつ実行され、呼び出し間でRunspaceの
-セッションが保持される。
+セッションが保持される。クライアントは要求 ID と操作ごとの応答型を照合する。
+応答型が異なる場合やメッセージのコピーに失敗した場合は、その操作だけを拒否する。
+エンジンがクラッシュすると、新しい Worker で待機中の操作を続行する。
+失敗した操作は再実行しない。
 
 PowerShellの実行自体はWorker内でも同期処理のまま。任意の
 ユーザーコードへの協調的な割り込みは無いため、実行中操作の
@@ -88,16 +91,20 @@ Host はどちらの実装も参照せず、Runspace の初期化と実行を担
 Web を除外すると一覧から import が消え、配布物に `web.js` と `web.d.ts` は入らない。
 
 `npm run build` は既定で Web と Archive を同梱する。`npm run build:minimal` は
-両方の互換実装を除外する。どちらも PowerShell SDK はそのままで、トリミングは無効。
+両方の互換実装を除外する。`npm run build:inbox` はエンジンと JS の両方に
+`IncludeWeb=false` と `IncludeArchive=true` を設定する。`PwshBuildProfile` は
+未設定にする。設定が競合すると発行前に失敗する。Web 互換実装を除外しても
+ネットワーク通信は遮断されない。いずれも PowerShell SDK はそのままで、トリミングは無効。
 Minimal でいずれかの機能を有効にする指定や、どの構成でも `PublishTrimmed=true`
 を指定するとビルドは失敗する。JS だけを再ビルドする場合も同じ構成を指定する
 （例：`PwshBuildProfile=minimal npm test`）。
 
 内部用の `dist/build-info.js` にプロファイル名、両機能の同梱フラグとトリミング設定を出力する。
 プロファイル名は既定で `default`、Minimal で `minimal`、従来のフラグ指定だけで
-片方または両方を除外した場合は `null` となる。
+片方または両方を除外した場合（Inbox を含む）は `null` となる。
+Inbox の JS 設定を維持するには `IncludeWeb=false IncludeArchive=true npm test` を使う。
 
-`node test/feature-build.mjs` は4構成と既定 → Minimal → 既定の切り替えを
+`node test/feature-build.mjs` は4構成と既定 → Inbox → Minimal → 既定の切り替えを
 同じ `dist` で検証する。起動アセンブリ、ローダー、配布資産、JS の import、
 ビルド情報を調べ、Host、Microsoft.PowerShell.SDK、System.Management.Automation の
 DLL と Webcil の SHA-256 をそれぞれ比較する。
@@ -115,6 +122,7 @@ Web が有効なら独自の Worker ブリッジへの差し替えを含む HTTP
 | --- | --- |
 | `npm run build:minimal` | `?defaults=` |
 | `IncludeWeb=false IncludeArchive=false npm run build` | `?defaults=` |
+| `npm run build:inbox` | `?defaults=Archive` |
 | `IncludeWeb=false npm run build` | `?defaults=Archive` |
 | `IncludeArchive=false npm run build` | `?defaults=Web` |
 | `npm run build` | `?defaults=Web&defaults=Archive` |

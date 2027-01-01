@@ -53,13 +53,14 @@ async function inspect(options, run) {
   return hashes;
 }
 
-// Keep the four flag combinations and exercise both transitions without cleaning dist.
+// Keep the four flag combinations and exercise profile transitions without cleaning dist.
 const builds = [
   { IncludeWeb: "true", IncludeArchive: "false" },
   { IncludeWeb: "false", IncludeArchive: "true" },
   { IncludeWeb: "false", IncludeArchive: "false" },
   {},
-  { PwshBuildProfile: "minimal" },
+  { command: "inbox" },
+  { command: "minimal" },
   {},
 ];
 const baseEnv = { ...process.env };
@@ -68,12 +69,15 @@ for (const key of ["IncludeWeb", "IncludeArchive", "PwshBuildProfile", "PublishT
 }
 
 let baseline;
-for (const [run, { PwshBuildProfile, ...flags }] of builds.entries()) {
+for (const [run, { command, ...flags }] of builds.entries()) {
   const env = { ...baseEnv, ...flags };
   const args = ["scripts/build.mjs"];
-  if (PwshBuildProfile) args.push(PwshBuildProfile);
+  if (command) args.push(command);
   execFileSync(process.execPath, args, { env, stdio: "inherit" });
-  const hashes = await inspect(buildOptions(env, PwshBuildProfile), run);
+  const expected = command === "inbox"
+    ? buildOptions({ IncludeWeb: "false", IncludeArchive: "true" })
+    : buildOptions(env, command);
+  const hashes = await inspect(expected, run);
   baseline ??= hashes;
   assert.deepEqual(hashes, baseline);
 }

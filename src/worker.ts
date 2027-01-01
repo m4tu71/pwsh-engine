@@ -34,20 +34,23 @@ function serializeError(error: unknown): PwshWorkerErrorData {
 
 async function handle(request: PwshWorkerRequest): Promise<void> {
   try {
+    if (request.type === "init") {
+      initializing ??= createRuntime(new URL(request.frameworkUrl), request.features);
+      engine = await initializing;
+      scope.postMessage({
+        id: request.id,
+        type: "ready",
+        version: engine.version,
+      });
+      return;
+    }
+    if (!engine) {
+      throw new Error("pwsh-engine worker is not initialized");
+    }
     switch (request.type) {
-      case "init": {
-        initializing ??= createRuntime(new URL(request.frameworkUrl), request.features);
-        engine = await initializing;
-        scope.postMessage({
-          id: request.id,
-          type: "ready",
-          version: engine.version,
-        });
-        return;
-      }
       case "execute": {
-        if (!engine) {
-          throw new Error("pwsh-engine worker is not initialized");
+        if (request.parameters !== undefined) {
+          throw new Error("Worker parameter binding is not implemented");
         }
         const result = engine.execute(request.code);
         if (result.crashed) {
@@ -70,9 +73,6 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
         return;
       }
       case "reset": {
-        if (!engine) {
-          throw new Error("pwsh-engine worker is not initialized");
-        }
         engine.reset();
         scope.postMessage({
           id: request.id,
@@ -80,6 +80,8 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
         });
         return;
       }
+      default:
+        throw new Error(`Unsupported worker operation: ${request.type}`);
     }
   } catch (error) {
     scope.postMessage({
