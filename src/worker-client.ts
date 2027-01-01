@@ -4,6 +4,9 @@ import type {
   ExecuteResult,
 } from "./core.js";
 import type {
+  OperationReplies,
+  WorkerOperation,
+  WorkerReply,
   PwshWorkerErrorData,
   PwshWorkerRequest,
   PwshWorkerResponse,
@@ -94,13 +97,9 @@ export class PwshWorkerTimeoutError extends Error {
   }
 }
 
-type OperationKind = "execute" | "reset";
-
 interface Operation {
-  id: number;
-  kind: OperationKind;
-  code?: string;
-  resolve: (value: ExecuteResult | undefined) => void;
+  request: WorkerOperation & { id: number };
+  resolve: (reply: WorkerReply) => void;
   reject: (reason: unknown) => void;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -180,11 +179,12 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     code: string,
     options: PwshWorkerExecuteOptions = {},
   ): Promise<ExecuteResult> {
-    return this.#enqueue("execute", code, options) as Promise<ExecuteResult>;
+    return this.#enqueue({ type: "execute", code }, "result", options)
+      .then(reply => reply.result);
   }
 
   async reset(options: PwshWorkerExecuteOptions = {}): Promise<void> {
-    await this.#enqueue("reset", undefined, options);
+    await this.#enqueue({ type: "reset" }, "reset-complete", options);
   }
 
   restart(): Promise<void> {
@@ -295,11 +295,11 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     this.#processQueue();
   }
 
-  #enqueue(
-    kind: OperationKind,
-    code: string | undefined,
+  #enqueue<T extends WorkerOperation>(
+    request: T,
+    expected: OperationReplies[T["type"]]["type"],
     options: PwshWorkerExecuteOptions,
-  ): Promise<ExecuteResult | undefined> {
+  ): Promise<OperationReplies[T["type"]]> {
     if (
       options.timeoutMs !== undefined &&
       (!Number.isFinite(options.timeoutMs) || options.timeoutMs < 0)
@@ -320,12 +320,17 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
       );
     }
 
-    return new Promise<ExecuteResult | undefined>((resolve, reject) => {
+    return new Promise<OperationReplies[T["type"]]>((resolve, reject) => {
       const operation: Operation = {
-        id: this.#nextId++,
-        kind,
-        code,
-        resolve,
+        request: { ...request, id: this.#nextId++ },
+        resolve(reply) {
+          if (reply.type !== expected) {
+            reject(new Error(`unexpected pwsh-engine worker response: ${reply.type}`));
+            return;
+          }
+          // The unique reply tag restores the request type erased by the queue.
+          resolve(reply as OperationReplies[T["type"]]);
+        },
         reject,
         signal: options.signal,
         timeoutMs: options.timeoutMs,
@@ -371,14 +376,13 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
       }, operation.timeoutMs);
     }
 
-    if (operation.kind === "execute") {
-      this.#post({
-        id: operation.id,
-        type: "execute",
-        code: operation.code ?? "",
-      });
-    } else {
-      this.#post({ id: operation.id, type: "reset" });
+    try {
+      this.#post(operation.request);
+    } catch (error) {
+      this.#active = undefined;
+      this.#clearOperationHooks(operation);
+      operation.reject(error);
+      queueMicrotask(() => this.#processQueue());
     }
   }
 
@@ -399,27 +403,23 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     }
 
     const operation = this.#active;
-    if (!operation || message.id !== operation.id) {
+    if (!operation || message.id !== operation.request.id) {
       return;
     }
 
     this.#active = undefined;
     this.#clearOperationHooks(operation);
 
-    if (message.type === "result") {
-      operation.resolve(message.result);
-    } else if (message.type === "reset-complete") {
-      operation.resolve(undefined);
-    } else if (message.type === "error" && message.error.fatal) {
+    if (message.type === "error" && message.error.fatal) {
       operation.reject(new PwshEngineCrashError(message.error.message));
       this.#recoverFromCrash();
       return;
     } else if (message.type === "error") {
       operation.reject(deserializeError(message.error));
+    } else if (message.type === "ready") {
+      operation.reject(new Error("unexpected pwsh-engine worker response: ready"));
     } else {
-      operation.reject(
-        new Error(`unexpected pwsh-engine worker response: ${message.type}`),
-      );
+      operation.resolve(message);
     }
 
     this.#processQueue();

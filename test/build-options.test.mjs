@@ -32,3 +32,13 @@ test("reject inconsistent profiles, trimming and malformed flags before publishi
   assert.throws(() => buildOptions({}, "standard"), /Unknown build profile/);
   assert.throws(() => buildOptions({ PwshBuildProfile: "other" }, "minimal"), /Conflicting/);
 });
+
+test("Inbox selects Archive alone without introducing a named profile", () => {
+  const flags = { IncludeWeb: "false", IncludeArchive: "true" };
+  assert.deepEqual(buildOptions({}, "inbox"), buildOptions(flags));
+  assert.deepEqual(buildOptions(flags, "inbox"), buildOptions(flags));
+  assert.throws(() => buildOptions({ IncludeWeb: "true" }, "inbox"), /Inbox requires/);
+  assert.throws(() => buildOptions({ IncludeArchive: "false" }, "inbox"), /Inbox requires/);
+  assert.throws(() => buildOptions({ PublishTrimmed: "true" }, "inbox"), /PublishTrimmed/);
+  assert.throws(() => buildOptions({ PwshBuildProfile: "minimal" }, "inbox"), /Unset PwshBuildProfile/);
+});

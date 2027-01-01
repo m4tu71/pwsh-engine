@@ -63,7 +63,10 @@ were hit:
 `createPwshWorkerEngine()` runs the direct engine inside a dedicated
 module worker (`dist/worker.js`) and exposes an asynchronous client.
 Operations are queued and executed one at a time, preserving the
-runspace session between calls.
+runspace session between calls. The client matches replies by request ID
+and expected response type. A mismatched type or a failed message copy
+rejects only that operation. After a fatal engine error, queued calls run
+in a fresh worker and the failed call is never replayed.
 
 PowerShell execution itself is still synchronous inside the worker.
 There is no cooperative interrupt for arbitrary user code, so aborting
@@ -88,7 +91,11 @@ list in `Program.cs`, which determines the features available at startup.
 table has no imports and the package omits `web.js` and `web.d.ts`.
 
 `npm run build` bundles Web and Archive by default. `npm run build:minimal`
-omits both compatibility implementations. Both builds keep the PowerShell
+omits both compatibility implementations. `npm run build:inbox` sets
+`IncludeWeb=false` and `IncludeArchive=true` for both the engine and JS.
+Leave `PwshBuildProfile` unset. Conflicting switches fail before publishing.
+Excluding the Web bridge does not enforce network isolation.
+All three builds keep the PowerShell
 SDK intact and disable trimming. Enabling either feature in Minimal or
 setting `PublishTrimmed=true` in any build fails before publishing.
 Use the same settings when rebuilding JS separately, for example
@@ -97,10 +104,11 @@ Use the same settings when rebuilding JS separately, for example
 The internal `dist/build-info.js` module records the profile, both feature
 flags and the trimming setting. The profile is `default` for the default
 build, `minimal` for Minimal and `null` when legacy flags alone exclude
-one or both features.
+one or both features, including the Inbox shortcut. For Inbox, run
+`IncludeWeb=false IncludeArchive=true npm test` to preserve the JS settings.
 
 Run `node test/feature-build.mjs` to check all four feature combinations
-and switch from default to Minimal and back in the same `dist`. It checks
+and switch from default to Inbox to Minimal and back in the same `dist`. It checks
 the entry assembly, loader, packaged assets, JS imports and build metadata,
 and compares DLL and Webcil SHA-256 hashes for the Host,
 Microsoft.PowerShell.SDK and System.Management.Automation.
@@ -119,6 +127,7 @@ and HTTP operations including a custom Worker bridge when Web is enabled.
 | --- | --- |
 | `npm run build:minimal` | `?defaults=` |
 | `IncludeWeb=false IncludeArchive=false npm run build` | `?defaults=` |
+| `npm run build:inbox` | `?defaults=Archive` |
 | `IncludeWeb=false npm run build` | `?defaults=Archive` |
 | `IncludeArchive=false npm run build` | `?defaults=Web` |
 | `npm run build` | `?defaults=Web&defaults=Archive` |

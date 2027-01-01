@@ -15,7 +15,7 @@ class FakeWorker extends EventTarget {
   }
 
   postMessage(message) {
-    this.messages.push(message);
+    this.messages.push(structuredClone(message));
     queueMicrotask(() => {
       if (this.terminated) {
         return;
@@ -44,6 +44,10 @@ class FakeWorker extends EventTarget {
         return;
       }
 
+      if (message.code === "wrong-reply") {
+        this.#respond({ id: message.id, type: "reset-complete" });
+        return;
+      }
       if (message.code === "hang") {
         return;
       }
@@ -229,4 +233,40 @@ test("restart reuses the original serializable feature selection", async (t) => 
   assert.deepEqual(FakeWorker.instances.map(worker =>
     structuredClone(worker.messages[0]).features
   ), [["Archive"], ["Archive"]]);
+});
+
+test("mixed operations match both the active id and reply type", async (t) => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  t.after(() => engine.terminate());
+  const worker = FakeWorker.instances[0];
+  const first = engine.execute("one");
+  const reset = engine.reset();
+  const failed = assert.rejects(engine.execute("error"), { name: "RangeError" });
+  const wrong = assert.rejects(engine.execute("wrong-reply"), /unexpected.*reset-complete/);
+  const last = engine.execute("last");
+
+  assert.equal(worker.messages.length, 2);
+  worker.dispatchEvent(new MessageEvent("message", {
+    data: { id: worker.messages[1].id - 1, type: "result", result: { output: "stale" } },
+  }));
+  const results = await Promise.all([first, reset, failed, wrong, last]);
+  assert.equal(results[0].output, "ran:one");
+  assert.equal(results[1], undefined);
+  assert.equal(results[4].output, "ran:last");
+  assert.deepEqual(worker.messages.map(m => m.type),
+    ["init", "execute", "reset", "execute", "execute", "execute"]);
+});
+
+test("a structured clone failure rejects only the unsent operation", async (t) => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  t.after(() => engine.terminate());
+  const [, , result] = await Promise.all([
+    engine.reset(),
+    assert.rejects(engine.execute(() => {}), { name: "DataCloneError" }),
+    engine.execute("next"),
+  ]);
+  assert.equal(result.output, "ran:next");
+  assert.equal(FakeWorker.instances.length, 1);
 });
