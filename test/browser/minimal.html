@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Minimal language and required cmdlets</title>
+<pre id="result">Running…</pre>
+<script type="module">
+  import { buildInfo } from "../../dist/build-info.js";
+  import { createPwshEngine, createPwshWorkerEngine } from "../../dist/index.js";
+  import { minimalCases, matches } from "./minimal.mjs";
+
+  const result = document.querySelector("#result");
+  const failures = [];
+  result.textContent = "";
+  try {
+    if (buildInfo.profile !== "minimal" || buildInfo.includeWeb || buildInfo.includeArchive || buildInfo.publishTrimmed) {
+      throw new Error("Run npm run build:minimal first");
+    }
+    const policy = await (await fetch("../../policy/minimal.json")).json();
+    const cases = minimalCases(policy);
+    for (const [mode, create] of [["direct", createPwshEngine], ["worker", createPwshWorkerEngine]]) {
+      let engine;
+      let passed = 0;
+      let current = "startup";
+      try {
+        engine = await create();
+        for (const probe of cases) {
+          current = probe.name;
+          const actual = await engine.execute(probe.code);
+          if (matches(probe, actual)) passed++;
+          else failures.push({ mode, probe, actual });
+          if (actual.crashed) break;
+        }
+      } catch (error) {
+        failures.push({ mode, current, error: String(error) });
+      } finally {
+        engine?.terminate?.();
+      }
+      result.textContent += mode + ": " + passed + "/" + cases.length + " passed\n";
+    }
+  } catch (error) {
+    failures.push(error.stack ?? String(error));
+  }
+  if (failures.length) result.textContent += JSON.stringify(failures, null, 2);
+  result.dataset.status = failures.length ? "failed" : "passed";
+</script>
