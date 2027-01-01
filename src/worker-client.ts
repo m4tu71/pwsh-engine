@@ -1,3 +1,4 @@
+import { checkData, type VirtualFileSystem } from "./filesystem.js";
 import { selectFeatures } from "./features.js";
 import type {
   CreatePwshEngineOptions,
@@ -40,6 +41,7 @@ export interface PwshWorkerExecuteOptions {
 }
 
 export interface PwshWorkerEngine {
+  readonly fs: VirtualFileSystem;
   /** Engine package version, e.g. "0.1.2". */
   readonly version: string;
   /** Whether the worker has been terminated or has failed. */
@@ -166,6 +168,27 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     await client.#startWorker();
     return client;
   }
+
+  readonly fs: VirtualFileSystem = {
+    writeFile: async (path, data) => {
+      checkData(data);
+      // Snapshot the view now, even if a previous command is still active.
+      await this.#enqueue({ type: "fs.writeFile", path, data: new Uint8Array(data) },
+        "fs.writeFile-complete", {});
+    },
+    readFile: async path =>
+      (await this.#enqueue({ type: "fs.readFile", path }, "fs.readFile-complete", {})).result,
+    mkdir: async path => {
+      await this.#enqueue({ type: "fs.mkdir", path }, "fs.mkdir-complete", {});
+    },
+    list: async path =>
+      (await this.#enqueue({ type: "fs.list", path }, "fs.list-complete", {})).result,
+    remove: async path => {
+      await this.#enqueue({ type: "fs.remove", path }, "fs.remove-complete", {});
+    },
+    stat: async path =>
+      (await this.#enqueue({ type: "fs.stat", path }, "fs.stat-complete", {})).result,
+  };
 
   get version(): string {
     return this.#version;
@@ -510,7 +533,11 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
   }
 
   #post(message: PwshWorkerRequest): void {
-    this.#worker?.postMessage(message);
+    if (message.type === "fs.writeFile") {
+      this.#worker?.postMessage(message, [message.data.buffer]);
+    } else {
+      this.#worker?.postMessage(message);
+    }
   }
 }
 

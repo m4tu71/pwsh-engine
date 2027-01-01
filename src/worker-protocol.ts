@@ -1,6 +1,7 @@
+import type { FileEntry } from "./filesystem.js";
 import type { ExecuteResult } from "./core.js";
 
-// Internal wire contracts. Analysis, parameter binding and file operations
+// Internal wire contracts. Analysis and parameter binding
 // stay private until their runtime implementations are available.
 type Parameters = Record<string, string | number | boolean | null | string[] | number[]>;
 
@@ -19,13 +20,6 @@ interface ScriptAnalysis {
     line: number;
     column: number;
   }[];
-}
-
-interface FileEntry {
-  name: string;
-  path: string;
-  size: number;
-  type: "file" | "directory";
 }
 
 export type WorkerOperation =

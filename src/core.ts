@@ -1,3 +1,4 @@
+import type { VirtualFileSystem } from "./filesystem.js";
 import { createRuntime } from "./runtime.js";
 
 /**
@@ -49,6 +50,7 @@ export interface ExecuteResult {
 }
 
 export interface PwshEngine {
+  readonly fs: VirtualFileSystem;
   /** Engine package version, e.g. "0.1.0". */
   readonly version: string;
   /**

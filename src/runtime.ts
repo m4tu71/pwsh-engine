@@ -1,8 +1,9 @@
 import type { ExecuteResult, PwshEngine } from "./core.js";
 import { prepareFeatures, selectFeatures } from "./features.js";
+import { createFileSystem, type FileExports } from "./filesystem.js";
 
 interface DotnetExports {
-  PwshEngine: {
+  PwshEngine: FileExports & {
     IsStarted(): boolean;
     GetFeatures(): string;
     Initialize(enabled: string[]): string;
@@ -72,6 +73,7 @@ export async function createRuntime(
 
   return {
     version,
+    fs: createFileSystem(engine),
     execute(code: string): ExecuteResult {
       if (crashMessage !== undefined) {
         return crashedResult();

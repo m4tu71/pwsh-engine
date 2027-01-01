@@ -61,4 +61,14 @@ public partial class PwshEngine
 
     [JSExport]
     internal static void Reset() => Session.Reset();
+
+    [JSExport]
+    internal static void WriteFile(string path, byte[] data) => VirtualFileSystem.WriteFile(path, data);
+
+    [JSExport]
+    internal static byte[] ReadFile(string path) => VirtualFileSystem.ReadFile(path);
+
+    [JSExport]
+    internal static string FileMetadata(string operation, string path) =>
+        VirtualFileSystem.Metadata(operation, path);
 }

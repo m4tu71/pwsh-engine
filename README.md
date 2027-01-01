@@ -70,6 +70,46 @@ await engine.reset();
   OS-specific operations (the cmdlets are registered but fail at
   runtime).
 
+### Virtual files
+
+Both engines expose the asynchronous `engine.fs` API in every build.
+PowerShell sees the same files. Worker operations share the command queue.
+
+```ts
+await engine.fs.mkdir("/work/in");
+await engine.fs.writeFile("/work/in/data.csv", inputBytes);
+const result = await engine.execute(
+  "Import-Csv /work/in/data.csv | Sort-Object Name | Export-Csv /work/out.csv -NoTypeInformation"
+);
+if (result.hadErrors || result.crashed) throw new Error(result.errors);
+const output = await engine.fs.readFile("/work/out.csv");
+```
+
+- Use absolute paths under `/work`. Repeated slashes and `.` are normalized.
+  Paths containing `..`, backslashes, control characters or symbolic links
+  are rejected. The UTF-8 limits are 255 bytes per name and 4095 per path.
+  These checks do not restrict PowerShell scripts.
+- `mkdir` creates missing parents. `writeFile` requires an existing parent
+  and replaces the file. `remove` deletes a file or empty directory except
+  the root. Missing entries reject with `error.name === "ENOENT"`.
+- `stat(path)` returns a `FileEntry` with name, absolute path, byte size
+  (zero for directories) and type (`file` or `directory`). `list(path)`
+  returns immediate entries in ordinal name order.
+- Each read or write is limited to 16 MiB. Check `error.name` for `EFBIG`
+  (limit), `ENOSPC` (storage full), `EINVAL` (invalid path), `EISDIR`,
+  `ENOTDIR` or `EIO` (other I/O errors). This is a per-file transfer limit.
+  Many files, queued requests or scripts can still exhaust memory.
+- The caller retains its `Uint8Array`. Worker writes copy the selected view
+  once at enqueue time, then transfer that copy. Reads transfer the returned
+  buffer. The direct API skips the queue copy. The JavaScript bridge makes
+  one copy into Wasm memory on write and one out on read. These counts
+  exclude internal .NET and filesystem copies.
+- `reset()` preserves files. Replacing the Worker discards them. Use a fresh
+  Worker or unique output paths to avoid reading previous results.
+
+With Inbox or Default, open [the mobile sample](examples/filesystem/) on
+a static server to check empty, Japanese CSV, ZIP and optional local files.
+
 ## Development
 
 Prerequisites: .NET SDK 10 with the `wasm-tools` workload, Node.js 20+.

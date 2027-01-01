@@ -68,6 +68,45 @@ await engine.reset();
   失敗する）。詳細は
   [docs/architecture.ja.md](docs/architecture.ja.md)。
 
+### 仮想ファイル
+
+全ビルドの直接 API と Worker API で非同期の `engine.fs` を使えます。
+PowerShell と同じファイルを参照し、Worker ではコマンドと同じキューで処理します。
+
+```ts
+await engine.fs.mkdir("/work/in");
+await engine.fs.writeFile("/work/in/data.csv", inputBytes);
+const result = await engine.execute(
+  "Import-Csv /work/in/data.csv | Sort-Object Name | Export-Csv /work/out.csv -NoTypeInformation"
+);
+if (result.hadErrors || result.crashed) throw new Error(result.errors);
+const output = await engine.fs.readFile("/work/out.csv");
+```
+
+- `/work` 以下の絶対パスを指定します。連続するスラッシュと `.` は正規化し、
+  `..`、バックスラッシュ、制御文字、シンボリックリンクは拒否します。
+  UTF-8 で各名前は 255 バイト、パス全体は 4095 バイトまでです。
+  この検査は PowerShell 内のファイル操作を制限しません。
+- `mkdir` は親も作成します。`writeFile` は既存の親を必要とし、ファイルを上書きします。
+  `remove` はファイルとルート以外の空ディレクトリを削除します。
+  対象が存在しない場合は `error.name` が `ENOENT` になります。
+- `stat(path)` は名前、絶対パス、バイト数（ディレクトリは 0）、種別
+  （`file` または `directory`）を持つ `FileEntry` を返します。
+  `list(path)` は直下の項目を名前の序数順に返します。
+- 読み書きの上限は 1 ファイル 16 MiB です。`error.name` で `EFBIG`（上限超過）、
+  `ENOSPC`（空き容量不足）、`EINVAL`（不正パス）、`EISDIR`、`ENOTDIR`、
+  `EIO`（その他の入出力エラー）を判別できます。多数のファイル、待機中の要求、
+  スクリプトによるメモリ消費は制限しません。
+- 入力の `Uint8Array` は呼び出し元が保持します。Worker は書き込み要求時に
+  ビューの範囲だけを 1 回コピーして転送し、読み出し時は戻り値のバッファを転送します。
+  直接 API ではキュー用のコピーはありません。JS 側では Wasm メモリへの
+  書き込みと読み出しで各 1 回コピーします。.NET 内部とファイル操作のコピーは含みません。
+- `reset()` ではファイルが残り、Worker の再生成で消えます。以前の出力を避けるには
+  新しい Worker または実行ごとに異なる出力パスを使います。
+
+Inbox または Default を静的サーバーで配信し、[スマートフォン用サンプル](examples/filesystem/)
+で空ファイル、日本語 CSV、ZIP、任意の手元のファイルを確認できます。
+
 ## 開発
 
 前提: .NET SDK 10（`wasm-tools` ワークロード）、Node.js 20+。

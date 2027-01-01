@@ -14,8 +14,10 @@ class FakeWorker extends EventTarget {
     FakeWorker.instances.push(this);
   }
 
-  postMessage(message) {
-    this.messages.push(structuredClone(message));
+  postMessage(message, transfer) {
+    if (message.type === "fs.writeFile") assert.deepEqual(transfer, [message.data.buffer]);
+    message = structuredClone(message, { transfer });
+    this.messages.push(message);
     queueMicrotask(() => {
       if (this.terminated) {
         return;
@@ -36,6 +38,11 @@ class FakeWorker extends EventTarget {
             version: "0.1.2",
           });
         }
+        return;
+      }
+
+      if (message.type === "fs.writeFile") {
+        this.#respond({ id: message.id, type: "fs.writeFile-complete" });
         return;
       }
 
@@ -269,4 +276,24 @@ test("a structured clone failure rejects only the unsent operation", async (t) =
   ]);
   assert.equal(result.output, "ran:next");
   assert.equal(FakeWorker.instances.length, 1);
+});
+
+test("queued writes snapshot only the input view and preserve caller ownership", async () => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  const input = new Uint8Array([1, 0, 255, 2]);
+  const first = engine.execute("one");
+  const write = engine.fs.writeFile("/work/data", input.subarray(1, 3));
+  input.fill(7);
+  await Promise.all([first, write, engine.reset()]);
+  const messages = FakeWorker.instances[0].messages;
+  assert.deepEqual(messages.map(m => m.type), ["init", "execute", "fs.writeFile", "reset"]);
+  assert.deepEqual(messages[2].data, new Uint8Array([0, 255]));
+  assert.equal(messages[2].data.buffer.byteLength, 2);
+  assert.equal(input.byteLength, 4);
+  await assert.rejects(engine.fs.writeFile("/work/data", [1]), TypeError);
+  await assert.rejects(engine.fs.writeFile("/work/data", new Uint8Array(16777217)), { name: "EFBIG" });
+  assert.equal(messages.length, 4);
+  engine.terminate();
+  await assert.rejects(engine.fs.readFile("/work/data"), PwshWorkerTerminatedError);
 });

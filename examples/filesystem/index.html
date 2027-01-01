@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShell file round trip</title>
+<style>
+  body { font: 1rem/1.5 system-ui; margin: 2rem auto; max-width: 36rem; padding: 0 1rem; }
+  button { font: inherit; padding: .7rem 1rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  input { max-width: 100%; }
+</style>
+<h1>File round trip</h1>
+<p>Use an Inbox or Default build. Check an empty file, Japanese CSV and ZIP in
+a fresh Worker. Optionally test a local file too. Files stay in this browser.</p>
+<p><label>Optional file (up to 16 MiB)<br><input type="file" id="file"></label></p>
+<button id="run">Run checks</button>
+<pre id="result" aria-live="polite"></pre>
+<script type="module">
+  import { createPwshWorkerEngine } from "../../dist/index.js";
+
+  const run = document.querySelector("#run");
+  const result = document.querySelector("#result");
+  run.onclick = async () => {
+    const file = document.querySelector("#file").files[0];
+    run.disabled = true;
+    result.dataset.status = "running";
+    result.textContent = "Starting Worker…\n";
+    const start = performance.now();
+    let engine;
+    try {
+      engine = await createPwshWorkerEngine();
+      result.textContent += "v" + engine.version + " ready in " + Math.round(performance.now() - start) + " ms\n";
+      const fs = engine.fs;
+      async function roundTrip(name, bytes) {
+        const path = "/work/" + name;
+        const length = bytes.length;
+        await fs.writeFile(path, bytes);
+        const copy = await fs.readFile(path);
+        if (bytes.length !== length || copy.length !== length || !copy.every((b, i) => b === bytes[i])) {
+          throw new Error(name + " differs");
+        }
+        result.textContent += name + " matched (" + length + " bytes)\n";
+      }
+      async function execute(code) {
+        const response = await engine.execute(code);
+        if (response.hadErrors) throw new Error(response.errors);
+        return response.output.trim();
+      }
+      await roundTrip("empty", new Uint8Array());
+      await roundTrip("input.csv", new TextEncoder().encode("Name\r\n東京\r\n"));
+      await execute("Compress-Archive /work/input.csv /work/input.zip");
+      await roundTrip("copy.zip", await fs.readFile("/work/input.zip"));
+      await execute("Expand-Archive /work/copy.zip /work/out");
+      if (await execute("(Import-Csv /work/out/input.csv).Name") !== "東京") {
+        throw new Error("Extracted CSV differs");
+      }
+      if (file) {
+        if (file.size > 16 * 1024 * 1024) throw new Error("File exceeds 16 MiB");
+        await roundTrip("local.bin", new Uint8Array(await file.arrayBuffer()));
+      }
+      result.textContent += "All checks passed.";
+      result.dataset.status = "passed";
+    } catch (error) {
+      result.textContent += String(error);
+      result.dataset.status = "failed";
+    } finally {
+      engine?.terminate();
+      run.disabled = false;
+    }
+  };
+</script>
+</html>
