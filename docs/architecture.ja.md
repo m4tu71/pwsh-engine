@@ -60,6 +60,33 @@ PowerShell SDKはデスクトップ／サーバーのランタイムを前提に
    そのアセンブリを隠して後で戻している。アセンブリ自体は
    ランタイムに必須。
 
+## スクリプトの引数
+
+全ビルドで `analyze(code)` と `execute(code, { parameters })` を利用できる。
+直接APIは同期処理。Workerでは両方をキューに入れ、どちらにも
+`signal` と `timeoutMs` を指定できる。
+
+```js
+const code = "param([ValidateRange(1,5)][int]$Count = 2, [switch]$Quiet) $Count"
+const { parameters, diagnostics } = await engine.analyze(code)
+if (!diagnostics.some(d => d.severity === "error")) {
+  const result = await engine.execute(code, { parameters: { Quiet: false } })
+  console.log(result.output)
+}
+```
+
+`Parser.ParseInput` でトップレベルの `param()` を読み取る。属性、既定値の式、
+本体は実行しない。宣言された型、必須指定、選択肢、数値範囲を返す。
+既定値がリテラルなら null も含めて `defaultValue` に格納し、それ以外は
+式の原文を `defaultExpression` に格納する。診断の行と列は1から始まる。
+パラメーターセットと動的引数には警告を返す。解析だけでは実行の安全性を判断できない。
+
+引数名には宣言名からドル記号を除いたものを使う。キーを省略すると実行時に
+PowerShellが既定値を決める。値には文字列、有限の数値、真偽値、null、文字列配列、
+数値配列を指定できる。不正な形式は `TypeError` になる。ホストは無条件に必須の
+引数名を実行前に確認し、`AddParameter` で値を渡す。PowerShellが変換と検証を行い、
+バインドエラーは `errorDetails` に返る。エラー後もセッションを利用できる。
+
 ## Web Worker実行
 
 `createPwshWorkerEngine()` は直接実行エンジンを専用のmodule worker

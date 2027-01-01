@@ -45,6 +45,13 @@ public partial class PwshEngine
     internal static string Execute(string code) => ScriptExecutor.Execute(Session, code);
 
     [JSExport]
+    internal static string Analyze(string code) => ScriptAnalyzer.Analyze(code);
+
+    [JSExport]
+    internal static string ExecuteWithParameters(string code, string parameters) =>
+        ScriptExecutor.Execute(Session, code, parameters);
+
+    [JSExport]
     internal static string Initialize(string[] enabled)
     {
         var features = enabled.Select(id =>

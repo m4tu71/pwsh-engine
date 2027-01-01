@@ -48,11 +48,13 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
       throw new Error("pwsh-engine worker is not initialized");
     }
     switch (request.type) {
+      case "analyze": {
+        const result = engine.analyze(request.code);
+        scope.postMessage({ id: request.id, type: "analysis", result });
+        return;
+      }
       case "execute": {
-        if (request.parameters !== undefined) {
-          throw new Error("Worker parameter binding is not implemented");
-        }
-        const result = engine.execute(request.code);
+        const result = engine.execute(request.code, { parameters: request.parameters });
         if (result.crashed) {
           scope.postMessage({
             id: request.id,
@@ -87,7 +89,9 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
     scope.postMessage({
       id: request.id,
       type: "error",
-      error: serializeError(error),
+      error: request.type === "analyze" && engine
+        ? { ...serializeError(error), name: "PwshEngineCrashError", fatal: true }
+        : serializeError(error),
     });
   }
 }

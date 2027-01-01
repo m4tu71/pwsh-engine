@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Management.Automation;
+using System.Management.Automation.Language;
 using System.Text;
 
 internal static class ScriptExecutor
 {
-    internal static string Execute(RunspaceSession session, string code)
+    internal static string Execute(RunspaceSession session, string code, string? parameters = null)
     {
         var output = new StringBuilder();
         var errors = new StringBuilder();
@@ -25,6 +26,19 @@ internal static class ScriptExecutor
             using var ps = PowerShell.Create();
             ps.Runspace = session.GetRunspace();
             ps.AddScript(code);
+            if (parameters is not null)
+            {
+                var arguments = ParameterConverter.Read(parameters);
+                var script = Parser.ParseInput(code, out _, out var syntaxErrors);
+                if (syntaxErrors.Length > 0) throw new ParseException(syntaxErrors);
+                if (ScriptAnalyzer.MissingMandatory(script, arguments.ContainsKey) is { } missing)
+                {
+                    AddError(new ErrorRecord(new ArgumentException($"Missing mandatory parameter: {missing}"),
+                        "MissingMandatoryParameter", ErrorCategory.InvalidArgument, missing));
+                    return ExecutionJson.Serialize(output, errors, warnings, hadErrors, errorDetails);
+                }
+                foreach (var (name, value) in arguments) ps.AddParameter(name, value);
+            }
             ps.AddCommand("Out-String").AddParameter("Width", 120);
 
             var results = ps.Invoke();
