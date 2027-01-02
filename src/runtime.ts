@@ -1,4 +1,5 @@
-import type { ExecuteResult, PwshEngine } from "./core.js";
+import { copyParameters } from "./parameters.js";
+import type { ExecuteOptions, ScriptAnalysis, ExecuteResult, PwshEngine } from "./core.js";
 import { prepareFeatures, selectFeatures } from "./features.js";
 
 interface DotnetExports {
@@ -6,6 +7,8 @@ interface DotnetExports {
     IsStarted(): boolean;
     GetFeatures(): string;
     Initialize(enabled: string[]): string;
+    Analyze(code: string): string;
+    ExecuteWithParameters(code: string, parameters: string): string;
     Execute(code: string): string;
     Reset(): void;
   };
@@ -72,12 +75,24 @@ export async function createRuntime(
 
   return {
     version,
-    execute(code: string): ExecuteResult {
+    analyze(code: string): ScriptAnalysis {
+      if (crashMessage !== undefined) throw new Error(crashedResult().errors);
+      try {
+        return JSON.parse(engine.Analyze(code));
+      } catch (error) {
+        crashMessage = String(error);
+        throw new Error(crashedResult().errors);
+      }
+    },
+    execute(code: string, options: ExecuteOptions = {}): ExecuteResult {
       if (crashMessage !== undefined) {
         return crashedResult();
       }
+      const json = options.parameters === undefined
+        ? undefined : JSON.stringify(copyParameters(options.parameters));
       try {
-        return JSON.parse(engine.Execute(code)) as ExecuteResult;
+        const result = json === undefined ? engine.Execute(code) : engine.ExecuteWithParameters(code, json);
+        return JSON.parse(result) as ExecuteResult;
       } catch (error) {
         crashMessage =
           error instanceof Error ? `${error.name}: ${error.message}` : String(error);

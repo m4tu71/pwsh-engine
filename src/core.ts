@@ -48,7 +48,35 @@ export interface ExecuteResult {
   crashed?: boolean;
 }
 
+export type ParameterValue = string | number | boolean | null | string[] | number[];
+export type Parameters = Record<string, ParameterValue>;
+
+export interface ExecuteOptions {
+  parameters?: Parameters;
+}
+
+export interface ParameterMetadata {
+  name: string;
+  typeName?: string;
+  mandatory?: boolean;
+  defaultValue?: unknown;
+  defaultExpression?: string;
+  validation?: { min?: number; max?: number; values?: string[] };
+}
+
+export interface ScriptAnalysis {
+  parameters: ParameterMetadata[];
+  diagnostics: {
+    severity: "error" | "warning";
+    message: string;
+    line: number;
+    column: number;
+  }[];
+}
+
 export interface PwshEngine {
+  /** Reads top-level parameters and 1-based diagnostics without running code. */
+  analyze(code: string): ScriptAnalysis;
   /** Engine package version, e.g. "0.1.0". */
   readonly version: string;
   /**
@@ -58,7 +86,7 @@ export interface PwshEngine {
    * createPwshWorkerEngine() when the UI must stay responsive or when
    * execution may need to be terminated.
    */
-  execute(code: string): ExecuteResult;
+  execute(code: string, options?: ExecuteOptions): ExecuteResult;
   /** Disposes the runspace; the next execute() creates a fresh one. */
   reset(): void;
 }

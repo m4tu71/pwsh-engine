@@ -39,6 +39,10 @@ class FakeWorker extends EventTarget {
         return;
       }
 
+      if (message.type === "analyze") {
+        this.#respond({ id: message.id, type: "analysis", result: { parameters: [], diagnostics: [] } });
+        return;
+      }
       if (message.type === "reset") {
         this.#respond({ id: message.id, type: "reset-complete" });
         return;
@@ -269,4 +273,19 @@ test("a structured clone failure rejects only the unsent operation", async (t) =
   ]);
   assert.equal(result.output, "ran:next");
   assert.equal(FakeWorker.instances.length, 1);
+});
+
+test("analysis shares the queue and typed arguments are captured when queued", async (t) => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  t.after(() => engine.terminate());
+  const parameters = { Items: [1, 2], Flag: false, Value: null };
+  const analysis = engine.analyze("42");
+  const execution = engine.execute("param($Items) $Items", { parameters });
+  parameters.Items.push(3);
+  assert.deepEqual(await analysis, { parameters: [], diagnostics: [] });
+  await execution;
+  const messages = FakeWorker.instances[0].messages;
+  assert.deepEqual(messages.map(m => m.type), ["init", "analyze", "execute"]);
+  assert.deepEqual(messages[2].parameters, { Items: [1, 2], Flag: false, Value: null });
 });

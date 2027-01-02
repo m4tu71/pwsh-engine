@@ -122,3 +122,16 @@ test("startup only accesses the HTTP bridge when Web is bundled", async (t) => {
     await loadEngine(t, {});
   }
 });
+
+test("invalid inputs never enter Wasm or poison the next execution", async t => {
+  const engine = await loadEngine(t, {
+    ExecuteWithParameters(code, json) {
+      return JSON.stringify({ output: JSON.parse(json).value });
+    },
+  });
+  for (const parameters of [null, [], { value: NaN }, { value: undefined },
+    { value: [1, "2"] }, { value: [Infinity] }, { value: {} }, { A: 1, a: 2 }]) {
+    assert.throws(() => engine.execute("42", { parameters }), TypeError);
+  }
+  assert.equal(engine.execute("param($value) $value", { parameters: { value: 42 } }).output, 42);
+});

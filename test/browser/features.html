@@ -28,6 +28,7 @@
     ...(archive ? ["ExtraCmdlets.CompressArchiveCommand", "ExtraCmdlets.ExpandArchiveCommand"] : []),
   ].join("\n");
 
+  import { checkParameters } from "./parameters.mjs";
   import { checkSession, checkWorker } from "./worker.mjs";
 
   async function check(engine) {
@@ -66,6 +67,7 @@
       throw new Error("Unexpected HTTP bridge state");
     }
     for (const engine of [direct, worker]) {
+      await checkParameters(engine);
       await check(engine);
       await engine.reset();
       await check(engine);
