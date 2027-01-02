@@ -1,8 +1,8 @@
-function check(ok, message) {
+export function check(ok, message) {
   if (!ok) throw new Error(message);
 }
 
-async function rejects(operation, name) {
+export async function rejects(operation, name) {
   try {
     await operation;
   } catch (error) {

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox Worker checks</title>
+<style>
+  body { font: 1rem system-ui; margin: 1rem; }
+  button, a { font: inherit; padding: .6rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>Inbox Worker checks</h1>
+<p>Save each successful CSV before continuing. The next step clears the link.</p>
+<button disabled id="next">Loading…</button>
+<a hidden id="save">Save CSV</a>
+<pre id="log" aria-live="polite"></pre>
+<script type="module" src="./inbox.mjs"></script>
