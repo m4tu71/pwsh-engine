@@ -8,6 +8,7 @@
 
 | 文書 | 言語 | 正本 |
 |---|---|---|
+| [Inbox ブラウザ検証](inbox.ja.md) / [English](inbox.md) | 日本語、英語 | PC 実測と実機検証手順 |
 | [アーキテクチャ](architecture.ja.md) / [English](architecture.md) | 日本語、英語 | 手書き。英語版が正本で、日本語版は同じ変更で更新する |
 | [Minimal の動作保証](minimal-policy.ja.md) / [English](minimal-policy.md) | 英語、日本語 | [保証データ](../policy/minimal.json) |
 | [対応コマンドレット](cmdlets.ja.md) / [English](cmdlets.md) | 日本語、英語 | `npm run probe:support -- --write` で生成。手書き編集しない |
