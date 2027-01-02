@@ -1,11 +1,5 @@
+import type { FileEntry } from "./filesystem.js";
 import type { ExecuteResult, Parameters, ScriptAnalysis } from "./core.js";
-
-interface FileEntry {
-  name: string;
-  path: string;
-  size: number;
-  type: "file" | "directory";
-}
 
 export type WorkerOperation =
   | { type: "execute"; code: string; parameters?: Parameters }

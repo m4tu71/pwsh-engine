@@ -1,9 +1,10 @@
 import { copyParameters } from "./parameters.js";
 import type { ExecuteOptions, ScriptAnalysis, ExecuteResult, PwshEngine } from "./core.js";
 import { prepareFeatures, selectFeatures } from "./features.js";
+import { createFileSystem, type FileExports } from "./filesystem.js";
 
 interface DotnetExports {
-  PwshEngine: {
+  PwshEngine: FileExports & {
     IsStarted(): boolean;
     GetFeatures(): string;
     Initialize(enabled: string[]): string;
@@ -75,6 +76,7 @@ export async function createRuntime(
 
   return {
     version,
+    fs: createFileSystem(engine),
     analyze(code: string): ScriptAnalysis {
       if (crashMessage !== undefined) throw new Error(crashedResult().errors);
       try {

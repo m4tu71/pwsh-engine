@@ -11,7 +11,7 @@ interface WorkerScope {
     type: "message",
     listener: (event: MessageEvent<PwshWorkerRequest>) => void,
   ): void;
-  postMessage(message: PwshWorkerResponse): void;
+  postMessage(message: PwshWorkerResponse, transfer?: Transferable[]): void;
 }
 
 const scope = globalThis as unknown as WorkerScope;
@@ -47,7 +47,8 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
     if (!engine) {
       throw new Error("pwsh-engine worker is not initialized");
     }
-    switch (request.type) {
+    const { type } = request;
+    switch (type) {
       case "analyze": {
         const result = engine.analyze(request.code);
         scope.postMessage({ id: request.id, type: "analysis", result });
@@ -82,8 +83,39 @@ async function handle(request: PwshWorkerRequest): Promise<void> {
         });
         return;
       }
+      case "fs.readFile": {
+        const result = await engine.fs.readFile(request.path);
+        scope.postMessage({ id: request.id, type: "fs.readFile-complete", result }, [result.buffer]);
+        return;
+      }
+      case "fs.writeFile":
+        await engine.fs.writeFile(request.path, request.data);
+        scope.postMessage({ id: request.id, type: "fs.writeFile-complete" });
+        return;
+      case "fs.mkdir":
+        await engine.fs.mkdir(request.path);
+        scope.postMessage({ id: request.id, type: "fs.mkdir-complete" });
+        return;
+      case "fs.remove":
+        await engine.fs.remove(request.path);
+        scope.postMessage({ id: request.id, type: "fs.remove-complete" });
+        return;
+      case "fs.list":
+        scope.postMessage({
+          id: request.id,
+          type: "fs.list-complete",
+          result: await engine.fs.list(request.path),
+        });
+        return;
+      case "fs.stat":
+        scope.postMessage({
+          id: request.id,
+          type: "fs.stat-complete",
+          result: await engine.fs.stat(request.path),
+        });
+        return;
       default:
-        throw new Error(`Unsupported worker operation: ${request.type}`);
+        throw new Error(`Unsupported worker operation: ${type}`);
     }
   } catch (error) {
     scope.postMessage({

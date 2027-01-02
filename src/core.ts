@@ -1,3 +1,4 @@
+import type { VirtualFileSystem } from "./filesystem.js";
 import { createRuntime } from "./runtime.js";
 
 /**
@@ -75,6 +76,7 @@ export interface ScriptAnalysis {
 }
 
 export interface PwshEngine {
+  readonly fs: VirtualFileSystem;
   /** Reads top-level parameters and 1-based diagnostics without running code. */
   analyze(code: string): ScriptAnalysis;
   /** Engine package version, e.g. "0.1.0". */
