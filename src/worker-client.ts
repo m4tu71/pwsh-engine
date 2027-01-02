@@ -1,8 +1,11 @@
 import { checkData, type VirtualFileSystem } from "./filesystem.js";
+import { copyParameters } from "./parameters.js";
 import { selectFeatures } from "./features.js";
 import type {
   CreatePwshEngineOptions,
+  ExecuteOptions,
   ExecuteResult,
+  ScriptAnalysis,
 } from "./core.js";
 import type {
   OperationReplies,
@@ -25,7 +28,9 @@ export interface CreatePwshWorkerEngineOptions
   name?: string;
 }
 
-export interface PwshWorkerExecuteOptions {
+export interface PwshWorkerExecuteOptions extends ExecuteOptions, PwshWorkerOperationOptions {}
+
+export interface PwshWorkerOperationOptions {
   /**
    * Aborts this operation. Aborting a queued operation removes it from the
    * queue. Aborting the active operation terminates the worker, because
@@ -55,8 +60,10 @@ export interface PwshWorkerEngine {
     code: string,
     options?: PwshWorkerExecuteOptions,
   ): Promise<ExecuteResult>;
+  /** Queues static analysis with the same cancellation and timeout rules as execute. */
+  analyze(code: string, options?: PwshWorkerOperationOptions): Promise<ScriptAnalysis>;
   /** Disposes the runspace; the next execute() creates a fresh one. */
-  reset(options?: PwshWorkerExecuteOptions): Promise<void>;
+  reset(options?: PwshWorkerOperationOptions): Promise<void>;
   /**
    * Terminates the current worker and starts a fresh one. Pending
    * operations are rejected and session state is lost.
@@ -198,15 +205,22 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
     return this.#state === "terminated" || this.#state === "failed";
   }
 
-  execute(
-    code: string,
-    options: PwshWorkerExecuteOptions = {},
-  ): Promise<ExecuteResult> {
-    return this.#enqueue({ type: "execute", code }, "result", options)
+  analyze(code: string, options: PwshWorkerOperationOptions = {}): Promise<ScriptAnalysis> {
+    return this.#enqueue({ type: "analyze", code }, "analysis", options)
       .then(reply => reply.result);
   }
 
-  async reset(options: PwshWorkerExecuteOptions = {}): Promise<void> {
+  async execute(
+    code: string,
+    options: PwshWorkerExecuteOptions = {},
+  ): Promise<ExecuteResult> {
+    const operation: WorkerOperation = { type: "execute", code };
+    if (options.parameters !== undefined) operation.parameters = copyParameters(options.parameters);
+    const reply = await this.#enqueue(operation, "result", options);
+    return reply.result;
+  }
+
+  async reset(options: PwshWorkerOperationOptions = {}): Promise<void> {
     await this.#enqueue({ type: "reset" }, "reset-complete", options);
   }
 
@@ -321,7 +335,7 @@ class PwshWorkerEngineClient implements PwshWorkerEngine {
   #enqueue<T extends WorkerOperation>(
     request: T,
     expected: OperationReplies[T["type"]]["type"],
-    options: PwshWorkerExecuteOptions,
+    options: PwshWorkerOperationOptions,
   ): Promise<OperationReplies[T["type"]]> {
     if (
       options.timeoutMs !== undefined &&

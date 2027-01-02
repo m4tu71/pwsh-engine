@@ -78,3 +78,37 @@ export async function checkFiles(engine, archive) {
   await engine.reset();
   check((await fs.stat(csv)).size === 2, "reset lost files");
 }
+
+export async function checkCsvParameters(engine) {
+  const script = `
+    param(
+      [ValidateSet('Name','Score')][string]$Column = 'Name',
+      [switch]$Descending
+    )
+    Import-Csv /work/入力.csv |
+      Sort-Object -Property $Column -Descending:$Descending |
+      Export-Csv /work/出力.csv -NoTypeInformation -Encoding utf8
+  `;
+  const analysis = await engine.analyze(script);
+  const [column, descending] = analysis.parameters;
+  check(!analysis.diagnostics.length && analysis.parameters.length === 2 &&
+    column.name === "Column" && column.typeName === "string" &&
+    column.validation.values.join() === "Name,Score" &&
+    descending.name === "Descending" && descending.typeName === "switch",
+    JSON.stringify(analysis));
+
+  const { fs } = engine;
+  await rejects(fs.stat("/work/出力.csv"), "ENOENT");
+  await fs.writeFile("/work/入力.csv", new TextEncoder().encode(
+    "Name,Score\r\nあおい,20\r\nいずみ,10\r\nさくら,30\r\n"));
+  const invalid = await engine.execute(script, { parameters: { Column: "Missing" } });
+  check(invalid.hadErrors && !invalid.crashed &&
+    invalid.errorDetails[0]?.category === "InvalidData", JSON.stringify(invalid));
+  await rejects(fs.stat("/work/出力.csv"), "ENOENT");
+
+  const result = await engine.execute(script, { parameters: { Column: "Score", Descending: true } });
+  check(!result.hadErrors && !result.crashed, JSON.stringify(result));
+  const csv = new TextDecoder("utf-8", { fatal: true }).decode(await fs.readFile("/work/出力.csv"));
+  check(csv.replaceAll("\r\n", "\n") ===
+    '"Name","Score"\n"さくら","30"\n"あおい","20"\n"いずみ","10"\n', csv);
+}

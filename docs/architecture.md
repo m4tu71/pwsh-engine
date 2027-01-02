@@ -58,6 +58,36 @@ were hit:
    project hides that assembly from the P/Invoke scan and restores
    it afterwards; the assembly is still required at runtime.
 
+## Script parameters
+
+All builds expose `analyze(code)` and `execute(code, { parameters })`.
+The direct API is synchronous. The Worker queues both methods and accepts
+`signal` and `timeoutMs` on either call.
+
+```js
+const code = "param([ValidateRange(1,5)][int]$Count = 2, [switch]$Quiet) $Count"
+const { parameters, diagnostics } = await engine.analyze(code)
+if (!diagnostics.some(d => d.severity === "error")) {
+  const result = await engine.execute(code, { parameters: { Quiet: false } })
+  console.log(result.output)
+}
+```
+
+`Parser.ParseInput` reads the top-level `param()` block without running
+attributes, defaults or the body. Metadata includes the declared type,
+mandatory flag, literal sets and numeric ranges. Literal defaults appear in
+`defaultValue` (including null). Other defaults appear as source text in
+`defaultExpression`. Diagnostics use 1-based lines and columns. Parameter
+sets and dynamic parameters produce warnings. Analysis cannot certify that
+a script is safe to run.
+
+Use declared names without the dollar sign. Omit a key to let PowerShell
+evaluate the default. Values may be strings, finite numbers, booleans,
+null, string arrays or numeric arrays. Invalid input shapes raise a
+`TypeError`. The host checks unconditional mandatory names before invocation
+and passes values through `AddParameter`. PowerShell converts and validates
+them. Binding failures appear in `errorDetails` and leave the session usable.
+
 ## Web Worker execution
 
 `createPwshWorkerEngine()` runs the direct engine inside a dedicated

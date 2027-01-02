@@ -3,7 +3,7 @@
 <title>Startup feature checks</title>
 <pre id="result">Running…</pre>
 <script type="module">
-  import { checkFiles } from "./filesystem.mjs";
+  import { checkCsvParameters, checkFiles } from "./filesystem.mjs";
   import { startup } from "../../dist/features.js";
   import { createPwshEngine, createPwshWorkerEngine } from "../../dist/index.js";
 
@@ -29,6 +29,7 @@
     ...(archive ? ["ExtraCmdlets.CompressArchiveCommand", "ExtraCmdlets.ExpandArchiveCommand"] : []),
   ].join("\n");
 
+  import { checkParameters } from "./parameters.mjs";
   import { checkSession, checkWorker } from "./worker.mjs";
 
   async function check(engine) {
@@ -67,10 +68,12 @@
       throw new Error("Unexpected HTTP bridge state");
     }
     for (const engine of [direct, worker]) {
+      await checkParameters(engine);
       await check(engine);
       await engine.reset();
       await check(engine);
       await checkFiles(engine, archive);
+      await checkCsvParameters(engine);
     }
     await worker.restart();
     if ((await worker.fs.list("/work")).length) throw new Error("Files survived restart");

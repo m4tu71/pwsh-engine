@@ -46,6 +46,10 @@ class FakeWorker extends EventTarget {
         return;
       }
 
+      if (message.type === "analyze") {
+        this.#respond({ id: message.id, type: "analysis", result: { parameters: [], diagnostics: [] } });
+        return;
+      }
       if (message.type === "reset") {
         this.#respond({ id: message.id, type: "reset-complete" });
         return;
@@ -296,4 +300,19 @@ test("queued writes snapshot only the input view and preserve caller ownership",
   assert.equal(messages.length, 4);
   engine.terminate();
   await assert.rejects(engine.fs.readFile("/work/data"), PwshWorkerTerminatedError);
+});
+
+test("analysis shares the queue and typed arguments are captured when queued", async (t) => {
+  resetFakeWorker();
+  const engine = await createPwshWorkerEngine();
+  t.after(() => engine.terminate());
+  const parameters = { Items: [1, 2], Flag: false, Value: null };
+  const analysis = engine.analyze("42");
+  const execution = engine.execute("param($Items) $Items", { parameters });
+  parameters.Items.push(3);
+  assert.deepEqual(await analysis, { parameters: [], diagnostics: [] });
+  await execution;
+  const messages = FakeWorker.instances[0].messages;
+  assert.deepEqual(messages.map(m => m.type), ["init", "analyze", "execute"]);
+  assert.deepEqual(messages[2].parameters, { Items: [1, 2], Flag: false, Value: null });
 });

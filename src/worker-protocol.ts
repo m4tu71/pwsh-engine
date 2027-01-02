@@ -1,26 +1,5 @@
 import type { FileEntry } from "./filesystem.js";
-import type { ExecuteResult } from "./core.js";
-
-// Internal wire contracts. Analysis and parameter binding
-// stay private until their runtime implementations are available.
-type Parameters = Record<string, string | number | boolean | null | string[] | number[]>;
-
-interface ScriptAnalysis {
-  parameters: {
-    name: string;
-    typeName?: string;
-    mandatory?: boolean;
-    defaultValue?: unknown;
-    defaultExpression?: string;
-    validation?: { min?: number; max?: number; values?: string[] };
-  }[];
-  diagnostics: {
-    severity: "error" | "warning";
-    message: string;
-    line: number;
-    column: number;
-  }[];
-}
+import type { ExecuteResult, Parameters, ScriptAnalysis } from "./core.js";
 
 export type WorkerOperation =
   | { type: "execute"; code: string; parameters?: Parameters }
